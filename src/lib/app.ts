@@ -84,10 +84,10 @@ const CONFIGS: Record<AppId, AppConfig> = {
     blurbs: QUIZY_BLURBS,
     learningGames: true,
     academy: true,
-    jungle: true,
+    jungle: false,
     shareText: "Quizy – a free learning adventure for kids",
     siteUrl: "https://quizy.promisevisuals.com",
-    fontsHref: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@500;700;800&display=swap",
+    fontsHref: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap",
     shareMessages: [],
   },
   kings: {

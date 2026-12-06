@@ -2402,3 +2402,227 @@ html[data-app="kings"] body {
   .kq-gem { width: 2.2rem; height: 2.2rem; }
   .kq-play-title b { font-size: 0.88rem; }
 }
+
+/* ═══════════════════ Quizy — "Pop Arcade" look (html[data-app="quizy"]) ═══════════════════
+   Ink outlines, hard offset shadows, candy tiles on dotted paper. Kings keeps its own look. */
+html[data-app="quizy"] {
+  --color-bg: #ecebff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f0ff;
+  --color-fg: #1d1838;
+  --color-muted: #57527a;
+  --color-primary: #5b3df5;
+  --color-primary-fg: #ffffff;
+  --color-gold: #c2410c;
+  --color-gold-fg: #ffffff;
+  --color-line: #1d1838;
+  --color-good: #0f8a55;
+  --color-bad: #e11d48;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Nunito", ui-sans-serif, sans-serif;
+  --radius-card: 1.25rem;
+  --qz-ink: #1d1838;
+  --qz-shadow: 0 4px 0 var(--qz-ink);
+  --qz-tangerine: #ff8a3d;
+  --qz-mint: #3ddc97;
+  --qz-pink: #ff6fb5;
+  --qz-sun: #ffd23f;
+  --qz-sky: #5ec8ff;
+  --qz-violet: #8b6cff;
+}
+html[data-app="quizy"],
+html[data-app="quizy"] body {
+  background: #ecebff;
+  color: var(--qz-ink);
+}
+html[data-app="quizy"] :focus-visible { outline: 3px solid var(--qz-tangerine); outline-offset: 3px; }
+
+/* background: dotted paper + three slow colour blobs */
+.qz-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background-color: #ecebff;
+  background-image: radial-gradient(rgba(29, 24, 56, 0.13) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+.qz-blob { position: absolute; width: 26rem; height: 26rem; border-radius: 50%; filter: blur(60px); opacity: 0.45; }
+.qz-blob.b1 { background: #c4b5ff; top: -8rem; left: -8rem; }
+.qz-blob.b2 { background: #ffc8a3; bottom: -10rem; right: -6rem; }
+.qz-blob.b3 { background: #a6f0d2; top: 40%; left: 55%; width: 18rem; height: 18rem; opacity: 0.35; }
+@media (prefers-reduced-motion: no-preference) {
+  .qz-blob { animation: qz-float 22s ease-in-out infinite alternate; }
+  .qz-blob.b2 { animation-duration: 28s; }
+  .qz-blob.b3 { animation-duration: 18s; }
+}
+@keyframes qz-float { to { transform: translate(3rem, 2rem) scale(1.08); } }
+
+html[data-app="quizy"] .app-shell { position: relative; z-index: 1; background: none; box-shadow: none; }
+
+/* every card and outlined thing: ink border + hard shadow */
+html[data-app="quizy"] .bg-surface,
+html[data-app="quizy"] .rounded-card,
+html[data-app="quizy"] .land-spotlight,
+html[data-app="quizy"] .fun-games,
+html[data-app="quizy"] .game-card,
+html[data-app="quizy"] .more-tile {
+  background: #fff;
+  border: 2.5px solid var(--qz-ink) !important;
+  border-radius: var(--radius-card);
+  box-shadow: var(--qz-shadow);
+}
+html[data-app="quizy"] .bg-surface-2 { background: var(--color-surface-2); }
+html[data-app="quizy"] .border-line { border-color: var(--qz-ink); }
+html[data-app="quizy"] .text-gold { color: var(--color-gold); }
+html[data-app="quizy"] .uppercase { letter-spacing: 0.06em; }
+
+/* buttons: chunky, press down on tap */
+html[data-app="quizy"] button.border,
+html[data-app="quizy"] a.border,
+html[data-app="quizy"] button.bg-primary,
+html[data-app="quizy"] a.bg-primary {
+  border: 2.5px solid var(--qz-ink);
+  border-radius: 0.95rem;
+  box-shadow: 0 3px 0 var(--qz-ink);
+  font-weight: 800;
+}
+html[data-app="quizy"] button.bg-primary,
+html[data-app="quizy"] a.bg-primary { background: var(--color-primary); color: #fff; box-shadow: 0 4px 0 var(--qz-ink); }
+html[data-app="quizy"] button.bg-primary:hover { background: #4a2ee0; }
+html[data-app="quizy"] button.border:not(.bg-primary):not([aria-pressed="true"]):hover { background: #f7f5ff; }
+html[data-app="quizy"] button:not(:disabled):active { scale: 1; transform: translateY(3px); box-shadow: 0 0 0 var(--qz-ink); }
+html[data-app="quizy"] button[aria-pressed="true"].border { background: var(--qz-sun); color: var(--qz-ink); }
+html[data-app="quizy"] button[aria-pressed="true"].bg-primary { background: var(--color-primary); color: #fff; }
+html[data-app="quizy"] input,
+html[data-app="quizy"] textarea,
+html[data-app="quizy"] select {
+  border: 2.5px solid var(--qz-ink) !important; border-radius: 0.9rem; background: #fff !important;
+}
+html[data-app="quizy"] input:focus { outline: 3px solid var(--qz-violet); outline-offset: 2px; }
+
+/* top bar: floating white pill */
+html[data-app="quizy"] .trail-bar {
+  position: sticky; top: 0.6rem; z-index: 20;
+  padding: 0.45rem 0.55rem 0.45rem 0.6rem;
+  background: #fff; border: 2.5px solid var(--qz-ink); border-radius: 1.4rem; box-shadow: var(--qz-shadow);
+}
+html[data-app="quizy"] .trail-bar button.border,
+html[data-app="quizy"] .trail-bar a.border { box-shadow: none; border-width: 2px; }
+html[data-app="quizy"] .logo-plate {
+  background: var(--qz-sun); border: 2.5px solid var(--qz-ink); border-radius: 0.9rem; box-shadow: none; transform: rotate(-6deg);
+}
+html[data-app="quizy"] .trail-bar .font-display { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+
+/* headings */
+html[data-app="quizy"] .font-display { font-family: var(--font-display); font-weight: 600; }
+html[data-app="quizy"] h2.font-display { font-weight: 700; }
+
+/* progress ring on the trail header */
+html[data-app="quizy"] .trail-ring {
+  background: conic-gradient(var(--qz-mint) var(--pct), #fff 0);
+  border: 2.5px solid var(--qz-ink); box-shadow: var(--qz-shadow);
+}
+html[data-app="quizy"] .trail-ring > span { background: var(--qz-sun); border: 2px solid var(--qz-ink); color: var(--qz-ink); font-family: var(--font-display); }
+
+/* section tabs: a dock at the bottom on phones, a segmented bar on wide screens */
+html[data-app="quizy"] .trail-tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem;
+  background: #fff; border: 2.5px solid var(--qz-ink); border-radius: 1.3rem; padding: 0.3rem; box-shadow: var(--qz-shadow);
+}
+html[data-app="quizy"] .trail-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem;
+  min-height: 3.1rem; border: 0; border-radius: 1rem; background: transparent; box-shadow: none;
+  font-size: 0.78rem; font-weight: 800; color: var(--color-muted); position: relative;
+}
+html[data-app="quizy"] .trail-tab svg { width: 1.3rem; height: 1.3rem; }
+html[data-app="quizy"] .trail-tab.is-active { background: var(--color-primary); color: #fff; }
+html[data-app="quizy"] .trail-new { position: absolute; top: 0.15rem; right: 0.3rem; background: var(--qz-pink); color: #fff; border: 1.5px solid var(--qz-ink); border-radius: 999px; font-size: 0.58rem; padding: 0 0.3rem; }
+@media (max-width: 639px) {
+  html[data-app="quizy"] .expedition-app.is-map .trail-tabs {
+    position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(0.7rem + env(safe-area-inset-bottom)); z-index: 30; margin: 0;
+  }
+  html[data-app="quizy"] .expedition-app.is-map .app-shell { padding-bottom: 6.5rem; }
+}
+@media (min-width: 640px) {
+  html[data-app="quizy"] .trail-tab { flex-direction: row; gap: 0.45rem; font-size: 0.95rem; min-height: 2.9rem; }
+}
+
+/* lands: a spotlight card, then a candy grid of tiles */
+html[data-app="quizy"] .land-spotlight { padding: 1rem; background: linear-gradient(135deg, #fff 55%, #f2edff); }
+html[data-app="quizy"] .land-spotlight.is-cleared { background: linear-gradient(135deg, #fff 55%, #dcfbea); }
+html[data-app="quizy"] .land-emblem { background: var(--qz-sun); border: 2.5px solid var(--qz-ink); border-radius: 1.1rem; box-shadow: none; }
+html[data-app="quizy"] .land-bubbles {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); gap: 0.7rem; margin-top: 1rem;
+  overflow: visible; padding: 0; scroll-snap-type: none;
+}
+html[data-app="quizy"] .land-bubble {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.35rem;
+  width: auto; height: auto; min-height: 7.6rem; padding: 0.7rem 0.4rem 0.6rem;
+  border: 2.5px solid var(--qz-ink); border-radius: 1.2rem; box-shadow: var(--qz-shadow);
+  background: var(--tile, #fff); overflow: hidden; position: relative;
+}
+html[data-app="quizy"] .land-bubble::before {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 0.4rem; width: var(--pct); border-radius: 0;
+  background: var(--qz-ink); opacity: 0.85; inset: auto auto 0 0;
+}
+html[data-app="quizy"] .land-bubble:nth-child(6n+1) { --tile: #ffe7d6; }
+html[data-app="quizy"] .land-bubble:nth-child(6n+2) { --tile: #e3dcff; }
+html[data-app="quizy"] .land-bubble:nth-child(6n+3) { --tile: #d4f7e7; }
+html[data-app="quizy"] .land-bubble:nth-child(6n+4) { --tile: #ffe0f0; }
+html[data-app="quizy"] .land-bubble:nth-child(6n+5) { --tile: #fff4c2; }
+html[data-app="quizy"] .land-bubble:nth-child(6n+6) { --tile: #d6f0ff; }
+html[data-app="quizy"] .land-bubble .land-emblem { width: 3.4rem; height: 3.4rem; background: #fff; }
+html[data-app="quizy"] .land-bubble .bubble-name {
+  position: static; max-width: 100%; font-size: 0.82rem; font-weight: 800; line-height: 1.15; text-align: center; color: var(--qz-ink);
+  background: none; padding: 0; white-space: normal;
+}
+html[data-app="quizy"] .land-bubble:hover { transform: translateY(-3px) rotate(-1deg); }
+html[data-app="quizy"] .land-bubble.is-picked { background: var(--qz-sun); box-shadow: 0 0 0 3px var(--qz-violet), var(--qz-shadow); }
+html[data-app="quizy"] .bubble-check { background: var(--qz-mint); color: var(--qz-ink); border: 2px solid var(--qz-ink); }
+
+/* games */
+html[data-app="quizy"] .fun-games { padding: 1rem; background: #fff; }
+html[data-app="quizy"] .fun-tickets { background: var(--qz-sun); border: 2.5px solid var(--qz-ink); border-radius: 1rem; box-shadow: 0 3px 0 var(--qz-ink); color: var(--qz-ink); }
+html[data-app="quizy"] .fun-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+@media (min-width: 720px) { html[data-app="quizy"] .fun-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+html[data-app="quizy"] .fun-card {
+  border: 2.5px solid var(--qz-ink); border-radius: 1.2rem; box-shadow: var(--qz-shadow); padding: 0.8rem 0.6rem;
+  background: var(--tile, #fff);
+}
+html[data-app="quizy"] .fun-card:nth-child(4n+1) { --tile: #ffe7d6; }
+html[data-app="quizy"] .fun-card:nth-child(4n+2) { --tile: #e3dcff; }
+html[data-app="quizy"] .fun-card:nth-child(4n+3) { --tile: #d4f7e7; }
+html[data-app="quizy"] .fun-card:nth-child(4n+4) { --tile: #ffe0f0; }
+html[data-app="quizy"] .fun-card.is-locked { --tile: #f1f0f6; }
+html[data-app="quizy"] .fun-card:hover { transform: translateY(-3px); }
+html[data-app="quizy"] .fun-art { background: #fff; border: 2px solid var(--qz-ink); border-radius: 1rem; }
+html[data-app="quizy"] .fun-lock { background: var(--qz-ink); color: #fff; border-radius: 999px; }
+html[data-app="quizy"] .fun-msg { background: var(--qz-sun); border: 2px solid var(--qz-ink); border-radius: 0.9rem; }
+html[data-app="quizy"] .game-card { padding: 1rem; display: flex; gap: 0.9rem; align-items: flex-start; }
+html[data-app="quizy"] .game-card:nth-child(3n+1) { background: #ffe7d6; }
+html[data-app="quizy"] .game-card:nth-child(3n+2) { background: #e3dcff; }
+html[data-app="quizy"] .game-card:nth-child(3n+3) { background: #d4f7e7; }
+html[data-app="quizy"] .game-card .land-emblem { background: #fff; }
+
+/* "More" tiles */
+html[data-app="quizy"] .more-tile { min-height: 5.5rem; flex-direction: column; justify-content: center; gap: 0.35rem; font-weight: 800; }
+html[data-app="quizy"] .more-tile svg { color: var(--qz-ink); width: 2.1rem; height: 2.1rem; padding: 0.35rem; border: 2px solid var(--qz-ink); border-radius: 0.8rem; background: var(--qz-sun); }
+html[data-app="quizy"] .more-tile:nth-child(3n+2) svg { background: var(--qz-mint); }
+html[data-app="quizy"] .more-tile:nth-child(3n+3) svg { background: var(--qz-pink); }
+
+/* camp (start) card */
+html[data-app="quizy"] .camp-compact form { padding: 1.25rem; background: #fff; position: relative; }
+html[data-app="quizy"] .camp-compact form::before {
+  content: "Let's play!"; display: block; margin: -0.2rem 0 0.8rem; font-family: var(--font-display); font-weight: 700; font-size: 2rem; line-height: 1; color: var(--qz-ink);
+}
+html[data-app="quizy"] .camp-compact button[type="submit"] { min-height: 3.4rem; font-size: 1.25rem; font-family: var(--font-display); background: var(--qz-tangerine); color: var(--qz-ink); }
+html[data-app="quizy"] .camp-compact button[type="submit"]:hover { background: #ff7a22; }
+
+/* play screen: answers as big lettered keys */
+html[data-app="quizy"] .keycap { background: var(--qz-sun); color: var(--qz-ink); border: 2px solid var(--qz-ink); border-radius: 0.6rem; box-shadow: none; }
+html[data-app="quizy"] .progress-fill,
+html[data-app="quizy"] .h-full.bg-primary { background: linear-gradient(90deg, var(--qz-violet), var(--qz-pink)); }
+html[data-app="quizy"] .h-2.bg-surface-2 { height: 0.8rem; border: 2px solid var(--qz-ink); background: #fff; }
+html[data-app="quizy"] .stat-pill { background: #fff; border: 2px solid var(--qz-ink); border-radius: 999px; box-shadow: 0 2px 0 var(--qz-ink); color: var(--qz-ink); }
+
+/* opening gate + footer */
+html[data-app="quizy"] .trail-gate { background: var(--color-primary) !important; }
+html[data-app="quizy"] .app-footer-credit { background: #fff; border: 2px solid var(--qz-ink); }
