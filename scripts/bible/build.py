@@ -2,6 +2,7 @@
 import json, random, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import part1, part2, part3, part4  # noqa: registers lands in order
+import more_ot1, more_ot2, more_ot3, more_ot4, more_nt1, more_nt2, more_nt3, more_nt4, more_nt5, more_top  # noqa: extra questions appended to each land
 from part1 import LANDS
 
 ORDER = ["creation","patriarchs","exodus","kings","prophets","psalms","jesus","miracles",
