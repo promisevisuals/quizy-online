@@ -132,17 +132,9 @@ export function QuizApp() {
 
   return (
     <main className={cn("expedition-app min-h-screen text-fg", IS_KINGS && "is-kings", screen === "camp" && "is-camp", screen === "map" && "is-map", !QUIET_SCREENS.has(screen) && "has-jungle")}>
-      {IS_KINGS ? (
-        <div className="world-bg" aria-hidden="true">
-          <img src="/art/compass.jpg" alt="" className="world-compass" />
-        </div>
-      ) : (
-        <div className="qz-bg" aria-hidden="true">
-          <i className="qz-blob b1" />
-          <i className="qz-blob b2" />
-          <i className="qz-blob b3" />
-        </div>
-      )}
+      <div className="world-bg" aria-hidden="true">
+        <img src="/art/compass.jpg" alt="" className="world-compass" />
+      </div>
       <CloudSync onFlags={onFlags} />
       <div className="app-shell mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-4 sm:px-6">
         <TopBar onHelp={() => setHelp(true)} />
@@ -160,7 +152,7 @@ export function QuizApp() {
             you can. This page still opens.
           </p>
         )}
-        {screen === "map" && IS_KINGS && (
+        {screen === "map" && (
           <figure className="scenic-banner is-trail">
             <img src={APP.banner} alt="" />
             {APP.jungle && <TrailDrift />}
