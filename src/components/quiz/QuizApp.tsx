@@ -22,9 +22,11 @@ import {
   Tent,
   Ticket,
   Trophy,
+  UserRound,
   Volume2,
   VolumeX,
   Wifi,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
@@ -44,7 +46,8 @@ import {
   type Difficulty,
   type PlayItem,
 } from "@/lib/quiz/logic";
-import { useQuiz, type Round } from "@/lib/quiz/store";
+import { seasonTwoKey, useQuiz, type Round } from "@/lib/quiz/store";
+import { JourneyMap, starsFor } from "@/components/quiz/Journey";
 import { BattleRoom } from "@/components/quiz/BattleRoom";
 import { CloudSync } from "@/components/quiz/CloudSync";
 import { CommandCenter } from "@/components/quiz/CommandCenter";
@@ -58,7 +61,6 @@ import { Match3 } from "@/components/quiz/Match3";
 import { Bounce } from "@/components/quiz/Bounce";
 import { FUN_GAMES, gameAccess, passMark, passedLands } from "@/lib/quiz/unlocks";
 import { Weekly } from "@/components/quiz/WeeklyChallenge";
-import { BannerCreatures, JungleLife } from "@/components/quiz/JungleLife";
 import { QuickFeedback } from "@/components/quiz/QuickFeedback";
 import { TopicPicker } from "@/components/quiz/TopicPicker";
 import { topicsFor } from "@/lib/quiz/topics";
@@ -130,65 +132,120 @@ export function QuizApp() {
     return () => window.clearTimeout(done);
   }, []);
 
+  const playLand = screen === "play" && round?.mode === "land" && round.landId ? round.landId : "";
+  const scene = screen === "play" ? biomeFor(playLand, round?.mode) : "";
+
   return (
-    <main className={cn("expedition-app min-h-screen text-fg", IS_KINGS && "is-kings", screen === "camp" && "is-camp", screen === "map" && "is-map", !QUIET_SCREENS.has(screen) && "has-jungle")}>
-      <div className="world-bg" aria-hidden="true">
-        <img src="/art/compass.jpg" alt="" className="world-compass" />
-      </div>
+    <main
+      className={cn(
+        "expedition-app qz-app min-h-screen text-fg",
+        screen === "camp" && "is-camp",
+        screen === "map" && "is-map",
+        screen === "play" && "is-play",
+      )}
+      data-scene={scene || undefined}
+    >
+      {screen === "play" ? <PlayBackdrop scene={scene} /> : <div className="qz-world" aria-hidden="true" />}
       <CloudSync onFlags={onFlags} />
-      <div className="app-shell mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-4 sm:px-6">
-        <TopBar onHelp={() => setHelp(true)} />
-        {flags.announcement && (
-          <p className="mt-3 rounded-2xl border border-gold bg-surface px-4 py-3 text-sm font-bold">{flags.announcement}</p>
-        )}
-        {flags.maintenance && (
-          <p className="mt-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted">
-            The expedition is in maintenance. Practice on this device still works. Online rooms may be paused.
-          </p>
-        )}
-        {flags.forceUpdate && (
-          <p className="mt-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted">
-            The expedition asked for version {flags.minAppVersion || "the current one"}. Update the installed app when
-            you can. This page still opens.
-          </p>
-        )}
-        {screen === "map" && (
-          <figure className="scenic-banner is-trail">
-            <img src={APP.banner} alt="" />
-            {APP.jungle && <TrailDrift />}
-            {APP.jungle && <BannerCreatures scene="trail" />}
-          </figure>
-        )}
-        <div key={`${screen}-${round?.index ?? "x"}-${round?.title ?? ""}`} className={cn("screen-in flex-1", screen === "camp" ? "mt-2" : "mt-4")}>
-          {screen === "camp" && <Camp flags={flags} />}
-          {screen === "map" && <Trail flags={flags} />}
-          {screen === "play" && <Play />}
-          {screen === "shop" && <Shop />}
-          {screen === "bonus" && <Bonus />}
-          {screen === "break" && <Break />}
-          {screen === "badges" && <Badges />}
-          {screen === "daily" && <Daily />}
-          {screen === "weekly" && <Weekly />}
-          {screen === "board" && <Board />}
-          {screen === "academy" && <Academy />}
-          {screen === "summary" && <Summary />}
-          {screen === "certificate" && <Certificate />}
-          {screen === "battle" && <BattleRoom />}
-          {screen === "command" && <CommandCenter />}
-          {screen === "snake" && <WordSnake />}
-          {screen === "memory" && <MemoryMatch />}
-          {screen === "label" && <LabelLab />}
-          {screen === "bricks" && <Bricks />}
-          {screen === "whot" && <Whot />}
-          {screen === "match" && <Match3 />}
-          {screen === "bounce" && <Bounce />}
+      {screen === "map" ? (
+        <Trail flags={flags} onHelp={() => setHelp(true)} />
+      ) : (
+        <div className="app-shell mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-4 sm:px-6">
+          {screen !== "play" && <TopBar onHelp={() => setHelp(true)} />}
+          {flags.announcement && (
+            <p className="qz-note mt-3 rounded-2xl border border-gold bg-surface px-4 py-3 text-sm font-bold">{flags.announcement}</p>
+          )}
+          {flags.maintenance && (
+            <p className="qz-note mt-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+              The expedition is in maintenance. Practice on this device still works. Online rooms may be paused.
+            </p>
+          )}
+          {flags.forceUpdate && (
+            <p className="qz-note mt-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+              The expedition asked for version {flags.minAppVersion || "the current one"}. Update the installed app when
+              you can. This page still opens.
+            </p>
+          )}
+          <div key={`${screen}-${round?.index ?? "x"}-${round?.title ?? ""}`} className={cn("screen-in flex flex-1 flex-col", screen === "camp" ? "mt-2" : screen === "play" ? "mt-0" : "mt-4")}>
+            {screen === "camp" && <Camp flags={flags} />}
+            {screen === "play" && <Play />}
+            {screen === "shop" && <Shop />}
+            {screen === "bonus" && <Bonus />}
+            {screen === "break" && <Break />}
+            {screen === "badges" && <Badges />}
+            {screen === "daily" && <Daily />}
+            {screen === "weekly" && <Weekly />}
+            {screen === "board" && <Board />}
+            {screen === "academy" && <Academy />}
+            {screen === "summary" && <Summary />}
+            {screen === "certificate" && <Certificate />}
+            {screen === "battle" && <BattleRoom />}
+            {screen === "command" && <CommandCenter />}
+            {screen === "snake" && <WordSnake />}
+            {screen === "memory" && <MemoryMatch />}
+            {screen === "label" && <LabelLab />}
+            {screen === "bricks" && <Bricks />}
+            {screen === "whot" && <Whot />}
+            {screen === "match" && <Match3 />}
+            {screen === "bounce" && <Bounce />}
+          </div>
+          {screen !== "play" && <PvCredit className="app-footer-credit" />}
         </div>
-        <PvCredit className="app-footer-credit" />
-      </div>
-      {APP.jungle && !QUIET_SCREENS.has(screen) && <JungleLife />}
+      )}
       {gate && <TrailGate onEnter={() => setGate(null)} />}
       {help && <HelpMap onClose={() => setHelp(false)} />}
     </main>
+  );
+}
+
+type Scene = "ocean" | "space" | "savanna" | "lab" | "meadow" | "arena";
+
+/** Each land plays in its own place: the sea for Ocean Deep, the stars for Space Station, and so on. */
+function biomeFor(landId: string, mode?: string): Scene {
+  if (mode && mode !== "land") return "meadow";
+  if (landId === "ocean") return "ocean";
+  if (landId === "space" || landId === "tech" || landId === "news") return "space";
+  if (landId === "animal" || landId === "africa" || landId === "world") return "savanna";
+  if (landId === "science" || landId === "body" || landId === "logic") return "lab";
+  if (landId === "sports") return "arena";
+  return "meadow";
+}
+
+function PlayBackdrop({ scene }: { scene: string }) {
+  return (
+    <div className={cn("qz-scene", `is-${scene}`)} aria-hidden="true">
+      {scene === "ocean" && (
+        <>
+          <i className="qz-rays" />
+          <i className="qz-bubble b1" />
+          <i className="qz-bubble b2" />
+          <i className="qz-bubble b3" />
+          <svg className="qz-fish f1" viewBox="0 0 60 34"><path d="M8 17 Q24 0 44 12 L58 4 L54 17 L58 30 L44 22 Q24 34 8 17Z" fill="#ffb347" /><path d="M26 6 Q30 17 26 28" stroke="#fff" strokeWidth="3" fill="none" opacity=".8" /><circle cx="15" cy="15" r="2.6" fill="#2a1d10" /></svg>
+          <svg className="qz-fish f2" viewBox="0 0 60 34"><path d="M8 17 Q24 0 44 12 L58 4 L54 17 L58 30 L44 22 Q24 34 8 17Z" fill="#ff7aa8" /><circle cx="15" cy="15" r="2.6" fill="#2a1d10" /></svg>
+          <svg className="qz-floor" viewBox="0 0 400 160" preserveAspectRatio="none"><path d="M0 160 L0 120 Q60 100 120 118 T260 112 T400 120 L400 160Z" fill="#f1d9a0" /><g strokeLinecap="round" fill="none"><path d="M30 130 Q20 90 36 60 Q48 40 38 20" stroke="#2f8a55" strokeWidth="7" /><path d="M50 130 Q60 100 50 80" stroke="#3fa36a" strokeWidth="6" /><path d="M350 128 Q360 90 344 60" stroke="#2f8a55" strokeWidth="7" /><path d="M372 128 Q366 100 378 84" stroke="#3fa36a" strokeWidth="6" /></g></svg>
+        </>
+      )}
+      {scene === "space" && (
+        <>
+          <i className="qz-stars" />
+          <i className="qz-planet" />
+          <svg className="qz-rocket" viewBox="0 0 40 70"><path d="M20 2 Q34 18 32 46 L8 46 Q6 18 20 2Z" fill="#fff" /><circle cx="20" cy="24" r="6" fill="#5ec8ff" stroke="#f07f2a" strokeWidth="3" /><path d="M8 38 L0 52 L8 48Z M32 38 L40 52 L32 48Z" fill="#f07f2a" /><path d="M12 46 Q20 70 28 46Z" fill="#ffc65a" /></svg>
+        </>
+      )}
+      {scene === "savanna" && (
+        <>
+          <i className="qz-sun" />
+          <svg className="qz-floor" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200 L0 90 Q120 50 240 86 T400 76 L400 200Z" fill="#e2ad45" /><path d="M0 200 L0 140 Q140 110 260 136 T400 130 L400 200Z" fill="#c98f33" /><g transform="translate(300 30)"><path d="M38 60 L40 24 M40 30 L26 18 M40 28 L56 16" stroke="#5b3a1c" strokeWidth="4" fill="none" strokeLinecap="round" /><ellipse cx="40" cy="14" rx="38" ry="9" fill="#4f7d2a" /></g><g transform="translate(30 56)"><path d="M14 40 L14 62 M20 42 L20 62 M30 42 L30 62 M36 40 L36 62" stroke="#a8692a" strokeWidth="3.5" strokeLinecap="round" /><ellipse cx="25" cy="40" rx="14" ry="7" fill="#e0a23f" /><path d="M34 38 L38 10" stroke="#e0a23f" strokeWidth="6" strokeLinecap="round" /><ellipse cx="40" cy="8" rx="5" ry="3.5" fill="#e0a23f" /></g></svg>
+        </>
+      )}
+      {(scene === "meadow" || scene === "lab" || scene === "arena") && (
+        <>
+          <i className="qz-cloud c1" />
+          <i className="qz-cloud c2" />
+          <svg className="qz-floor" viewBox="0 0 400 180" preserveAspectRatio="none"><path d="M0 180 L0 80 Q110 40 220 74 T400 60 L400 180Z" fill={scene === "lab" ? "#9fc6b8" : scene === "arena" ? "#79b04a" : "#9cc44f"} /><path d="M0 180 L0 128 Q130 100 250 124 T400 118 L400 180Z" fill={scene === "lab" ? "#7aa898" : scene === "arena" ? "#5e9636" : "#77a83c"} /></svg>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -584,92 +641,464 @@ function landArt(id: string) {
 
 type TrailTab = "lands" | "weekly" | "games" | "more";
 
-function Trail({ flags }: { flags: PublicFlags }) {
-  const name = useQuiz((s) => s.name);
-  const landDone = useQuiz((s) => s.landDone);
-  const landCorrect = useQuiz((s) => s.landCorrect);
-  const totalStars = useQuiz((s) => s.totalStars);
-  const round = useQuiz((s) => s.round);
-  const go = useQuiz((s) => s.go);
+function Trail({ flags, onHelp }: { flags: PublicFlags; onHelp: () => void }) {
   const [tab, setTab] = useState<TrailTab>("lands");
-  const visible = lands.filter((land) =>
-    land.id === "news" ? flags.featureNews : land.id === "sports" ? flags.featureSports : true,
-  );
-  const cleared = visible.filter((land) => landDone[land.id]).length;
-  const pct = visible.length ? Math.round((cleared / visible.length) * 100) : 0;
-
   const tabs: { id: TrailTab; label: string; icon: LucideIcon }[] = [
-    { id: "lands", label: IS_KINGS ? "Sections" : "Lands", icon: MapIcon },
-    { id: "weekly", label: "Weekly", icon: Medal },
+    { id: "lands", label: "Journey", icon: MapIcon },
     { id: "games", label: "Games", icon: Gamepad2 },
-    { id: "more", label: "More", icon: Sparkles },
+    { id: "weekly", label: "Weekly", icon: Trophy },
+    { id: "more", label: "Me", icon: UserRound },
   ];
-
   return (
-    <section className="trail">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="trail-ring" style={{ "--pct": `${pct}%` } as React.CSSProperties} aria-hidden>
-            <span>{cleared}</span>
-          </span>
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-gold">{name || APP.playerFallback}</p>
-            <h2 className="font-display text-2xl font-semibold leading-tight sm:text-3xl">{APP.trailTitle}</h2>
-            <p className="text-sm text-muted">
-              {cleared} of {visible.length} {APP.landsWord} · {totalStars} {totalStars === 1 ? "star" : "stars"}
-            </p>
+    <div className={cn("jr-app", `is-${tab}`)}>
+      {tab === "lands" ? (
+        <JourneyHome flags={flags} />
+      ) : (
+        <div className={cn("jr-panel", tab === "games" && "is-fair")}>
+          <div key={tab} className="jr-panel-inner tab-in">
+            {tab === "games" && <FunFair />}
+            {tab === "weekly" && <WeeklyPanel flags={flags} />}
+            {tab === "more" && <MePanel flags={flags} onHelp={onHelp} />}
           </div>
         </div>
-        <Stats />
-      </div>
-      {round && <ResumeCard />}
-      <div className="trail-tabs mt-3" role="tablist" aria-label="Trail sections">
+      )}
+      <Hud />
+      <nav className="jr-dock" aria-label="Sections">
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
-            role="tab"
-            aria-selected={tab === item.id}
+            aria-current={tab === item.id ? "page" : undefined}
             onClick={() => setTab(item.id)}
-            className={cn("trail-tab", tab === item.id && "is-active")}
+            className={cn("jr-tab", tab === item.id && "is-on")}
           >
-            <item.icon className="size-4" aria-hidden />
+            <item.icon aria-hidden />
             {item.label}
-            {item.id === "weekly" && <span className="trail-new">New</span>}
           </button>
         ))}
+      </nav>
+    </div>
+  );
+}
+
+/** Explorer level: one level for every land ticked, in both seasons. */
+function useLevel() {
+  const landDone = useQuiz((s) => s.landDone);
+  const ticked = Object.values(landDone).filter(Boolean).length;
+  const total = lands.length * 2;
+  return { level: 1 + ticked, pct: total ? Math.round((ticked / total) * 100) : 0 };
+}
+
+function Hud() {
+  const name = useQuiz((s) => s.name);
+  const lives = useQuiz((s) => s.lives);
+  const coins = useQuiz((s) => s.coins);
+  const streak = useQuiz((s) => s.streak);
+  const go = useQuiz((s) => s.go);
+  const park = useQuiz((s) => s.park);
+  const { level, pct } = useLevel();
+  return (
+    <header className="jr-hud">
+      <button type="button" className="jr-me" onClick={() => park("camp")} aria-label="Change name and level">
+        <span className="jr-avatar">
+          <img src={APP.mark} alt="" />
+        </span>
+        <span className="min-w-0">
+          <b>{name || APP.playerFallback}</b>
+          <small>Level {level} explorer</small>
+          <span className="jr-lvl" aria-hidden>
+            <i style={{ width: `${Math.max(6, pct)}%` }} />
+          </span>
+        </span>
+      </button>
+      <div className="jr-chips">
+        <button type="button" className="jr-chip" onClick={() => go("shop")} aria-label={`${lives} lives`}>
+          <Heart className="is-heart" aria-hidden />
+          {lives}
+        </button>
+        <button type="button" className="jr-chip" onClick={() => go("shop")} aria-label={`${coins} coins`}>
+          <Coins className="is-coin" aria-hidden />
+          {coins}
+        </button>
+        <button type="button" className="jr-chip" onClick={() => go("badges")} aria-label={`Streak ${streak}`}>
+          <Flame className="is-flame" aria-hidden />
+          {streak}
+        </button>
       </div>
-      <div key={tab} className="tab-in mt-3">
-        {tab === "lands" && <LandPicker lands={visible} landDone={landDone} landCorrect={landCorrect} />}
-        {tab === "weekly" && <WeeklyBanner />}
-        {tab === "games" && <GameCorner />}
-        {tab === "more" && (
-          <div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {[
-                ...(flags.featureDaily ? [{ label: "Daily challenge", icon: CalendarDays, screen: "daily" as const }] : []),
-                ...(flags.featureAcademy ? [{ label: "Academy", icon: BookOpen, screen: "academy" as const }] : []),
-                { label: "Badges", icon: Award, screen: "badges" as const },
-                { label: "Leaderboard", icon: Trophy, screen: "board" as const },
-                ...(flags.featureBattle ? [{ label: "Play online", icon: Wifi, screen: "battle" as const }] : []),
-                { label: "Shop", icon: Coins, screen: "shop" as const },
-              ].map((item, index) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => go(item.screen)}
-                  className="more-tile stagger-item"
-                  style={{ animationDelay: `${index * 45}ms` }}
-                >
-                  <item.icon className="size-6 text-gold" aria-hidden />
-                  {item.label}
-                </button>
-              ))}
+    </header>
+  );
+}
+
+/** The order of the climb, so each land sits in its own part of the world: Ocean Deep on the sea, Space Station in the stars. */
+const JOURNEY_ORDER = ["animal", "spelling", "number", "africa", "world", "ocean", "body", "science", "logic", "sports", "tech", "news", "space"];
+function journeyRank(id: string) {
+  const i = JOURNEY_ORDER.indexOf(id);
+  return i < 0 ? JOURNEY_ORDER.length : i;
+}
+
+function JourneyHome({ flags }: { flags: PublicFlags }) {
+  const landDone = useQuiz((s) => s.landDone);
+  const landCorrect = useQuiz((s) => s.landCorrect);
+  const season = useQuiz((s) => s.season);
+  const setSeason = useQuiz((s) => s.setSeason);
+  const round = useQuiz((s) => s.round);
+  const startLandNow = useQuiz((s) => s.startLand);
+  const visible = lands
+    .filter((land) => (land.id === "news" ? flags.featureNews : land.id === "sports" ? flags.featureSports : true))
+    .sort((x, y) => journeyRank(x.id) - journeyRank(y.id));
+  const key = (id: string) => (season === 2 ? seasonTwoKey(id) : id);
+  const done = (id: string) => !!landDone[key(id)];
+  const best = (id: string) => landCorrect[key(id)] ?? 0;
+  const seasonOneCleared = visible.filter((land) => landDone[land.id]).length;
+  const seasonTwoOpen = visible.length > 0 && seasonOneCleared === visible.length;
+  const cleared = visible.filter((land) => done(land.id)).length;
+  const next = visible.find((land) => !done(land.id)) ?? visible[visible.length - 1];
+  const [selected, setSelected] = useState(next?.id ?? "");
+  const [asking, setAsking] = useState<string | null>(null);
+  const [spinning, setSpinning] = useState(false);
+
+  useEffect(() => {
+    setSelected(next?.id ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [season]);
+
+  // A child who reached Season 1's end before Season 2 existed still lands on Season 1; nudge nothing.
+  useEffect(() => {
+    if (season === 2 && !seasonTwoOpen) setSeason(1);
+  }, [season, seasonTwoOpen, setSeason]);
+
+  const start = (id: string) => (topicsFor(id).length && season === 1 ? setAsking(id) : startLandNow(id));
+  const land = visible.find((item) => item.id === selected) ?? next;
+
+  const surprise = () => {
+    if (spinning || !visible.length) return;
+    const pool = visible.filter((item) => !done(item.id));
+    const from = pool.length ? pool : visible;
+    const target = from[Math.floor(Math.random() * from.length)];
+    if (!target) return;
+    setSpinning(true);
+    let hops = 0;
+    const id = window.setInterval(() => {
+      hops += 1;
+      const hop = visible[Math.floor(Math.random() * visible.length)];
+      if (hop) setSelected(hop.id);
+      if (hops >= 9) {
+        window.clearInterval(id);
+        setSelected(target.id);
+        setSpinning(false);
+      }
+    }, 90);
+  };
+
+  if (!land) return null;
+  const isDone = done(land.id);
+  const stars = starsFor(isDone, best(land.id), land.count);
+  return (
+    <>
+      <JourneyMap
+        lands={visible}
+        done={done}
+        best={best}
+        season={season}
+        nextId={next?.id ?? ""}
+        selectedId={land.id}
+        onSelect={setSelected}
+        onPlay={start}
+        seasonTwoOpen={seasonTwoOpen}
+        clearedCount={seasonOneCleared}
+        onSeason={setSeason}
+      />
+      {seasonTwoOpen && (
+        <div className="jr-season" role="group" aria-label="Choose a season">
+          <button type="button" aria-pressed={season === 1} onClick={() => setSeason(1)}>
+            ☀ Season 1
+          </button>
+          <button type="button" aria-pressed={season === 2} onClick={() => setSeason(2)}>
+            ☾ Season 2
+          </button>
+        </div>
+      )}
+      {asking ? (
+        <TopicPicker
+          landId={asking}
+          landName={visible.find((item) => item.id === asking)?.name ?? ""}
+          onClose={() => setAsking(null)}
+          onStart={(pick) => {
+            setAsking(null);
+            startLandNow(asking, pick);
+          }}
+        />
+      ) : null}
+      <div className="jr-bottom">
+        {round ? (
+          <ResumeCard />
+        ) : (
+          <div className="jr-next" aria-live="polite">
+            <img src={landArt(land.id)} alt="" />
+            <div className="min-w-0 flex-1">
+              <small>
+                {season === 2 ? "SEASON 2 · " : ""}
+                {land.id === next?.id && !isDone ? "NEXT STOP" : isDone ? `${"★".repeat(stars)}${"☆".repeat(3 - stars)} · BEST ${best(land.id)}/${land.count}` : "READY"}
+              </small>
+              <b>{land.name.replace(" (2026)", "")}</b>
+              <p>
+                {season === 2
+                  ? `Harder questions · pass ${passMark(land.count)}/${land.count}`
+                  : `${land.count} questions · ${cleared}/${visible.length} ticked`}
+              </p>
             </div>
-            <Duel />
+            <button type="button" className="jr-dice" onClick={surprise} aria-label={`Surprise me: pick a ${APP.landWord}`}>
+              <Dices aria-hidden />
+            </button>
+            <button type="button" className="jr-go" disabled={spinning} onClick={() => start(land.id)}>
+              {isDone ? "Again" : "Play"}
+              <PlayIcon aria-hidden />
+            </button>
           </div>
         )}
       </div>
+    </>
+  );
+}
+
+/** Games: a fun fair. Today's pick on top, the ticket games in a grid, the free learning games on a shelf. */
+function FunFair() {
+  const go = useQuiz((s) => s.go);
+  const landCorrect = useQuiz((s) => s.landCorrect);
+  const tickets = useQuiz((s) => s.tickets);
+  const owner = useQuiz((s) => s.role === "owner");
+  const best = useQuiz((s) => s.arcadeBest);
+  const passed = passedLands(landCorrect, lands);
+  const [note, setNote] = useState("");
+  const bestText: Record<string, string> = {
+    bricks: best.bricks ? `Best ${best.bricks} lines` : "New!",
+    whot: best["whot-wins"] ? `Won ${best["whot-wins"]}` : "New!",
+    match: best.match ? `Level ${best.match}` : "New!",
+    bounce: best.bounce ? `Level ${Math.min(best.bounce, 8)}` : "New!",
+  };
+  const learning = [
+    { id: "snake" as const, name: "Word Snake", art: "/art/games/snake.svg", best: best.snake ? `Best: ${best.snake} words` : "New game!" },
+    { id: "label" as const, name: "Label Lab", art: "/art/games/label.svg", best: best.label ? `Best: stage ${best.label}` : "New game!" },
+    { id: "memory" as const, name: "Memory Match", art: "/art/games/memory.svg", best: best.memory ? "★".repeat(best.memory) : "New game!" },
+  ];
+  const withAccess = FUN_GAMES.map((game) => ({ game, access: gameAccess(game, passed, tickets, owner) }));
+  const open = withAccess.filter((g) => g.access.open || g.access.reason !== "locked");
+  const day = Math.floor(Date.now() / 86_400_000);
+  const pick = open.length ? open[day % open.length] : null;
+  const rest = withAccess.filter((g) => g !== pick);
+
+  const tap = (entry: (typeof withAccess)[number]) => {
+    const { game, access } = entry;
+    if (access.open) go(game.id);
+    else if (access.reason === "locked")
+      setNote(`${game.name} opens when you pass ${game.needLands} different ${game.needLands === 1 ? APP.landWord : APP.landsWord} with ${passMark(10)}/10 or more. You've passed ${passed}.`);
+    else setNote(`No game tickets left. Play a ${APP.landWord} and score ${passMark(10)}/10 or more to earn 3 more.`);
+  };
+
+  return (
+    <section className="ff">
+      <div className="ff-lights" aria-hidden>
+        {Array.from({ length: 16 }, (_, i) => (
+          <i key={i} style={{ left: `${i * 6.6}%`, top: 18 + Math.sin((i / 15) * Math.PI) * 14 + (i % 2) * 3, animationDelay: `${i * 0.15}s` }} />
+        ))}
+      </div>
+      <div className="ff-head">
+        <div>
+          <h2>Fun Fair</h2>
+          <p>
+            Pass a {APP.landWord} with {passMark(10)}/10 to win 3 tickets. Every new {APP.landWord} you pass opens another game.
+          </p>
+        </div>
+        <span className="ff-ticket" aria-label={owner ? "Owner: free play" : `${tickets} game tickets`}>
+          <b>{owner ? "∞" : tickets}</b>
+          <small>{owner ? "FREE" : tickets === 1 ? "TICKET" : "TICKETS"}</small>
+        </span>
+      </div>
+      {pick ? (
+        <button type="button" className="ff-hero" onClick={() => tap(pick)}>
+          <img src={pick.game.art} alt="" />
+          <span className="min-w-0 text-left">
+            <small>TODAY'S PICK</small>
+            <b>{pick.game.name}</b>
+            <span className="ff-hero-note">{pick.game.note}</span>
+            <span className="jr-go is-inline">
+              Play <PlayIcon aria-hidden />
+            </span>
+          </span>
+        </button>
+      ) : (
+        <div className="ff-hero is-empty">
+          <span className="text-left">
+            <small>FIRST GAME</small>
+            <b>Pass your first {APP.landWord}</b>
+            <span className="ff-hero-note">
+              Score {passMark(10)}/10 on any {APP.landWord} to open {FUN_GAMES[0]?.name ?? "the first game"} and win 3 tickets.
+            </span>
+          </span>
+        </div>
+      )}
+      <div className="ff-grid">
+        {rest.map((entry) => {
+          const { game, access } = entry;
+          const locked = !access.open && access.reason === "locked";
+          return (
+            <button key={game.id} type="button" className={cn("ff-card", locked && "is-locked")} onClick={() => tap(entry)} aria-label={`${game.name}${locked ? ", locked" : ""}`}>
+              <span className="ff-art">
+                <img src={game.art} alt="" />
+                {locked ? (
+                  <span className="ff-chain">
+                    <Lock aria-hidden /> {Math.min(passed, game.needLands)} of {game.needLands} {APP.landsWord}
+                  </span>
+                ) : (
+                  <span className="ff-pill">{bestText[game.id]}</span>
+                )}
+              </span>
+              <b>{game.name}</b>
+              <span className="ff-sub">{locked ? "Almost there!" : owner ? "Free play" : "1 ticket"}</span>
+            </button>
+          );
+        })}
+      </div>
+      {note ? (
+        <p className="ff-msg" role="status">
+          {note}
+        </p>
+      ) : null}
+      {APP.learningGames && (
+        <>
+          <div className="ff-shelf-head">
+            <h3>Learn &amp; play · free</h3>
+            <small>Always open</small>
+          </div>
+          <div className="ff-shelf">
+            {learning.map((game) => (
+              <button key={game.id} type="button" className="ff-mini" onClick={() => go(game.id)}>
+                <img src={game.art} alt="" />
+                <b>{game.name}</b>
+                <small>{game.best}</small>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function WeeklyPanel({ flags }: { flags: PublicFlags }) {
+  const go = useQuiz((s) => s.go);
+  return (
+    <section className="jr-sheet">
+      <h2 className="jr-title">This week</h2>
+      <p className="jr-lede">One challenge for every explorer, new every week. Score it, share it, dare a friend.</p>
+      <WeeklyBanner />
+      <div className="jr-tiles mt-4">
+        {flags.featureDaily && (
+          <button type="button" className="jr-tile" onClick={() => go("daily")}>
+            <CalendarDays aria-hidden />
+            <b>Daily challenge</b>
+            <small>Five quick questions</small>
+          </button>
+        )}
+        <button type="button" className="jr-tile" onClick={() => go("board")}>
+          <Trophy aria-hidden />
+          <b>Leaderboard</b>
+          <small>Top explorers</small>
+        </button>
+        {flags.featureBattle && (
+          <button type="button" className="jr-tile" onClick={() => go("battle")}>
+            <Wifi aria-hidden />
+            <b>Play online</b>
+            <small>Battle a friend</small>
+          </button>
+        )}
+      </div>
+      <Duel />
+    </section>
+  );
+}
+
+function MePanel({ flags, onHelp }: { flags: PublicFlags; onHelp: () => void }) {
+  const go = useQuiz((s) => s.go);
+  const park = useQuiz((s) => s.park);
+  const role = useQuiz((s) => s.role);
+  const voiceOn = useQuiz((s) => s.voiceOn);
+  const toggleVoice = useQuiz((s) => s.toggleVoice);
+  const totalStars = useQuiz((s) => s.totalStars);
+  const hints = useQuiz((s) => s.hints);
+  const bestStreak = useQuiz((s) => s.bestStreak);
+  const badges = useQuiz((s) => s.badges);
+  const { level } = useLevel();
+  return (
+    <section className="jr-sheet">
+      <h2 className="jr-title">My explorer</h2>
+      <div className="jr-statgrid">
+        <span><b>{level}</b><small>Level</small></span>
+        <span><b>{totalStars}</b><small>Stars</small></span>
+        <span><b>{badges.length}</b><small>Badges</small></span>
+        <span><b>{bestStreak}</b><small>Best streak</small></span>
+        <span><b>{hints}</b><small>Hints</small></span>
+      </div>
+      <div className="jr-tiles mt-4">
+        <button type="button" className="jr-tile" onClick={() => go("badges")}>
+          <Award aria-hidden />
+          <b>Badges</b>
+          <small>What you've earned</small>
+        </button>
+        <button type="button" className="jr-tile" onClick={() => go("shop")}>
+          <Coins aria-hidden />
+          <b>Shop</b>
+          <small>Lives and hints</small>
+        </button>
+        {flags.featureAcademy && (
+          <button type="button" className="jr-tile" onClick={() => go("academy")}>
+            <BookOpen aria-hidden />
+            <b>Academy</b>
+            <small>Learn by subject</small>
+          </button>
+        )}
+        <button type="button" className="jr-tile" onClick={() => park("camp")}>
+          <Tent aria-hidden />
+          <b>Name &amp; level</b>
+          <small>Change your settings</small>
+        </button>
+        <button
+          type="button"
+          className="jr-tile"
+          aria-pressed={voiceOn}
+          onClick={() => {
+            if (voiceOn) stopSpeak();
+            toggleVoice();
+          }}
+        >
+          {voiceOn ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+          <b>Voice {voiceOn ? "on" : "off"}</b>
+          <small>Read questions aloud</small>
+        </button>
+        <button type="button" className="jr-tile" onClick={onHelp}>
+          <CircleHelp aria-hidden />
+          <b>Help</b>
+          <small>How {APP.name} works</small>
+        </button>
+        {role === "owner" && (
+          <button type="button" className="jr-tile" onClick={() => go("command")}>
+            <Shield aria-hidden />
+            <b>Command</b>
+            <small>Owner tools</small>
+          </button>
+        )}
+      </div>
+      <div className="jr-row mt-4">
+        <AccountChip />
+        <ShareQuizyButton />
+      </div>
+      <Inbox />
+      <InstallButton />
+      <ShareQuizyButton variant="card" />
+      <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" className="jr-link">
+        Parents: questions or ideas? Chat with us on WhatsApp
+      </a>
+      <PvCredit className="app-footer-credit" />
     </section>
   );
 }
@@ -933,9 +1362,9 @@ function WeeklyBanner() {
     <button
       type="button"
       onClick={() => (done ? go("weekly") : startWeekly())}
-      className="flex w-full items-center gap-3 rounded-card border-2 border-gold bg-surface p-4 text-left"
+      className="jr-weekly"
     >
-      <Medal className="size-8 shrink-0 text-gold" aria-hidden />
+      <Medal className="jr-weekly-icon" aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block font-display text-xl font-semibold">This week's challenge</span>
         <span className="block text-sm text-muted">
@@ -944,7 +1373,7 @@ function WeeklyBanner() {
             : "Ten questions, the same for every explorer. Score it, share it."}
         </span>
       </span>
-      <span className="shrink-0 rounded-2xl bg-gold px-3 py-2 text-sm font-extrabold text-gold-fg">{done ? "My card" : "Play"}</span>
+      <span className="jr-go">{done ? "My card" : "Play"}</span>
     </button>
   );
 }
@@ -1005,6 +1434,8 @@ function Play() {
   const next = useQuiz((s) => s.next);
   const battlePick = useQuiz((s) => s.battlePick);
   const battleAdvance = useQuiz((s) => s.battleAdvance);
+  const park = useQuiz((s) => s.park);
+  const lives = useQuiz((s) => s.lives);
   const [draft, setDraft] = useState("");
 
   const item = round?.items[round.index];
@@ -1052,31 +1483,41 @@ function Play() {
     );
   }
 
-  const progress = ((round.index + (round.revealed ? 1 : 0)) / round.items.length) * 100;
   const asking =
     round.mode === "battle"
       ? round.phase === "p2"
         ? round.p2Name
         : round.p1Name
       : null;
+  const showLives = round.mode !== "battle" && round.mode !== "daily" && round.mode !== "weekly" && round.mode !== "academy";
 
   return (
-    <section className="mx-auto max-w-3xl">
-      <div className="flex items-center justify-between gap-3 text-sm font-extrabold text-muted">
-        <span>{round.title}</span>
-        <span>
-          {round.index + 1} / {round.items.length}
-        </span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-        <div className="progress-fill h-full bg-gold" style={{ width: `${progress}%` }} />
-      </div>
-      {round.mode !== "battle" && round.mode !== "daily" && round.mode !== "weekly" && round.mode !== "academy" && (
-        <div className="mt-4">
-          <Stats />
+    <section className="qz-play mx-auto flex w-full max-w-2xl flex-1 flex-col">
+      <div className="qz-playtop">
+        <button type="button" className="qz-x" onClick={() => park("map")} aria-label="Back to the journey (this question stays open)">
+          <X aria-hidden />
+        </button>
+        <div className="qz-pips" aria-label={`Question ${round.index + 1} of ${round.items.length}`}>
+          {round.items.map((it, i) => {
+            const pick = round.picks[i];
+            const answered = i < round.index || (i === round.index && round.revealed);
+            const right =
+              answered && (it.kind === "choice" ? pick === it.a : typeof pick === "string" && pick.trim().toLowerCase() === it.word.toLowerCase());
+            return <i key={it.id} className={cn(answered ? (right ? "is-ok" : "is-no") : i === round.index ? "is-now" : "")} />;
+          })}
         </div>
-      )}
-      {asking && <p className="mt-4 text-sm font-extrabold uppercase tracking-widest text-gold">{asking}</p>}
+        {showLives ? (
+          <span className="qz-lives" aria-label={`${lives} lives`}>
+            <Heart aria-hidden />
+            {lives}
+          </span>
+        ) : (
+          <span className="qz-lives">
+            {round.index + 1}/{round.items.length}
+          </span>
+        )}
+      </div>
+      {asking && <p className="qz-turn">{asking}, your turn</p>}
       {item.kind === "choice" ? (
         <ChoiceCard
           item={item}
@@ -1086,7 +1527,7 @@ function Play() {
         />
       ) : (
         <form
-          className="mt-6"
+          className="qz-qcard qz-spell mt-10"
           autoComplete="off"
           onSubmit={(event) => {
             event.preventDefault();
@@ -1138,17 +1579,18 @@ function Play() {
           )}
         </form>
       )}
+      {!round.revealed && round.mode !== "battle" && <PlayTools item={item} round={round} />}
       {round.revealed && round.mode !== "battle" && (
         <button
           type="button"
           onClick={next}
-          className="mt-4 min-h-12 w-full rounded-2xl bg-gold font-extrabold text-gold-fg"
+          className="qz-next"
         >
           {round.index === round.items.length - 1 ? "Finish" : "Next question"}
         </button>
       )}
       {round.mode === "battle" && round.phase === "reveal" && item.kind === "choice" && (
-        <div className="mt-4">
+        <div className="qz-qcard mt-4 text-center">
           <p className="text-muted">
             {round.p1Name} {round.p1Pick === item.a ? "correct" : "missed"} · {round.p2Name}{" "}
             {round.picks[round.index] === item.a ? "correct" : "missed"}
@@ -1159,13 +1601,32 @@ function Play() {
           <button
             type="button"
             onClick={battleAdvance}
-            className="mt-4 min-h-12 w-full rounded-2xl bg-gold font-extrabold text-gold-fg"
+            className="qz-next"
           >
             {round.index === round.items.length - 1 ? "See the result" : "Next round"}
           </button>
         </div>
       )}
     </section>
+  );
+}
+
+function PlayTools({ item, round }: { item: PlayItem; round: Round }) {
+  const hints = useQuiz((s) => s.hints);
+  const takeHint = useQuiz((s) => s.useHint);
+  const go = useQuiz((s) => s.go);
+  const canHint = item.kind === "choice" && round.mode !== "daily" && round.mode !== "weekly";
+  return (
+    <div className="qz-tools">
+      {canHint && (
+        <button type="button" className="qz-tool" onClick={() => (hints > 0 ? takeHint() : go("shop"))}>
+          <Lightbulb aria-hidden /> Hint <span className="qz-n">{hints}</span>
+        </button>
+      )}
+      <button type="button" className="qz-tool" onClick={() => speak(item.kind === "choice" ? item.q : item.word)}>
+        <Volume2 aria-hidden /> Read aloud
+      </button>
+    </div>
   );
 }
 
@@ -1184,7 +1645,7 @@ function ChoiceCard({
   const picked = round.mode === "battle" && round.phase === "reveal" ? round.picks[round.index] : round.picks[round.index];
 
   return (
-    <div className="mt-6">
+    <div className="qz-mid">
       {item.media && item.media.items.length > 0 && (
         <div className="mb-4 rounded-card border border-line bg-surface p-4">
           <p className="text-sm font-extrabold text-muted">{item.media.title}</p>
@@ -1206,20 +1667,23 @@ function ChoiceCard({
           </ul>
         </div>
       )}
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="font-display text-3xl font-semibold leading-tight">{item.q}</h2>
+      <div className="qz-qcard">
+        {round.landId ? (
+          <span className="qz-badge" aria-hidden>
+            <img src={landArt(round.landId)} alt="" />
+          </span>
+        ) : null}
+        <small className="qz-kicker">
+          {round.title} · {round.index + 1} of {round.items.length}
+        </small>
+        <h2 className="qz-q">{item.q}</h2>
         {voiceOn && (
-          <button
-            type="button"
-            onClick={() => speak(item.q)}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border border-line"
-            aria-label="Hear the question"
-          >
-            <Volume2 className="size-5" />
+          <button type="button" onClick={() => speak(item.q)} className="qz-hear" aria-label="Hear the question">
+            <Volume2 aria-hidden />
           </button>
         )}
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <div className="qz-answers">
         {item.opts.map((option, index) => {
           const hidden = item.hidden.includes(index);
           const isPick = picked === index;
@@ -1232,23 +1696,17 @@ function ChoiceCard({
               type="button"
               disabled={hidden || locked}
               onClick={() => onPick(index)}
-              className={cn(
-                "stagger-item flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-3 text-left text-lg font-extrabold",
-                hidden && "invisible",
-                correct && "border-good bg-surface-2 text-good",
-                wrongPick && "border-bad text-bad",
-                !correct && !wrongPick && "border-line bg-surface",
-              )}
+              className={cn("qz-ans stagger-item", hidden && "invisible", correct && "is-right", wrongPick && "is-wrong", show && !correct && !wrongPick && "is-dim")}
               style={{ animationDelay: `${index * 70}ms` }}
             >
-              <span className="keycap">{String.fromCharCode(65 + index)}</span>
+              <span className={cn("qz-key", `k${index}`)}>{String.fromCharCode(65 + index)}</span>
               <span>{option}</span>
             </button>
           );
         })}
       </div>
       {round.revealed && round.mode !== "battle" && item.exp && (
-        <p className="mt-4 rounded-2xl border border-line bg-surface-2 px-4 py-3 leading-relaxed text-muted">{item.exp}</p>
+        <p className="qz-exp">{item.exp}</p>
       )}
     </div>
   );

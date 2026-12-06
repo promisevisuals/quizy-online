@@ -52,6 +52,8 @@ export type RoundMode = "land" | "daily" | "weekly" | "academy" | "battle";
 export type Round = {
   mode: RoundMode;
   landId?: string;
+  /** Season 2: the same lands with harder questions; progress is saved under "s2:<land>". */
+  season?: 1 | 2;
   title: string;
   items: PlayItem[];
   index: number;
@@ -84,6 +86,9 @@ type State = {
   landStars: Record<string, number>;
   landCorrect: Record<string, number>;
   landDone: Record<string, boolean>;
+  /** Which journey map the explorer is on. Season 2 opens once every land is ticked. */
+  season: 1 | 2;
+  setSeason: (season: 1 | 2) => void;
   bestStreak: number;
   history: Record<string, string[]>;
   dailyDate: string;
@@ -147,6 +152,16 @@ type State = {
   battleAdvance: () => void;
 };
 
+/** Season 2 asks harder questions than the level the explorer picked. */
+export function seasonTwoLevel(level: Difficulty): Difficulty {
+  return level === "easy" || level === "medium" ? "difficult" : "advanced";
+}
+
+/** Season 2 progress lives in landDone/landCorrect under "s2:<land id>", so it syncs like season 1. */
+export function seasonTwoKey(id: string) {
+  return `s2:${id}`;
+}
+
 function unlock(badges: string[], id: string) {
   return badges.includes(id) ? badges : [...badges, id];
 }
@@ -191,6 +206,8 @@ export const useQuiz = create<State>()(
       landStars: {},
       landCorrect: {},
       landDone: {},
+      season: 1,
+      setSeason: (season) => set({ season }),
       bestStreak: 0,
       history: {},
       dailyDate: "",
@@ -264,8 +281,10 @@ export const useQuiz = create<State>()(
         const land = landById(id);
         if (!land) return;
         const s = get();
-        const key = `${s.name}|${id}|${s.difficulty}`;
-        const items = pickLandQuestions(land, s.age, s.difficulty, s.history[key] ?? [], blockedSentences(s.history), pick);
+        const season = s.season === 2 ? 2 : 1;
+        const level = season === 2 ? seasonTwoLevel(s.difficulty) : s.difficulty;
+        const key = `${s.name}|${id}|${level}`;
+        const items = pickLandQuestions(land, s.age, level, s.history[key] ?? [], blockedSentences(s.history), pick);
         const picked = pickTitle(id, pick);
         if (!items.length) return;
         let history = s.history;
@@ -277,7 +296,15 @@ export const useQuiz = create<State>()(
           round: {
             mode: "land",
             landId: id,
-            title: s.difficulty === "advanced" && s.challenge ? `${s.challenge} · ${land.name}` : picked ? `${land.name} · ${picked}` : land.name,
+            season,
+            title:
+              season === 2
+                ? `Season 2 · ${land.name}`
+                : s.difficulty === "advanced" && s.challenge
+                  ? `${s.challenge} · ${land.name}`
+                  : picked
+                    ? `${land.name} · ${picked}`
+                    : land.name,
             items,
             index: 0,
             picks: items.map(() => null),
@@ -397,12 +424,18 @@ export const useQuiz = create<State>()(
           badges = unlock(badges, round.landId);
           if (sessionCorrect >= Math.ceil(count * 0.8)) badges = unlock(badges, "sharp");
           if (land?.mode === "spelling") badges = unlock(badges, "spell");
-          const landDone = { ...s.landDone, [round.landId]: true };
+          const s2 = round.season === 2;
+          const progressKey = s2 ? seasonTwoKey(round.landId) : round.landId;
+          // Season 2 ticks a land only on a pass; season 1 ticks it whenever the round is finished.
+          const ticks = !s2 || sessionCorrect >= passMark(count);
+          const landDone = ticks ? { ...s.landDone, [progressKey]: true } : s.landDone;
           const landCorrect = {
             ...s.landCorrect,
-            [round.landId]: Math.max(s.landCorrect[round.landId] ?? 0, sessionCorrect),
+            [progressKey]: Math.max(s.landCorrect[progressKey] ?? 0, sessionCorrect),
           };
-          const finishedAll = lands.every((l) => landDone[l.id]);
+          const finishedAll = s2
+            ? ticks && !s.landDone[progressKey] && lands.every((l) => landDone[seasonTwoKey(l.id)])
+            : lands.every((l) => landDone[l.id]);
           if (finishedAll) badges = unlock(badges, "trail");
           let coins = s.coins + 25;
           if (sessionCorrect >= count) coins += 20;
@@ -683,6 +716,7 @@ export const useQuiz = create<State>()(
         landStars: s.landStars,
         landCorrect: s.landCorrect,
         landDone: s.landDone,
+        season: s.season,
         bestStreak: s.bestStreak,
         history: s.history,
         dailyDate: s.dailyDate,
