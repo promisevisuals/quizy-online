@@ -9,10 +9,11 @@ const SHARE_URL = `${QUIZY_URL}/?ref=share`;
 
 /** A few warm invitations; one is picked each time so repeat shares don't feel copy-pasted. */
 const MESSAGES = [
-  "🌴 Come explore Quizy with me! A free jungle quiz adventure for kids aged 5–10: 13 lands to conquer (animals, space, the human body and more), stars and badges to collect, and a brand-new weekly challenge to brag about. 🏆🦜",
-  "🐍 Can you spell from memory? Quizy's new Word Snake shows you a word, hides it, and you steer the snake to eat the letters in order! Plus Memory Match, 13 quiz lands and a weekly challenge. Free and so much fun! ✨",
-  "✨ Little explorers, the jungle is calling! Quizy turns learning into an adventure: answer questions, unlock lands, play Word Snake and Memory Match, then share your weekly score card. Easy to Expert, there's a level for everyone! 🐒🌿",
-  "🧠 Screen time that actually teaches! Quizy is a free quiz game for kids with 13 colourful lands, brain games that get harder as you grow, and a weekly challenge the whole family can play. Come and beat my score! 🌟",
+  "🗺️ Come play Quizy with me! It's a free learning adventure for kids aged 5 to 10. Follow the journey map through 13 lands, from the Animal Kingdom and Africa to the Ocean Deep and Space, and collect stars at every stop. ⭐",
+  "⏱️ Think you're quick? Finish all 13 lands on Quizy and Season 2 opens: harder questions, a clock on every question, and you need 8 out of 10 to pass. Can you clear it? 🏆",
+  "🎡 On Quizy, learning wins you game tickets! Score 7 out of 10 in any land to unlock the Fun Fair: Brick Drop, WHOT!, Sweet Swap and Bouncy Ball, with 41 levels across six worlds from the Jungle to the Sky Castle. 🎈",
+  "🧠 Screen time that actually teaches! Quizy is a free quiz game for kids with 13 colourful lands, a daily challenge, a weekly score card to share, and an explanation after every answer. No ads. Come and beat my score! 🌟",
+  "🦁 My child is learning about animals, maths, science, Africa and the world on Quizy, and loving it. It's free, built in Nigeria, and the questions match their age. Try it with your little ones! 💛",
 ];
 
 function pickMessage() {
@@ -42,7 +43,7 @@ export function ShareQuizyButton({ variant = "icon", title, note }: { variant?: 
     setStatus("");
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: IS_KINGS ? APP.name : "Quizy — the jungle quiz adventure", text: next, url: SHARE_URL });
+        await navigator.share({ title: IS_KINGS ? APP.name : "Quizy: a free learning adventure for kids", text: next, url: SHARE_URL });
         setStatus(`Thank you for sharing ${APP.name}! 💛`);
         return;
       } catch (error) {
@@ -71,7 +72,7 @@ export function ShareQuizyButton({ variant = "icon", title, note }: { variant?: 
             {title ?? "Share the adventure"}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            {note ?? (IS_KINGS ? "Know someone who'd love a Bible quiz? Send it to friends, family and church — it's free." : "Know a little explorer who'd love Quizy? Send it to friends and family — it's free to play.")}
+            {note ?? (IS_KINGS ? "Know someone who'd love a Bible quiz? Send it to family, friends and your Sunday school class. It's free, with no ads." : "Know a little explorer who'd love Quizy? Send it to friends and family. It's free, with no ads.")}
           </p>
           <button
             type="button"

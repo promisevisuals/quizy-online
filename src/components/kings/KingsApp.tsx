@@ -10,6 +10,8 @@ import {
   ArrowLeft,
   BookOpenText,
   CircleHelp,
+  Hourglass,
+  Waves,
   Coins,
   Crown,
   Flame,
@@ -31,7 +33,8 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useQuiz } from "@/lib/quiz/store";
+import { seasonTwoKey, seasonTwoPass, seasonTwoSeconds, useQuiz } from "@/lib/quiz/store";
+import { PAINTINGS, paintingUrl, sceneFallback } from "@/lib/kings-art";
 import { ADVANCED_MODES, lands, speak, stopSpeak, todayKey, weekKey, type Age, type Difficulty, type PlayItem } from "@/lib/quiz/logic";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { CloudSync } from "@/components/quiz/CloudSync";
@@ -113,9 +116,26 @@ const LEVEL_NOTE: Record<Difficulty, string> = {
   advanced: "A blazing lamp: the hardest questions",
 };
 
-function sceneFor(id: string) {
-  return `/art/kings/scenes/${id}.svg`;
+/** A classic painting for a section, in a gilded frame. Falls back to the drawn scene if it can't load. */
+function Painting({ id, className, eager, width = 640 }: { id: string; className?: string; eager?: boolean; width?: number }) {
+  const [failed, setFailed] = useState(false);
+  const art = PAINTINGS[id];
+  const src = failed || !art ? sceneFallback(id) : paintingUrl(id, width);
+  return (
+    <img
+      src={src}
+      alt={art && !failed ? `${art.title}, by ${art.artist}` : ""}
+      className={cx(className, (failed || !art) && "is-drawn")}
+      style={art?.focus ? { objectPosition: art.focus } : undefined}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
 }
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"];
 
 function pickOf<T>(list: T[], seed: number) {
   return list[Math.abs(seed) % list.length];
@@ -174,7 +194,7 @@ export function KingsApp() {
         {flags.maintenance && <p className="kq-notice">We are doing some work on the app. Playing on this phone still works.</p>}
         <div key={`${screen}-${screen === "map" ? tab : round?.index ?? ""}`} className="kq-screen">
           {screen === "camp" && <KqWelcome flags={flags} />}
-          {screen === "map" && <KqHome tab={tab} flags={flags} onTab={setTab} />}
+          {screen === "map" && <KqHome tab={tab} flags={flags} onTab={setTab} onHelp={() => setHelp(true)} />}
           {screen === "play" && <KqPlay />}
           {screen === "break" && <KqBreak />}
           {screen === "summary" && <KqSummary />}
@@ -221,14 +241,11 @@ export function KingsApp() {
 
 function KqSky({ dim }: { dim?: boolean }) {
   return (
-    <div className={cx("kq-sky", dim && "is-dim")} aria-hidden="true">
-      <span className="kq-sun" />
-      <span className="kq-cloud is-1" />
-      <span className="kq-cloud is-2" />
-      <span className="kq-cloud is-3" />
-      <span className="kq-bird is-1" />
-      <span className="kq-bird is-2" />
-      <img src="/art/kings/landscape.svg" alt="" className="kq-land" />
+    <div className={cx("kq-hall", dim && "is-dim")} aria-hidden="true">
+      <span className="kq-hall-arches" />
+      <span className="kq-hall-glow is-1" />
+      <span className="kq-hall-glow is-2" />
+      <span className="kq-hall-dust" />
     </div>
   );
 }
@@ -241,21 +258,24 @@ function KqGate({ onEnter, leaving }: { onEnter: () => void; leaving: boolean })
   }, [onEnter]);
   return (
     <button type="button" className={cx("kq-gate", leaving && "is-leaving")} onClick={onEnter} aria-label="Tap to begin King's Bible Quest">
-      <span className="kq-gate-rays" aria-hidden />
-      <img src="/art/kings/landscape.svg" alt="" className="kq-gate-land" aria-hidden />
+      <span className="kq-gate-art" aria-hidden>
+        <Painting id="creation" eager width={1280} />
+      </span>
+      <span className="kq-gate-veil" aria-hidden />
       <span className="kq-gate-card">
         <img src={APP.mark} alt="" className="kq-gate-logo" />
         <span className="kq-gate-title">
           <small>King's</small>
           Bible Quest
         </span>
+        <span className="kq-gate-rule" aria-hidden />
         <span className="kq-gate-verse">
           “Thy word is a lamp unto my feet, and a light unto my path.”
           <em>Psalm 119:105</em>
         </span>
         <span className="kq-gate-tap">Tap to begin</span>
       </span>
-      <span className="kq-gate-credit">A PromiseVisuals app · Made in Nigeria</span>
+      <span className="kq-gate-credit">A PromiseVisuals app · Made in Nigeria · Painting: Aivazovsky, “Chaos”, 1841</span>
     </button>
   );
 }
@@ -452,13 +472,13 @@ function KqWelcome({ flags }: { flags: PublicFlags }) {
 
 // ───────────────────────── home ─────────────────────────
 
-function KqHome({ tab, flags, onTab }: { tab: HomeTab; flags: PublicFlags; onTab: (t: HomeTab) => void }) {
+function KqHome({ tab, flags, onTab, onHelp }: { tab: HomeTab; flags: PublicFlags; onTab: (t: HomeTab) => void; onHelp?: () => void }) {
   return (
     <div className="kq-home">
       {tab === "journey" && <KqJourney />}
       {tab === "challenge" && <KqChallenges flags={flags} />}
       {tab === "games" && <KqGames />}
-      {tab === "more" && <KqMore onTab={onTab} />}
+      {tab === "more" && <KqMore onTab={onTab} onHelp={onHelp} />}
     </div>
   );
 }
@@ -479,6 +499,8 @@ function KqJourney() {
   const landCorrect = useQuiz((s) => s.landCorrect);
   const totalStars = useQuiz((s) => s.totalStars);
   const round = useQuiz((s) => s.round);
+  const season = useQuiz((s) => s.season);
+  const setSeason = useQuiz((s) => s.setSeason);
   const go = useQuiz((s) => s.go);
   const abandon = useQuiz((s) => s.abandon);
   const shopForced = useQuiz((s) => s.shopForced);
@@ -486,11 +508,20 @@ function KqJourney() {
   const [casting, setCasting] = useState<string | null>(null);
   const verse = pickOf(VERSES, dayNumber());
   const byId = useMemo(() => new Map(lands.map((l) => [l.id, l])), []);
-  const done = lands.filter((l) => landDone[l.id]).length;
+  const deepOpen = lands.every((l) => landDone[l.id]);
+  const deep = season === 2 && deepOpen;
+  const key = (id: string) => (deep ? seasonTwoKey(id) : id);
+  const done = lands.filter((l) => landDone[key(l.id)]).length;
+  const order = GROUPS.flatMap((g) => g.ids);
+  const nextId = order.find((id) => !landDone[key(id)]) ?? null;
+
+  useEffect(() => {
+    if (season === 2 && !deepOpen) setSeason(1);
+  }, [season, deepOpen, setSeason]);
 
   const castLots = () => {
     if (casting) return;
-    const pool = lands.filter((l) => !landDone[l.id]);
+    const pool = lands.filter((l) => !landDone[key(l.id)]);
     const from = pool.length ? pool : lands;
     let hops = 0;
     const id = window.setInterval(() => {
@@ -505,39 +536,68 @@ function KqJourney() {
     }, 110);
   };
 
+  let stationNo = 0;
   return (
-    <section className="kq-journey">
-      <div className="kq-hello">
-        <div className="kq-hello-top">
-          <div>
-            <p className="kq-eyebrow">Shalom{name ? "," : ""}</p>
-            <h1 className="kq-title">{name || "Friend"}</h1>
+    <section className={cx("kq-journey", deep && "is-deep")}>
+      <div className="kq-pilgrim">
+        <div className="kq-pilgrim-top">
+          <div className="min-w-0">
+            <p className="kq-pilgrim-hi">Shalom{name ? "," : ""}</p>
+            <h1 className="kq-pilgrim-name">{name || "Friend"}</h1>
+            <p className="kq-pilgrim-stars">
+              <Sparkles className="size-4" aria-hidden /> {totalStars} {totalStars === 1 ? "star" : "stars"} · {deep ? "Deeper Waters" : "The Journey"}
+            </p>
           </div>
           <div className="kq-progress-crown" style={{ "--pct": `${Math.round((done / lands.length) * 100)}%` } as CSSProperties}>
-            <Crown className="size-5" aria-hidden />
+            {deep ? <Waves className="size-5" aria-hidden /> : <Crown className="size-5" aria-hidden />}
             <b>
               {done}/{lands.length}
             </b>
-            <small>sections</small>
           </div>
         </div>
-        <KqMedals />
-        <blockquote className="kq-verse">
-          <span className="kq-verse-label">
-            <BookOpenText className="size-4" aria-hidden /> Verse of the day
-          </span>
-          <p>“{verse[0]}”</p>
-          <cite>{verse[1]}</cite>
-        </blockquote>
-        <p className="kq-stars-line">
-          <Sparkles className="size-4" aria-hidden /> {totalStars} {totalStars === 1 ? "star" : "stars"} collected
-        </p>
+        <KqMedals compact />
       </div>
+
+      {deepOpen ? (
+        <div className="kq-seasons" role="tablist" aria-label="Season">
+          <button type="button" role="tab" aria-selected={!deep} className={cx("kq-season", !deep && "is-on")} onClick={() => setSeason(1)}>
+            <Crown className="size-4" aria-hidden />
+            <span>
+              <b>The Journey</b>
+              <small>Season 1 · complete</small>
+            </span>
+          </button>
+          <button type="button" role="tab" aria-selected={deep} className={cx("kq-season is-deep", deep && "is-on")} onClick={() => setSeason(2)}>
+            <Waves className="size-4" aria-hidden />
+            <span>
+              <b>Deeper Waters</b>
+              <small>Season 2 · 8/10 to pass</small>
+            </span>
+          </button>
+        </div>
+      ) : (
+        <p className="kq-deep-teaser">
+          <Waves className="size-4" aria-hidden />
+          <span>
+            Finish all {lands.length} sections to open <b>Deeper Waters</b>, Season 2. {lands.length - done} to go.
+          </span>
+        </p>
+      )}
+
+      <blockquote className="kq-verse">
+        <span className="kq-verse-label">
+          <BookOpenText className="size-4" aria-hidden /> Verse of the day
+        </span>
+        <p>“{verse[0]}”</p>
+        <cite>{verse[1]}</cite>
+      </blockquote>
 
       {round && (
         <div className="kq-resume">
-          <img src={sceneFor(round.landId ?? "verses")} alt="" />
-          <div>
+          <span className="kq-resume-art">
+            <Painting key={round.landId ?? "verses"} id={round.landId ?? "verses"} />
+          </span>
+          <div className="min-w-0">
             <p className="kq-eyebrow">Still reading</p>
             <b>{round.title}</b>
             <small>
@@ -566,64 +626,92 @@ function KqJourney() {
         </span>
       </button>
 
-      {GROUPS.map((group, gi) => (
-        <div key={group.id} className={cx("kq-group", `is-${group.id}`)}>
-          <div className="kq-group-head">
-            <span className="kq-group-roman" aria-hidden>
-              {["I", "II", "III"][gi]}
-            </span>
-            <div>
-              <h2>{group.title}</h2>
-              <p>{group.note}</p>
+      {GROUPS.map((group, gi) => {
+        const groupDone = group.ids.filter((id) => landDone[key(id)]).length;
+        const rows = group.ids.length;
+        const path = Array.from({ length: rows }, (_, i) => {
+          const x = i % 2 === 0 ? 28 : 72;
+          const y = i * 100 + 50;
+          if (i === 0) return `M ${x} 0 L ${x} ${y}`;
+          const px = (i - 1) % 2 === 0 ? 28 : 72;
+          return `C ${px} ${y - 50}, ${x} ${y - 50}, ${x} ${y}`;
+        }).join(" ");
+        return (
+          <div key={group.id} className={cx("kq-chapter", `is-${group.id}`)}>
+            <header className="kq-chapter-head">
+              <span className="kq-chapter-cap" aria-hidden>
+                {group.title.replace(/^The /, "")[0]}
+              </span>
+              <div className="min-w-0">
+                <small>Book {ROMAN[gi]}</small>
+                <h2>{group.title}</h2>
+                <p>
+                  {group.note} · {groupDone}/{rows} read
+                </p>
+              </div>
+            </header>
+            <div className="kq-road" style={{ "--rows": rows } as CSSProperties}>
+              <svg className="kq-road-path" viewBox={`0 0 100 ${rows * 100}`} preserveAspectRatio="none" aria-hidden>
+                <path d={path} className="kq-road-edge" vectorEffect="non-scaling-stroke" />
+                <path d={path} className="kq-road-line" vectorEffect="non-scaling-stroke" />
+              </svg>
+              {group.ids.map((id, i) => {
+                const land = byId.get(id);
+                if (!land) return null;
+                stationNo += 1;
+                const best = landCorrect[key(id)] ?? 0;
+                const isDone = !!landDone[key(id)];
+                const crowns = Math.round((best / land.count) * 5);
+                const isNext = id === nextId;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={cx("kq-station", i % 2 === 0 ? "is-left" : "is-right", isDone && "is-done", isNext && "is-next", casting === id && "is-lit")}
+                    onClick={() => setOpen(id)}
+                    aria-label={`${land.name}${isDone ? ", read" : ""}${isNext ? ", next" : ""}. Best ${best} of ${land.count}`}
+                  >
+                    <span className="kq-frame">
+                      <Painting id={id} />
+                      {isNext && <span className="kq-next-tag">Next</span>}
+                    </span>
+                    <span className="kq-plaque">
+                      <small>{ROMAN[stationNo - 1]}</small>
+                      <b>{land.name}</b>
+                      <span className="kq-card-crowns" aria-hidden>
+                        {Array.from({ length: 5 }, (_, k) => (
+                          <i key={k} className={k < crowns ? "is-on" : ""} />
+                        ))}
+                      </span>
+                    </span>
+                    {isDone && (
+                      <span className="kq-wax" aria-hidden>
+                        ✓
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
-          <div className="kq-cards">
-            {group.ids.map((id, i) => {
-              const land = byId.get(id);
-              if (!land) return null;
-              const best = landCorrect[id] ?? 0;
-              const isDone = !!landDone[id];
-              const crowns = Math.round((best / land.count) * 5);
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className={cx("kq-card", isDone && "is-done", casting === id && "is-lit")}
-                  style={{ animationDelay: `${i * 50}ms` }}
-                  onClick={() => setOpen(id)}
-                >
-                  <span className="kq-card-art">
-                    <img src={sceneFor(id)} alt="" loading="lazy" />
-                    {isDone && <span className="kq-card-ribbon">Done</span>}
-                  </span>
-                  <span className="kq-card-body">
-                    <b>{land.name}</b>
-                    <span className="kq-card-crowns" aria-label={`Best ${best} of ${land.count}`}>
-                      {Array.from({ length: 5 }, (_, k) => (
-                        <i key={k} className={k < crowns ? "is-on" : ""} />
-                      ))}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ))}
+        );
+      })}
 
-      {open && byId.get(open) && <KqSectionSheet land={byId.get(open)!} onClose={() => setOpen(null)} />}
+      {open && byId.get(open) && <KqSectionSheet land={byId.get(open)!} deep={deep} onClose={() => setOpen(null)} />}
     </section>
   );
 }
 
-function KqSectionSheet({ land, onClose }: { land: Land; onClose: () => void }) {
+function KqSectionSheet({ land, deep, onClose }: { land: Land; deep: boolean; onClose: () => void }) {
   const startLand = useQuiz((s) => s.startLand);
   const landCorrect = useQuiz((s) => s.landCorrect);
   const landDone = useQuiz((s) => s.landDone);
   const age = useQuiz((s) => s.age);
   const difficulty = useQuiz((s) => s.difficulty);
-  const best = landCorrect[land.id] ?? 0;
-  const done = !!landDone[land.id];
+  const k = deep ? seasonTwoKey(land.id) : land.id;
+  const best = landCorrect[k] ?? 0;
+  const done = !!landDone[k];
+  const art = PAINTINGS[land.id];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -634,21 +722,36 @@ function KqSectionSheet({ land, onClose }: { land: Land; onClose: () => void }) 
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="kq-sheet-wrap" role="dialog" aria-modal="true" aria-label={land.name} onClick={onClose}>
-      <div className="kq-sheet" onClick={(e) => e.stopPropagation()}>
+      <div className={cx("kq-sheet", deep && "is-deep")} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="kq-sheet-close" onClick={onClose} aria-label="Close">
           <X className="size-5" aria-hidden />
         </button>
-        <div className="kq-sheet-art">
-          <img src={sceneFor(land.id)} alt="" />
-        </div>
+        <figure className="kq-sheet-art">
+          <span className="kq-frame is-big">
+            <Painting id={land.id} eager width={960} />
+          </span>
+          {art && (
+            <figcaption>
+              <i>{art.title}</i> · {art.artist}, {art.year}
+            </figcaption>
+          )}
+        </figure>
         <div className="kq-sheet-body">
-          <p className="kq-eyebrow">{done ? `Completed · best ${best}/${land.count}` : `${land.count} questions`}</p>
+          <p className="kq-eyebrow">
+            {deep ? "Deeper Waters · " : ""}
+            {done ? `Read · best ${best}/${land.count}` : `${land.count} questions`}
+          </p>
           <h2 className="kq-title">{land.name}</h2>
           <p className="kq-sub">{APP.blurbs[land.id]}</p>
           <p className="kq-sheet-meta">
-            <span>{age === "young" ? "Little Lambs (kids)" : "Shepherds (grown-ups)"}</span>
-            <span>{LEVEL_TEXT[difficulty]}</span>
+            <span>{age === "young" ? "Little Lambs" : "Shepherds"}</span>
+            <span>{LEVEL_TEXT[difficulty]}{deep ? " +1" : ""}</span>
             <span>3 hearts</span>
+            {deep && (
+              <span className="is-deep">
+                <Hourglass className="size-3.5" aria-hidden /> {seasonTwoSeconds(age)}s · pass {seasonTwoPass(land.count)}/{land.count}
+              </span>
+            )}
           </p>
           <button
             type="button"
@@ -726,7 +829,7 @@ function KqChallenges({ flags }: { flags: PublicFlags }) {
   );
 }
 
-function KqMore({ onTab }: { onTab: (t: HomeTab) => void }) {
+function KqMore({ onTab, onHelp }: { onTab: (t: HomeTab) => void; onHelp?: () => void }) {
   const go = useQuiz((s) => s.go);
   const park = useQuiz((s) => s.park);
   const name = useQuiz((s) => s.name);
@@ -735,6 +838,11 @@ function KqMore({ onTab }: { onTab: (t: HomeTab) => void }) {
     <section className="kq-panel">
       <KqPageTitle eyebrow="Your scroll" title={name || "My things"} />
       <div className="kq-list">
+        {onHelp && (
+          <button type="button" className="kq-row" onClick={onHelp}>
+            <CircleHelp className="size-5" aria-hidden /> <span>Help: how to play</span>
+          </button>
+        )}
         <button type="button" className="kq-row" onClick={() => go("badges")}>
           <Medal className="size-5" aria-hidden /> <span>My badges</span>
         </button>
@@ -862,7 +970,37 @@ function KqNav({ tab, onTab }: { tab: HomeTab; onTab: (t: HomeTab) => void }) {
 
 // ───────────────────────── play ─────────────────────────
 
+function KqHourglass({ seconds, onUp }: { seconds: number; onUp: () => void }) {
+  const [left, setLeft] = useState(seconds);
+  const fired = useRef(false);
+  const upRef = useRef(onUp);
+  upRef.current = onUp;
+  useEffect(() => {
+    const started = Date.now();
+    const id = window.setInterval(() => {
+      const remaining = Math.max(0, seconds - (Date.now() - started) / 1000);
+      setLeft(remaining);
+      if (remaining <= 0 && !fired.current) {
+        fired.current = true;
+        window.clearInterval(id);
+        upRef.current();
+      }
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [seconds]);
+  return (
+    <span className={cx("kq-hourglass", left <= 5 && "is-low")} style={{ "--sand": `${(left / seconds) * 100}%` } as CSSProperties} role="timer" aria-label={`${Math.ceil(left)} seconds left`}>
+      <span className="kq-hourglass-glass" aria-hidden>
+        <i className="is-top" />
+        <i className="is-bottom" />
+      </span>
+      <b>{Math.ceil(left)}</b>
+    </span>
+  );
+}
+
 function KqPlay() {
+  const age = useQuiz((s) => s.age);
   const round = useQuiz((s) => s.round);
   const voiceOn = useQuiz((s) => s.voiceOn);
   const hints = useQuiz((s) => s.hints);
@@ -922,7 +1060,7 @@ function KqPlay() {
   }
 
   const isLand = round.mode === "land";
-  const scene = sceneFor(round.landId ?? (round.mode === "weekly" ? "verses" : round.mode === "daily" ? "creation" : "books"));
+  const sceneId = round.landId ?? (round.mode === "weekly" ? "verses" : round.mode === "daily" ? "creation" : "books");
   const asking = round.mode === "battle" ? (round.phase === "p2" ? round.p2Name : round.p1Name) : null;
   const seed = round.index * 7 + round.correct * 3 + item.id.length;
 
@@ -964,9 +1102,16 @@ function KqPlay() {
         })}
       </div>
 
-      <div className="kq-stage">
-        <img src={scene} alt="" className="kq-stage-art" />
+      <div className={cx("kq-stage", round.season === 2 && "is-deep")}>
+        <Painting key={sceneId} id={sceneId} className="kq-stage-art" eager width={960} />
         {asking && <p className="kq-asking">{asking}'s turn</p>}
+        {round.season === 2 && !round.revealed && (
+          <KqHourglass
+            key={`${round.title}-${round.index}`}
+            seconds={seasonTwoSeconds(age, item.kind === "spell")}
+            onUp={() => (item.kind === "choice" ? answerChoice(-1) : submitSpell(draft))}
+          />
+        )}
       </div>
 
       {item.kind === "choice" ? (
@@ -1105,28 +1250,73 @@ function KqBreak() {
   const continueBreak = useQuiz((s) => s.continueBreak);
   const ticketNote = useQuiz((s) => s.ticketNote);
   const clearTicketNote = useQuiz((s) => s.clearTicketNote);
+  const result = useQuiz((s) => s.lastResult);
+  const setSeason = useQuiz((s) => s.setSeason);
+  const startLand = useQuiz((s) => s.startLand);
   if (!card) return null;
-  const score = /(\d+)\/(\d+)/.exec(ticketNote);
-  const got = score ? Number(score[1]) : null;
-  const of = score ? Number(score[2]) : null;
-  const passed = ticketNote.includes("+");
-  const crowns = got !== null && of ? Math.round((got / of) * 5) : 0;
-
+  const crowns = result ? Math.round((result.correct / result.count) * 5) : 0;
+  const perfect = !!result && result.correct >= result.count;
+  const missedDeep = !!result && result.season === 2 && !result.ticked;
+  const headline = !result ? "Section complete" : perfect ? "Perfect! Glory to God!" : missedDeep ? "So close!" : result.correct >= passMark(result.count) ? "Well done!" : "Good effort!";
+  const sub = !result
+    ? ticketNote
+    : missedDeep
+      ? `Deeper Waters needs ${seasonTwoPass(result.count)}/${result.count} to mark this section read. Try again!`
+      : result.tickets > 0
+        ? `Section read. You won ${result.tickets} game tickets!`
+        : `Section read. Score ${passMark(result.count)} or more to win game tickets.`;
   return (
     <section className="kq-panel kq-center kq-break">
-      {got !== null && of !== null && (
-        <div className="kq-result">
-          <p className="kq-eyebrow">Section complete</p>
-          <h1 className="kq-title">{got === of ? "Perfect! Glory to God!" : passed ? "Well done!" : "Good effort!"}</h1>
-          <div className="kq-result-crowns" aria-label={`${got} of ${of}`}>
+      {result && (
+        <div className={cx("kq-result", result.season === 2 && "is-deep", perfect && "is-perfect")}>
+          <span className="kq-result-rays" aria-hidden />
+          <span className="kq-frame is-medal">
+            <Painting id={result.landId} eager />
+          </span>
+          <p className="kq-eyebrow">{result.season === 2 ? `Deeper Waters · ${result.title}` : result.title}</p>
+          <h1 className="kq-title">{headline}</h1>
+          <p className="kq-result-score">
+            <b>{result.correct}</b> / {result.count}
+          </p>
+          <div className="kq-result-crowns" aria-label={`${crowns} of 5 crowns`}>
             {Array.from({ length: 5 }, (_, k) => (
-              <Crown key={k} className={cx("size-8", k < crowns && "is-on")} aria-hidden />
+              <Crown key={k} className={cx("size-7", k < crowns && "is-on")} style={{ animationDelay: `${200 + k * 140}ms` }} aria-hidden />
             ))}
           </div>
-          <p className="kq-result-score">
-            <b>{got}</b> / {of} correct
+          <p className="kq-sub">{sub}</p>
+          <p className="kq-result-gifts">
+            <span>
+              <Coins className="size-4" aria-hidden /> +{result.coins} coins
+            </span>
+            {result.tickets > 0 && (
+              <span>
+                <Ticket className="size-4" aria-hidden /> +{result.tickets} tickets
+              </span>
+            )}
           </p>
-          <p className="kq-sub">{passed ? ticketNote.replace(/^.*?! /, "") : `Score ${Math.ceil(of * 0.7)} or more to earn game tickets.`}</p>
+          <div className="kq-result-actions">
+            <button
+              type="button"
+              className="kq-btn is-plain"
+              onClick={() => {
+                clearTicketNote();
+                setSeason(result.season);
+                startLand(result.landId);
+              }}
+            >
+              {missedDeep ? "Try again" : "Read it again"}
+            </button>
+            <button
+              type="button"
+              className="kq-btn is-royal"
+              onClick={() => {
+                clearTicketNote();
+                continueBreak();
+              }}
+            >
+              Onward
+            </button>
+          </div>
         </div>
       )}
       <div className="kq-scroll kq-selah">
@@ -1140,16 +1330,18 @@ function KqBreak() {
           </button>
         )}
       </div>
-      <button
-        type="button"
-        className="kq-seal"
-        onClick={() => {
-          clearTicketNote();
-          continueBreak();
-        }}
-      >
-        Continue the journey
-      </button>
+      {!result && (
+        <button
+          type="button"
+          className="kq-seal"
+          onClick={() => {
+            clearTicketNote();
+            continueBreak();
+          }}
+        >
+          Continue the journey
+        </button>
+      )}
       <QuickFeedback context="finished a section" />
     </section>
   );

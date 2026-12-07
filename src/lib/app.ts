@@ -115,9 +115,11 @@ const CONFIGS: Record<AppId, AppConfig> = {
     siteUrl: "https://kings.promisevisuals.com",
     fontsHref: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Fredoka:wght@400;500;600;700&display=swap",
     shareMessages: [
-      "👑📖 Come play King's Bible Quest with me! Free Bible trivia for kids and grown-ups: 16 sections from Creation to Revelation, memory verses, “Who said it?” and more. No ads. 🙌",
-      "✨ How well do you know your Bible? King's Bible Quest has Old and New Testament questions with the verse after every answer. Kids and grown-ups each get their own questions. Come and beat my score! 🏆",
-      "🙏 Screen time that builds faith! King's Bible Quest is a free Bible quiz for the whole family: Noah, Moses, David, Jesus' miracles, Paul's journeys and more. 💛",
+      "👑📖 Come play King's Bible Quest with me! It's a free Bible quiz for kids and grown-ups. Walk a road of 16 sections, from Creation to the early church, each with a classic painting by artists like Rembrandt and Raphael. 🙌",
+      "✨ How well do you know your Bible? King's Bible Quest gives you 10 questions per section, with the verse or story after every answer. Kids and grown-ups each get their own questions. Come and beat my score! 🏆",
+      "🌊 Finished all 16 sections? King's Bible Quest opens Deeper Waters: harder questions, an hourglass on every question, and 8 out of 10 to pass. Who's ready? ⏳",
+      "🙏 Screen time that builds faith! King's Bible Quest is a free Bible quiz for the whole family and Sunday school: Noah, Moses, David, Jesus' miracles, Paul's journeys and more. No ads. 💛",
+      "🎮 Learn the Word and play! Score 7 out of 10 in King's Bible Quest to win game tickets for Brick Drop, WHOT!, Sweet Swap and Bouncy Ball. Daily Manna and a weekly challenge too. 📖",
     ],
   },
 };

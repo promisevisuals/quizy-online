@@ -156,7 +156,7 @@ export function QuizApp() {
         <Camp flags={flags} />
       ) : (
         <div className="app-shell mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-4 sm:px-6">
-          {screen !== "play" && <ScreenBar />}
+          {screen !== "play" && <ScreenBar onHelp={() => setHelp(true)} />}
           {flags.announcement && (
             <p className="qz-note mt-3 rounded-2xl border border-gold bg-surface px-4 py-3 text-sm font-bold">{flags.announcement}</p>
           )}
@@ -325,7 +325,7 @@ const SCREEN_TITLES: Partial<Record<string, string>> = {
 };
 
 /** The bar on every inner screen: back to the journey, the screen's name, and the explorer's lives, coins and streak. */
-function ScreenBar() {
+function ScreenBar({ onHelp }: { onHelp: () => void }) {
   const screen = useQuiz((s) => s.screen);
   const lives = useQuiz((s) => s.lives);
   const coins = useQuiz((s) => s.coins);
@@ -358,6 +358,9 @@ function ScreenBar() {
           {streak}
         </span>
       </span>
+      <button type="button" className="jr-help" onClick={onHelp} aria-label="Help: how to play">
+        ?
+      </button>
     </header>
   );
 }
@@ -780,7 +783,7 @@ function Trail({ flags, onHelp }: { flags: PublicFlags; onHelp: () => void }) {
           </div>
         </div>
       )}
-      <Hud />
+      <Hud onHelp={onHelp} />
       <nav className="jr-dock" aria-label="Sections">
         {tabs.map((item) => (
           <button
@@ -807,7 +810,7 @@ function useLevel() {
   return { level: 1 + ticked, pct: total ? Math.round((ticked / total) * 100) : 0 };
 }
 
-function Hud() {
+function Hud({ onHelp }: { onHelp: () => void }) {
   const name = useQuiz((s) => s.name);
   const lives = useQuiz((s) => s.lives);
   const coins = useQuiz((s) => s.coins);
@@ -817,6 +820,9 @@ function Hud() {
   const { level, pct } = useLevel();
   return (
     <header className="jr-hud">
+      <button type="button" className="jr-help" onClick={onHelp} aria-label="Help: how to play">
+        ?
+      </button>
       <button type="button" className="jr-me" onClick={() => park("camp")} aria-label="Change name and level">
         <span className="jr-avatar">
           <img src={APP.mark} alt="" />

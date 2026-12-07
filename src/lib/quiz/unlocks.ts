@@ -51,7 +51,7 @@ export const FUN_GAMES: FunGame[] = [
     id: "bounce",
     name: "Bouncy Ball",
     art: "/art/games/bounce.svg",
-    note: "20 levels in 3 worlds, each with a boss. Squash bugs, grab shields, fire and wings, and collect every ring.",
+    note: "41 levels in 6 worlds, from the Jungle to the Sky Castle, each with a boss. Squash bugs, grab shields, fire and wings, and collect every ring.",
     needLands: 4,
   },
 ];

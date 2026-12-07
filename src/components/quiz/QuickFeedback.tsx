@@ -3,6 +3,7 @@ import { MessageCircle, ThumbsDown, ThumbsUp } from "lucide-react";
 import { sendQuizyFeedback } from "@/lib/quiz/cloud";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
 import { ShareQuizyButton } from "@/components/quiz/ShareQuizy";
+import { APP, IS_KINGS } from "@/lib/app";
 
 /**
  * One-tap "did your child enjoy this?" after a land or game. A thumbs up leads to
@@ -66,7 +67,7 @@ export function QuickFeedback({ context }: { context: string }) {
         </>
       )}
       {rating === 1 ? (
-        <ShareQuizyButton variant="card" title="Know another parent?" note="Share Quizy with them. It's free, and children learn while they play!" />
+        <ShareQuizyButton variant="card" title="Know another parent?" note={IS_KINGS ? `Share ${APP.name} with them. It's free, and the whole family learns the Bible together.` : `Share ${APP.name} with them. It's free, and children learn while they play!`} />
       ) : null}
     </div>
   );
