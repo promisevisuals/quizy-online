@@ -157,6 +157,20 @@ export function seasonTwoLevel(level: Difficulty): Difficulty {
   return level === "easy" || level === "medium" ? "difficult" : "advanced";
 }
 
+/** Season 2 is tougher: a land ticks at 8 out of 10. */
+export function seasonTwoPass(count: number) {
+  return Math.ceil(count * 0.8);
+}
+
+/** Season 2 puts a clock on every question. Spelling gets extra time for typing. */
+export function seasonTwoSeconds(age: Age, spelling = false) {
+  return (age === "young" ? 20 : 15) + (spelling ? 10 : 0);
+}
+
+function roundLevel(round: Round, level: Difficulty): Difficulty {
+  return round.season === 2 ? seasonTwoLevel(level) : level;
+}
+
 /** Season 2 progress lives in landDone/landCorrect under "s2:<land id>", so it syncs like season 1. */
 export function seasonTwoKey(id: string) {
   return `s2:${id}`;
@@ -318,14 +332,15 @@ export const useQuiz = create<State>()(
         const round = s.round;
         if (!round || round.revealed || round.mode === "battle") return;
         const item = round.items[round.index];
-        if (!item || item.kind !== "choice" || item.hidden.includes(index)) return;
+        // index -1 means the Season 2 timer ran out: it counts as a wrong answer.
+        if (!item || item.kind !== "choice" || (index !== -1 && item.hidden.includes(index))) return;
         const ok = index === item.a;
         playTone(ok);
         const picks = round.picks.slice();
         picks[round.index] = index;
         let { coins, streak, bestStreak, badges, totalStars, landStars, history, lives } = s;
         if (round.mode === "land" && round.landId) {
-          history = remember(history, `${s.name}|${round.landId}|${s.difficulty}`, item.id);
+          history = remember(history, `${s.name}|${round.landId}|${roundLevel(round, s.difficulty)}`, item.id);
           if (ok) {
             totalStars += 1;
             landStars = { ...landStars, [round.landId]: (landStars[round.landId] ?? 0) + 1 };
@@ -365,7 +380,7 @@ export const useQuiz = create<State>()(
         const picks = round.picks.slice();
         picks[round.index] = typed.trim();
         let { coins, streak, bestStreak, badges, totalStars, landStars, history, lives } = s;
-        history = remember(history, `${s.name}|${round.landId}|${s.difficulty}`, item.id);
+        history = remember(history, `${s.name}|${round.landId}|${roundLevel(round, s.difficulty)}`, item.id);
         if (ok) {
           totalStars += 1;
           landStars = { ...landStars, [round.landId]: (landStars[round.landId] ?? 0) + 1 };
@@ -426,8 +441,8 @@ export const useQuiz = create<State>()(
           if (land?.mode === "spelling") badges = unlock(badges, "spell");
           const s2 = round.season === 2;
           const progressKey = s2 ? seasonTwoKey(round.landId) : round.landId;
-          // Season 2 ticks a land only on a pass; season 1 ticks it whenever the round is finished.
-          const ticks = !s2 || sessionCorrect >= passMark(count);
+          // Season 2 ticks a land only at 8/10 or better; season 1 ticks it whenever the round is finished.
+          const ticks = !s2 || sessionCorrect >= seasonTwoPass(count);
           const landDone = ticks ? { ...s.landDone, [progressKey]: true } : s.landDone;
           const landCorrect = {
             ...s.landCorrect,

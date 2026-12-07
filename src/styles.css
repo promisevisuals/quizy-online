@@ -2709,3 +2709,9 @@ html[data-app="quizy"] .camp-compact { margin-top: 12vh; }
 .qz-app.is-play .screen-in { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
 .qz-app.is-camp .screen-in { background: none; border: 0; box-shadow: none; padding: 0; }
 .qz-app .screen-in { border-color: rgba(255, 255, 255, 0.7); box-shadow: 0 18px 40px rgba(40, 28, 8, 0.18); }
+.qz-clock { flex: none; position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#f07f2a var(--pct), rgba(255, 255, 255, 0.55) 0); box-shadow: 0 4px 0 rgba(0, 40, 80, 0.25); }
+.qz-clock b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff7e6; font-weight: 900; font-size: 15px; color: var(--jr-ink); }
+.qz-clock.is-low { background: conic-gradient(#e23b3b var(--pct), rgba(255, 255, 255, 0.55) 0); animation: qz-pulse 0.8s ease-in-out infinite; }
+.qz-clock.is-low b { color: #c0392b; }
+.qz-timeup { margin-top: 14px; padding: 10px 14px; border-radius: 16px; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: #fff; background: linear-gradient(180deg, #ff7a5a, #d9432b); box-shadow: 0 5px 0 #9c2a17; }
+@keyframes qz-pulse { 50% { transform: scale(1.08); } }

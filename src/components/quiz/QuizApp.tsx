@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -46,7 +46,7 @@ import {
   type Difficulty,
   type PlayItem,
 } from "@/lib/quiz/logic";
-import { seasonTwoKey, useQuiz, type Round } from "@/lib/quiz/store";
+import { seasonTwoKey, seasonTwoPass, seasonTwoSeconds, useQuiz, type Round } from "@/lib/quiz/store";
 import { JourneyMap, starsFor } from "@/components/quiz/Journey";
 import { BattleRoom } from "@/components/quiz/BattleRoom";
 import { CloudSync } from "@/components/quiz/CloudSync";
@@ -843,7 +843,7 @@ function JourneyHome({ flags }: { flags: PublicFlags }) {
               <b>{land.name.replace(" (2026)", "")}</b>
               <p>
                 {season === 2
-                  ? `Harder questions · pass ${passMark(land.count)}/${land.count}`
+                  ? `Timed · pass ${seasonTwoPass(land.count)}/${land.count}`
                   : `${land.count} questions · ${cleared}/${visible.length} ticked`}
               </p>
             </div>
@@ -1436,6 +1436,7 @@ function Play() {
   const battleAdvance = useQuiz((s) => s.battleAdvance);
   const park = useQuiz((s) => s.park);
   const lives = useQuiz((s) => s.lives);
+  const age = useQuiz((s) => s.age);
   const [draft, setDraft] = useState("");
 
   const item = round?.items[round.index];
@@ -1506,6 +1507,13 @@ function Play() {
             return <i key={it.id} className={cn(answered ? (right ? "is-ok" : "is-no") : i === round.index ? "is-now" : "")} />;
           })}
         </div>
+        {round.season === 2 && !round.revealed && (
+          <SeasonClock
+            key={`${round.title}-${round.index}`}
+            seconds={seasonTwoSeconds(age, item.kind === "spell")}
+            onUp={() => (item.kind === "choice" ? answerChoice(-1) : submitSpell(draft))}
+          />
+        )}
         {showLives ? (
           <span className="qz-lives" aria-label={`${lives} lives`}>
             <Heart aria-hidden />
@@ -1579,6 +1587,7 @@ function Play() {
           )}
         </form>
       )}
+      {round.revealed && round.picks[round.index] === -1 && <p className="qz-timeup" role="status">⏰ Time's up!</p>}
       {!round.revealed && round.mode !== "battle" && <PlayTools item={item} round={round} />}
       {round.revealed && round.mode !== "battle" && (
         <button
@@ -1608,6 +1617,33 @@ function Play() {
         </div>
       )}
     </section>
+  );
+}
+
+/** Season 2's countdown ring. When it reaches zero the question counts as wrong. */
+function SeasonClock({ seconds, onUp }: { seconds: number; onUp: () => void }) {
+  const [left, setLeft] = useState(seconds);
+  const fired = useRef(false);
+  const upRef = useRef(onUp);
+  upRef.current = onUp;
+  useEffect(() => {
+    const started = Date.now();
+    const id = window.setInterval(() => {
+      const remaining = Math.max(0, seconds - (Date.now() - started) / 1000);
+      setLeft(remaining);
+      if (remaining <= 0 && !fired.current) {
+        fired.current = true;
+        window.clearInterval(id);
+        upRef.current();
+      }
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [seconds]);
+  const pct = (left / seconds) * 100;
+  return (
+    <span className={cn("qz-clock", left <= 5 && "is-low")} style={{ "--pct": `${pct}%` } as React.CSSProperties} role="timer" aria-label={`${Math.ceil(left)} seconds left`}>
+      <b>{Math.ceil(left)}</b>
+    </span>
   );
 }
 
