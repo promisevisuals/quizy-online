@@ -75,9 +75,10 @@ type HomeTab = "journey" | "challenge" | "games" | "more";
 
 /** Bible sections grouped for the journey. */
 const GROUPS: { id: string; title: string; note: string; ids: string[] }[] = [
+  { id: "fe", title: "Christmas & Easter", note: "The great feasts of the year", ids: ["christmas", "easter"] },
   { id: "ot", title: "The Old Testament", note: "From the Garden to the prophets", ids: ["creation", "patriarchs", "exodus", "kings", "prophets", "psalms"] },
   { id: "nt", title: "The New Testament", note: "Jesus and the early church", ids: ["jesus", "miracles", "parables", "cross", "church"] },
-  { id: "tr", title: "Bible Treasures", note: "People, words and wonders", ids: ["women", "whosaid", "books", "verses", "animals"] },
+  { id: "tr", title: "Bible Treasures", note: "People, words and wonders", ids: ["women", "families", "whosaid", "whywhen", "books", "verses", "animals"] },
 ];
 
 /** Verse of the day (King James Version, public domain). */
@@ -135,7 +136,31 @@ function Painting({ id, className, eager, width = 640 }: { id: string; className
   );
 }
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII"];
+
+/** Deeper Waters opens after the original 16 sections, so the newer sections don't lock it again. */
+const CORE_SECTIONS = ["creation", "patriarchs", "exodus", "kings", "prophets", "psalms", "jesus", "miracles", "parables", "cross", "church", "women", "whosaid", "books", "verses", "animals"];
+
+/** Western Easter Sunday for a year (anonymous Gregorian algorithm). */
+function easterDay(y: number) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+
+/** Which feast is near: Christmas from 20 November to 6 January, Easter in the six weeks before it and the week after. */
+function feastNow(now = new Date()): { id: "christmas" | "easter"; title: string; line: string } | null {
+  const m = now.getMonth(), d = now.getDate();
+  if ((m === 10 && d >= 20) || m === 11 || (m === 0 && d <= 6))
+    return { id: "christmas", title: "Christmas is coming!", line: "Play the Christmas Story: the angels, the shepherds, the wise men and baby Jesus." };
+  const easter = easterDay(now.getFullYear()).getTime();
+  const days = (easter - now.getTime()) / 86400000;
+  if (days <= 42 && days >= -8)
+    return { id: "easter", title: days > 0 ? "Easter is coming!" : "He is risen!", line: "Play the Easter Story: Palm Sunday, the Last Supper, the cross and the empty tomb." };
+  return null;
+}
 
 function pickOf<T>(list: T[], seed: number) {
   return list[Math.abs(seed) % list.length];
@@ -508,7 +533,8 @@ function KqJourney() {
   const [casting, setCasting] = useState<string | null>(null);
   const verse = pickOf(VERSES, dayNumber());
   const byId = useMemo(() => new Map(lands.map((l) => [l.id, l])), []);
-  const deepOpen = lands.every((l) => landDone[l.id]);
+  const deepOpen = CORE_SECTIONS.every((id) => landDone[id]);
+  const feast = feastNow();
   const deep = season === 2 && deepOpen;
   const key = (id: string) => (deep ? seasonTwoKey(id) : id);
   const done = lands.filter((l) => landDone[key(l.id)]).length;
@@ -579,7 +605,7 @@ function KqJourney() {
         <p className="kq-deep-teaser">
           <Waves className="size-4" aria-hidden />
           <span>
-            Finish all {lands.length} sections to open <b>Deeper Waters</b>, Season 2. {lands.length - done} to go.
+            Finish the first {CORE_SECTIONS.length} sections to open <b>Deeper Waters</b>, Season 2. {CORE_SECTIONS.filter((id) => !landDone[id]).length} to go.
           </span>
         </p>
       )}
@@ -591,6 +617,19 @@ function KqJourney() {
         <p>“{verse[0]}”</p>
         <cite>{verse[1]}</cite>
       </blockquote>
+
+      {feast && byId.get(feast.id) && (
+        <button type="button" className={cx("kq-feast", `is-${feast.id}`)} onClick={() => setOpen(feast.id)}>
+          <span className="kq-feast-art">
+            <Painting id={feast.id} eager />
+          </span>
+          <span className="kq-feast-text">
+            <b>{feast.title}</b>
+            <small>{feast.line}</small>
+            <span className="kq-feast-go">{landDone[key(feast.id)] ? "Play it again" : "Start now"}</span>
+          </span>
+        </button>
+      )}
 
       {round && (
         <div className="kq-resume">

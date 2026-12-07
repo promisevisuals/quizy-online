@@ -26079,6 +26079,2438 @@
      "replace": false
     }
    ]
+  },
+  {
+   "id": "christmas",
+   "name": "Christmas Story",
+   "mode": "choice",
+   "count": 10,
+   "questions": [
+    {
+     "kind": "choice",
+     "id": "christmas-k1",
+     "q": "In which town was Jesus born?",
+     "opts": [
+      "Nazareth",
+      "Jerusalem",
+      "Jericho",
+      "Bethlehem"
+     ],
+     "a": 3,
+     "exp": "Jesus was born in Bethlehem of Judaea. (Matthew 2:1)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k2",
+     "q": "Who was the mother of Jesus?",
+     "opts": [
+      "Mary",
+      "Martha",
+      "Elizabeth",
+      "Ruth"
+     ],
+     "a": 0,
+     "exp": "Mary, of whom was born Jesus, who is called Christ. (Matthew 1:16)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k3",
+     "q": "Which angel told Mary she would have a baby?",
+     "opts": [
+      "Michael",
+      "Raphael",
+      "Lucifer",
+      "Gabriel"
+     ],
+     "a": 3,
+     "exp": "The angel Gabriel was sent from God… to a virgin… and the virgin's name was Mary. (Luke 1:26-27)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k4",
+     "q": "Where did Mary lay baby Jesus?",
+     "opts": [
+      "In a boat",
+      "In a basket on the river",
+      "In a manger",
+      "In a cradle of gold"
+     ],
+     "a": 2,
+     "exp": "Laid him in a manger; because there was no room for them in the inn. (Luke 2:7)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k5",
+     "q": "Why was Jesus born in a stable?",
+     "opts": [
+      "Mary liked animals",
+      "It was warmer",
+      "The king said so",
+      "There was no room in the inn"
+     ],
+     "a": 3,
+     "exp": "Because there was no room for them in the inn. (Luke 2:7)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k6",
+     "q": "Who visited baby Jesus after angels told them the good news?",
+     "opts": [
+      "Soldiers",
+      "Shepherds",
+      "Pharisees",
+      "Fishermen"
+     ],
+     "a": 1,
+     "exp": "The shepherds said… Let us now go even unto Bethlehem. (Luke 2:15)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k7",
+     "q": "What led the wise men to Jesus?",
+     "opts": [
+      "A cloud",
+      "A map",
+      "An angel's trumpet",
+      "A star"
+     ],
+     "a": 3,
+     "exp": "Lo, the star, which they saw in the east, went before them. (Matthew 2:9)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k8",
+     "q": "Which gifts did the wise men bring?",
+     "opts": [
+      "Bread, fish and wine",
+      "Sheep, goats and doves",
+      "Silver, pearls and silk",
+      "Gold, frankincense and myrrh"
+     ],
+     "a": 3,
+     "exp": "They presented unto him gifts; gold, and frankincense, and myrrh. (Matthew 2:11)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k9",
+     "q": "What does the name Jesus mean, as the angel told Joseph?",
+     "opts": [
+      "He shall save His people from their sins",
+      "Prince of peace",
+      "Son of David",
+      "King of the Jews"
+     ],
+     "a": 0,
+     "exp": "Thou shalt call his name JESUS: for he shall save his people from their sins. (Matthew 1:21)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k10",
+     "q": "Who was Mary engaged to marry?",
+     "opts": [
+      "John",
+      "Zacharias",
+      "Simeon",
+      "Joseph"
+     ],
+     "a": 3,
+     "exp": "Mary was espoused to Joseph. (Matthew 1:18)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k11",
+     "q": "What were the shepherds doing when the angel appeared?",
+     "opts": [
+      "Keeping watch over their flock by night",
+      "Building a house",
+      "Sleeping in the inn",
+      "Fishing in the sea"
+     ],
+     "a": 0,
+     "exp": "Shepherds abiding in the field, keeping watch over their flock by night. (Luke 2:8)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k12",
+     "q": "What did the angel say to the frightened shepherds first?",
+     "opts": [
+      "Fear not",
+      "Be quiet",
+      "Run away",
+      "Go home"
+     ],
+     "a": 0,
+     "exp": "Fear not: for, behold, I bring you good tidings of great joy. (Luke 2:10)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k13",
+     "q": "Which king was angry when he heard a new King was born?",
+     "opts": [
+      "David",
+      "Saul",
+      "Pharaoh",
+      "Herod"
+     ],
+     "a": 3,
+     "exp": "When Herod the king had heard these things, he was troubled. (Matthew 2:3)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k14",
+     "q": "Where did Joseph take Mary and Jesus to escape Herod?",
+     "opts": [
+      "Rome",
+      "Egypt",
+      "Nazareth",
+      "Babylon"
+     ],
+     "a": 1,
+     "exp": "Take the young child and his mother, and flee into Egypt. (Matthew 2:13)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k15",
+     "q": "Why did Joseph and Mary travel to Bethlehem?",
+     "opts": [
+      "To visit Elizabeth",
+      "To sell sheep",
+      "For a wedding",
+      "To be taxed (counted) in a census"
+     ],
+     "a": 3,
+     "exp": "There went out a decree from Caesar Augustus, that all the world should be taxed. (Luke 2:1)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k16",
+     "q": "Which Roman emperor ordered the census when Jesus was born?",
+     "opts": [
+      "Julius Caesar",
+      "Nero",
+      "Caesar Augustus",
+      "Tiberius"
+     ],
+     "a": 2,
+     "exp": "A decree from Caesar Augustus. (Luke 2:1)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k17",
+     "q": "Who was Mary's cousin, the mother of John the Baptist?",
+     "opts": [
+      "Elisabeth",
+      "Anna",
+      "Martha",
+      "Salome"
+     ],
+     "a": 0,
+     "exp": "Thy cousin Elisabeth, she hath also conceived a son. (Luke 1:36)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k18",
+     "q": "What does “Emmanuel” mean?",
+     "opts": [
+      "Born a king",
+      "Prince of peace",
+      "God with us",
+      "God is great"
+     ],
+     "a": 2,
+     "exp": "Emmanuel, which being interpreted is, God with us. (Matthew 1:23)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k19",
+     "q": "Where did the family live after coming back from Egypt?",
+     "opts": [
+      "Nazareth",
+      "Jerusalem",
+      "Capernaum",
+      "Bethlehem"
+     ],
+     "a": 0,
+     "exp": "He came and dwelt in a city called Nazareth. (Matthew 2:23)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k20",
+     "q": "Bethlehem is called the city of which king?",
+     "opts": [
+      "Saul",
+      "David",
+      "Solomon",
+      "Herod"
+     ],
+     "a": 1,
+     "exp": "Unto the city of David, which is called Bethlehem. (Luke 2:4)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k21",
+     "q": "How did God warn the wise men not to go back to Herod?",
+     "opts": [
+      "Through a shepherd",
+      "In a dream",
+      "With thunder",
+      "By a letter"
+     ],
+     "a": 1,
+     "exp": "Being warned of God in a dream that they should not return to Herod. (Matthew 2:12)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-k22",
+     "q": "What did the angels sing after the angel spoke to the shepherds?",
+     "opts": [
+      "Hosanna in the highest",
+      "Holy, holy, holy",
+      "Glory to God in the highest",
+      "The Lord is my shepherd"
+     ],
+     "a": 2,
+     "exp": "Glory to God in the highest, and on earth peace, good will toward men. (Luke 2:14)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g1",
+     "q": "Which prophet foretold that the Messiah would come from Bethlehem?",
+     "opts": [
+      "Jeremiah",
+      "Jonah",
+      "Micah",
+      "Isaiah"
+     ],
+     "a": 2,
+     "exp": "But thou, Bethlehem Ephratah… out of thee shall he come forth. (Micah 5:2)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g2",
+     "q": "Which prophet wrote “a virgin shall conceive, and bear a son”?",
+     "opts": [
+      "Malachi",
+      "Amos",
+      "Isaiah",
+      "Ezekiel"
+     ],
+     "a": 2,
+     "exp": "Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel. (Isaiah 7:14)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g3",
+     "q": "Which Gospel tells of the wise men?",
+     "opts": [
+      "Matthew",
+      "Mark",
+      "Luke",
+      "John"
+     ],
+     "a": 0,
+     "exp": "Only Matthew records the wise men from the east. (Matthew 2)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g4",
+     "q": "Which Gospel tells of the shepherds and the manger?",
+     "opts": [
+      "John",
+      "Matthew",
+      "Luke",
+      "Mark"
+     ],
+     "a": 2,
+     "exp": "The shepherds and the manger are in Luke 2.",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g5",
+     "q": "What did Mary do with all the things that happened?",
+     "opts": [
+      "Told the king",
+      "Forgot them",
+      "Kept them and pondered them in her heart",
+      "Wrote a song"
+     ],
+     "a": 2,
+     "exp": "But Mary kept all these things, and pondered them in her heart. (Luke 2:19)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g6",
+     "q": "Who governed Syria when the first census was taken?",
+     "opts": [
+      "Cyrenius",
+      "Felix",
+      "Festus",
+      "Pilate"
+     ],
+     "a": 0,
+     "exp": "This taxing was first made when Cyrenius was governor of Syria. (Luke 2:2)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g7",
+     "q": "Which old man held baby Jesus in the temple and said he could now die in peace?",
+     "opts": [
+      "Zacharias",
+      "Simeon",
+      "Nicodemus",
+      "Eli"
+     ],
+     "a": 1,
+     "exp": "Lord, now lettest thou thy servant depart in peace… for mine eyes have seen thy salvation. (Luke 2:29-30)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g8",
+     "q": "Which aged prophetess gave thanks when she saw baby Jesus in the temple?",
+     "opts": [
+      "Deborah",
+      "Huldah",
+      "Miriam",
+      "Anna"
+     ],
+     "a": 3,
+     "exp": "Anna, a prophetess… gave thanks likewise unto the Lord. (Luke 2:36-38)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g9",
+     "q": "What did Mary and Joseph offer at the temple after Jesus was born?",
+     "opts": [
+      "A pair of turtledoves or two young pigeons",
+      "Gold",
+      "A bullock",
+      "A lamb"
+     ],
+     "a": 0,
+     "exp": "A pair of turtledoves, or two young pigeons. (Luke 2:24)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g10",
+     "q": "How old were the boys Herod ordered to be killed?",
+     "opts": [
+      "Two years old and under",
+      "Ten and under",
+      "Under seven",
+      "Under one month"
+     ],
+     "a": 0,
+     "exp": "Slew all the children… from two years old and under. (Matthew 2:16)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g11",
+     "q": "On what day was baby Jesus circumcised and named?",
+     "opts": [
+      "The fortieth day",
+      "The third day",
+      "The eighth day",
+      "The first day"
+     ],
+     "a": 2,
+     "exp": "When eight days were accomplished… his name was called JESUS. (Luke 2:21)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g12",
+     "q": "Mary's song of praise begins “My soul doth magnify the Lord”. Who was she visiting?",
+     "opts": [
+      "Elisabeth",
+      "Anna",
+      "Joanna",
+      "Martha"
+     ],
+     "a": 0,
+     "exp": "Mary… entered into the house of Zacharias, and saluted Elisabeth. (Luke 1:40, 46)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g13",
+     "q": "Which Old Testament prophecy did Matthew say was fulfilled by the flight to Egypt?",
+     "opts": [
+      "Rejoice greatly, O daughter of Zion",
+      "He shall be called a Nazarene",
+      "Out of Egypt have I called my son",
+      "A voice was heard in Ramah"
+     ],
+     "a": 2,
+     "exp": "Out of Egypt have I called my son. (Matthew 2:15; Hosea 11:1)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g14",
+     "q": "Whom did the shepherds tell, after seeing Jesus?",
+     "opts": [
+      "They spread the news abroad to everyone",
+      "No one",
+      "Only the priests",
+      "Only Herod"
+     ],
+     "a": 0,
+     "exp": "They made known abroad the saying which was told them concerning this child. (Luke 2:17)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g15",
+     "q": "Isaiah 9:6 calls the child “Wonderful, Counsellor, The mighty God, The everlasting Father,” and what else?",
+     "opts": [
+      "The Prince of Peace",
+      "The Good Shepherd",
+      "The Lamb of God",
+      "The Bright Morning Star"
+     ],
+     "a": 0,
+     "exp": "His name shall be called… The Prince of Peace. (Isaiah 9:6)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "christmas-g16",
+     "q": "Where did the wise men first go to ask about the newborn King?",
+     "opts": [
+      "Egypt",
+      "Bethlehem",
+      "Jerusalem",
+      "Nazareth"
+     ],
+     "a": 2,
+     "exp": "There came wise men from the east to Jerusalem, saying, Where is he that is born King of the Jews? (Matthew 2:1-2)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    }
+   ]
+  },
+  {
+   "id": "easter",
+   "name": "Easter Story",
+   "mode": "choice",
+   "count": 10,
+   "questions": [
+    {
+     "kind": "choice",
+     "id": "easter-k1",
+     "q": "What did people wave when Jesus rode into Jerusalem?",
+     "opts": [
+      "Swords",
+      "Torches",
+      "Flags",
+      "Palm branches"
+     ],
+     "a": 3,
+     "exp": "Took branches of palm trees, and went forth to meet him. (John 12:13)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k2",
+     "q": "What animal did Jesus ride into Jerusalem?",
+     "opts": [
+      "A horse",
+      "A donkey (an ass's colt)",
+      "An elephant",
+      "A camel"
+     ],
+     "a": 1,
+     "exp": "Jesus, when he had found a young ass, sat thereon. (John 12:14)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k3",
+     "q": "What did the crowd shout as Jesus rode in?",
+     "opts": [
+      "Go away!",
+      "Long live Caesar!",
+      "Hosanna!",
+      "Crucify Him!"
+     ],
+     "a": 2,
+     "exp": "Hosanna: Blessed is the King of Israel that cometh in the name of the Lord. (John 12:13)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k4",
+     "q": "What meal did Jesus share with His disciples before He died?",
+     "opts": [
+      "A wedding feast",
+      "Breakfast by the sea",
+      "The Last Supper (the Passover)",
+      "A harvest feast"
+     ],
+     "a": 2,
+     "exp": "With desire I have desired to eat this passover with you before I suffer. (Luke 22:15)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k5",
+     "q": "Which disciple betrayed Jesus?",
+     "opts": [
+      "Thomas",
+      "Peter",
+      "Judas Iscariot",
+      "John"
+     ],
+     "a": 2,
+     "exp": "Judas Iscariot, one of the twelve, went unto the chief priests, to betray him. (Mark 14:10)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k6",
+     "q": "How many pieces of silver was Judas paid?",
+     "opts": [
+      "Thirty",
+      "Ten",
+      "Forty",
+      "One hundred"
+     ],
+     "a": 0,
+     "exp": "They covenanted with him for thirty pieces of silver. (Matthew 26:15)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k7",
+     "q": "In which garden did Jesus pray before He was arrested?",
+     "opts": [
+      "Eden",
+      "The king's garden",
+      "Olive Grove of Bethany",
+      "Gethsemane"
+     ],
+     "a": 3,
+     "exp": "Then cometh Jesus with them unto a place called Gethsemane. (Matthew 26:36)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k8",
+     "q": "Which disciple said three times that he did not know Jesus?",
+     "opts": [
+      "Peter",
+      "Andrew",
+      "John",
+      "James"
+     ],
+     "a": 0,
+     "exp": "Before the cock crow, thou shalt deny me thrice. (Matthew 26:34)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k9",
+     "q": "What did Jesus wash for His disciples at the Last Supper?",
+     "opts": [
+      "Their clothes",
+      "Their dishes",
+      "Their hands",
+      "Their feet"
+     ],
+     "a": 3,
+     "exp": "He… began to wash the disciples' feet. (John 13:5)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k10",
+     "q": "On which day did Jesus rise from the dead?",
+     "opts": [
+      "The third day (the first day of the week)",
+      "The fortieth day",
+      "The seventh day",
+      "The same day"
+     ],
+     "a": 0,
+     "exp": "The Son of man must… be crucified, and the third day rise again. (Luke 24:7)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k11",
+     "q": "What had been rolled away from the tomb?",
+     "opts": [
+      "The stone",
+      "A tree",
+      "A door of gold",
+      "A curtain"
+     ],
+     "a": 0,
+     "exp": "They found the stone rolled away from the sepulchre. (Luke 24:2)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k12",
+     "q": "What did the angel say at the empty tomb?",
+     "opts": [
+      "He is not here: for he is risen",
+      "He is asleep",
+      "He has gone fishing",
+      "Wait here"
+     ],
+     "a": 0,
+     "exp": "He is not here: for he is risen, as he said. (Matthew 28:6)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k13",
+     "q": "Who was the first to see Jesus after He rose?",
+     "opts": [
+      "Pilate",
+      "Peter",
+      "Thomas",
+      "Mary Magdalene"
+     ],
+     "a": 3,
+     "exp": "He appeared first to Mary Magdalene. (Mark 16:9)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k14",
+     "q": "Who carried Jesus' cross part of the way?",
+     "opts": [
+      "John",
+      "Simon Peter",
+      "Joseph of Arimathaea",
+      "Simon of Cyrene"
+     ],
+     "a": 3,
+     "exp": "A man of Cyrene, Simon by name: him they compelled to bear his cross. (Matthew 27:32)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k15",
+     "q": "Which Roman governor handed Jesus over to be crucified?",
+     "opts": [
+      "Felix",
+      "Caesar",
+      "Pontius Pilate",
+      "Herod"
+     ],
+     "a": 2,
+     "exp": "When Pilate saw that he could prevail nothing… he delivered him to be crucified. (Matthew 27:24-26)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k16",
+     "q": "What was put on Jesus' head by the soldiers?",
+     "opts": [
+      "A helmet",
+      "A wreath of flowers",
+      "A golden crown",
+      "A crown of thorns"
+     ],
+     "a": 3,
+     "exp": "When they had platted a crown of thorns, they put it upon his head. (Matthew 27:29)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k17",
+     "q": "On which hill was Jesus crucified?",
+     "opts": [
+      "Mount Sinai",
+      "Golgotha (Calvary)",
+      "Mount of Olives",
+      "Mount Carmel"
+     ],
+     "a": 1,
+     "exp": "A place called Golgotha, that is to say, a place of a skull. (Matthew 27:33)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k18",
+     "q": "Which disciple doubted until he saw Jesus' hands and side?",
+     "opts": [
+      "Bartholomew",
+      "Thomas",
+      "Philip",
+      "Matthew"
+     ],
+     "a": 1,
+     "exp": "Except I shall see in his hands the print of the nails… I will not believe. (John 20:25)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k19",
+     "q": "Who gave his own new tomb for Jesus' body?",
+     "opts": [
+      "Lazarus",
+      "Joseph of Arimathaea",
+      "Zacchaeus",
+      "Nicodemus"
+     ],
+     "a": 1,
+     "exp": "Joseph… laid it in his own new tomb. (Matthew 27:57-60)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-k20",
+     "q": "What did Jesus say about the people as they crucified Him?",
+     "opts": [
+      "I will come back for them",
+      "Punish them",
+      "They are my enemies",
+      "Father, forgive them; for they know not what they do"
+     ],
+     "a": 3,
+     "exp": "Father, forgive them; for they know not what they do. (Luke 23:34)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g1",
+     "q": "Which prisoner did the crowd ask Pilate to set free instead of Jesus?",
+     "opts": [
+      "Malchus",
+      "Barabbas",
+      "Bartimaeus",
+      "Silas"
+     ],
+     "a": 1,
+     "exp": "They cried out all at once, saying… release unto us Barabbas. (Luke 23:18)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g2",
+     "q": "What did Jesus say as He died?",
+     "opts": [
+      "Remember me",
+      "Let me down",
+      "I am thirsty for wine",
+      "It is finished"
+     ],
+     "a": 3,
+     "exp": "He said, It is finished: and he bowed his head, and gave up the ghost. (John 19:30)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g3",
+     "q": "What was torn in two when Jesus died?",
+     "opts": [
+      "Pilate's robe",
+      "The disciples' nets",
+      "The veil (curtain) of the temple",
+      "The tomb's stone"
+     ],
+     "a": 2,
+     "exp": "The veil of the temple was rent in twain from the top to the bottom. (Matthew 27:51)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g4",
+     "q": "How many days after His resurrection did Jesus go up to heaven?",
+     "opts": [
+      "Forty",
+      "Seven",
+      "Fifty",
+      "Three"
+     ],
+     "a": 0,
+     "exp": "Being seen of them forty days. (Acts 1:3)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g5",
+     "q": "To which village were two disciples walking when the risen Jesus joined them?",
+     "opts": [
+      "Cana",
+      "Emmaus",
+      "Bethany",
+      "Jericho"
+     ],
+     "a": 1,
+     "exp": "Two of them went that same day to a village called Emmaus. (Luke 24:13)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g6",
+     "q": "Whose ear did Peter cut off at Jesus' arrest?",
+     "opts": [
+      "Caiaphas",
+      "Malchus",
+      "Annas",
+      "Barabbas"
+     ],
+     "a": 1,
+     "exp": "The servant's name was Malchus. (John 18:10)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g7",
+     "q": "Which high priest questioned Jesus at night?",
+     "opts": [
+      "Aaron",
+      "Zadok",
+      "Eli",
+      "Caiaphas"
+     ],
+     "a": 3,
+     "exp": "They… led him away to Caiaphas the high priest. (Matthew 26:57)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g8",
+     "q": "What did the sign on the cross say in John's Gospel?",
+     "opts": [
+      "This is the Son of God",
+      "The Prophet of Galilee",
+      "Jesus of Nazareth the King of the Jews",
+      "The Lamb of God"
+     ],
+     "a": 2,
+     "exp": "JESUS OF NAZARETH THE KING OF THE JEWS. (John 19:19)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g9",
+     "q": "In how many languages was the sign above the cross written?",
+     "opts": [
+      "Three: Hebrew, Greek and Latin",
+      "Four",
+      "One: Latin",
+      "Two: Hebrew and Greek"
+     ],
+     "a": 0,
+     "exp": "It was written in Hebrew, and Greek, and Latin. (John 19:20)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g10",
+     "q": "Which centurion's words were “Truly this was the Son of God”?",
+     "opts": [
+      "The centurion of Capernaum",
+      "The centurion at the cross",
+      "Julius",
+      "Cornelius"
+     ],
+     "a": 1,
+     "exp": "When the centurion… saw… they feared greatly, saying, Truly this was the Son of God. (Matthew 27:54)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g11",
+     "q": "Who brought about a hundred pounds of myrrh and aloes for Jesus' burial?",
+     "opts": [
+      "Peter",
+      "Nicodemus",
+      "Lazarus",
+      "Joseph of Arimathaea"
+     ],
+     "a": 1,
+     "exp": "There came also Nicodemus… and brought a mixture of myrrh and aloes, about an hundred pound weight. (John 19:39)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g12",
+     "q": "What did Jesus say to the thief who asked to be remembered?",
+     "opts": [
+      "You must wait",
+      "I do not know you",
+      "To day shalt thou be with me in paradise",
+      "Pray for yourself"
+     ],
+     "a": 2,
+     "exp": "Verily I say unto thee, To day shalt thou be with me in paradise. (Luke 23:43)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g13",
+     "q": "Which feast was being kept when Jesus was crucified?",
+     "opts": [
+      "Passover (the feast of unleavened bread)",
+      "Tabernacles",
+      "Purim",
+      "Pentecost"
+     ],
+     "a": 0,
+     "exp": "Now the feast of unleavened bread drew nigh, which is called the Passover. (Luke 22:1)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g14",
+     "q": "Where did the risen Jesus ask Peter three times “Lovest thou me?”",
+     "opts": [
+      "By the Sea of Tiberias, after breakfast",
+      "At the tomb",
+      "In Gethsemane",
+      "In the upper room"
+     ],
+     "a": 0,
+     "exp": "Jesus shewed himself again to the disciples at the sea of Tiberias… So when they had dined… (John 21:1, 15)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "easter-g15",
+     "q": "What did Pilate do to show he refused the blame?",
+     "opts": [
+      "Wrote a letter to Caesar",
+      "Tore his robe",
+      "Washed his hands before the crowd",
+      "Broke his staff"
+     ],
+     "a": 2,
+     "exp": "He took water, and washed his hands before the multitude. (Matthew 27:24)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    }
+   ]
+  },
+  {
+   "id": "families",
+   "name": "Bible Families",
+   "mode": "choice",
+   "count": 10,
+   "questions": [
+    {
+     "kind": "choice",
+     "id": "families-k1",
+     "q": "Who was Adam's wife?",
+     "opts": [
+      "Eve",
+      "Leah",
+      "Ruth",
+      "Sarah"
+     ],
+     "a": 0,
+     "exp": "Adam called his wife's name Eve. (Genesis 3:20)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k2",
+     "q": "Who was Abraham's wife?",
+     "opts": [
+      "Rebekah",
+      "Rachel",
+      "Hannah",
+      "Sarah"
+     ],
+     "a": 3,
+     "exp": "Sarah thy wife shall bear thee a son. (Genesis 17:19)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k3",
+     "q": "Who was Isaac's wife?",
+     "opts": [
+      "Miriam",
+      "Rachel",
+      "Rebekah",
+      "Leah"
+     ],
+     "a": 2,
+     "exp": "Isaac… took Rebekah, and she became his wife. (Genesis 24:67)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k4",
+     "q": "Jacob loved which wife the most?",
+     "opts": [
+      "Zipporah",
+      "Leah",
+      "Dinah",
+      "Rachel"
+     ],
+     "a": 3,
+     "exp": "He loved also Rachel more than Leah. (Genesis 29:30)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k5",
+     "q": "Who was Ruth's second husband?",
+     "opts": [
+      "Boaz",
+      "Elimelech",
+      "David",
+      "Obed"
+     ],
+     "a": 0,
+     "exp": "Boaz took Ruth, and she was his wife. (Ruth 4:13)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k6",
+     "q": "Who was Mary's husband?",
+     "opts": [
+      "Joseph",
+      "Simeon",
+      "Zacharias",
+      "John"
+     ],
+     "a": 0,
+     "exp": "Joseph the husband of Mary. (Matthew 1:16)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k7",
+     "q": "Who were Adam and Eve's first two sons?",
+     "opts": [
+      "Cain and Abel",
+      "Peter and Andrew",
+      "Jacob and Esau",
+      "Moses and Aaron"
+     ],
+     "a": 0,
+     "exp": "She… bare Cain… And she again bare his brother Abel. (Genesis 4:1-2)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k8",
+     "q": "Who was Isaac's father?",
+     "opts": [
+      "Jacob",
+      "Lot",
+      "Abraham",
+      "Noah"
+     ],
+     "a": 2,
+     "exp": "Abraham was an hundred years old, when his son Isaac was born unto him. (Genesis 21:5)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k9",
+     "q": "Who was Moses' brother?",
+     "opts": [
+      "Joseph",
+      "Joshua",
+      "Caleb",
+      "Aaron"
+     ],
+     "a": 3,
+     "exp": "Is not Aaron the Levite thy brother? (Exodus 4:14)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k10",
+     "q": "Who was Moses' sister, who watched baby Moses in the river?",
+     "opts": [
+      "Martha",
+      "Miriam",
+      "Esther",
+      "Deborah"
+     ],
+     "a": 1,
+     "exp": "Miriam the prophetess, the sister of Aaron. (Exodus 15:20; 2:4)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k11",
+     "q": "Who was the mother of the prophet Samuel?",
+     "opts": [
+      "Sarah",
+      "Mary",
+      "Hannah",
+      "Naomi"
+     ],
+     "a": 2,
+     "exp": "Hannah… bare a son, and called his name Samuel. (1 Samuel 1:20)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k12",
+     "q": "Who was King Solomon's father?",
+     "opts": [
+      "David",
+      "Saul",
+      "Jesse",
+      "Samuel"
+     ],
+     "a": 0,
+     "exp": "David slept with his fathers… And Solomon sat upon the throne of David his father. (1 Kings 2:10-12)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k13",
+     "q": "Jacob had a twin brother. Who was he?",
+     "opts": [
+      "Esau",
+      "Reuben",
+      "Laban",
+      "Ishmael"
+     ],
+     "a": 0,
+     "exp": "Behold, there were twins in her womb… Esau… Jacob. (Genesis 25:24-26)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k14",
+     "q": "Who was John the Baptist's mother?",
+     "opts": [
+      "Anna",
+      "Salome",
+      "Elisabeth",
+      "Mary"
+     ],
+     "a": 2,
+     "exp": "Thy wife Elisabeth shall bear thee a son, and thou shalt call his name John. (Luke 1:13)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k15",
+     "q": "Who was John the Baptist's father?",
+     "opts": [
+      "Simeon",
+      "Eli",
+      "Joseph",
+      "Zacharias"
+     ],
+     "a": 3,
+     "exp": "A certain priest named Zacharias… and his wife was… Elisabeth. (Luke 1:5)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k16",
+     "q": "Who was Moses' wife?",
+     "opts": [
+      "Miriam",
+      "Jochebed",
+      "Zipporah",
+      "Rahab"
+     ],
+     "a": 2,
+     "exp": "He gave Moses Zipporah his daughter. (Exodus 2:21)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k17",
+     "q": "Who was David's father?",
+     "opts": [
+      "Jesse",
+      "Saul",
+      "Obed",
+      "Boaz"
+     ],
+     "a": 0,
+     "exp": "David the son of Jesse. (1 Samuel 17:58)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k18",
+     "q": "Naomi was Ruth's what?",
+     "opts": [
+      "Sister",
+      "Mother-in-law",
+      "Daughter",
+      "Aunt"
+     ],
+     "a": 1,
+     "exp": "Ruth… dwelt with her mother in law. (Ruth 2:23)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k19",
+     "q": "Who was the son of Ruth and Boaz?",
+     "opts": [
+      "Samuel",
+      "Obed",
+      "Jesse",
+      "David"
+     ],
+     "a": 1,
+     "exp": "They called his name Obed: he is the father of Jesse, the father of David. (Ruth 4:17)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k20",
+     "q": "Which brothers did Jesus call “sons of thunder”?",
+     "opts": [
+      "Peter and Andrew",
+      "Philip and Nathanael",
+      "Cain and Abel",
+      "James and John"
+     ],
+     "a": 3,
+     "exp": "James the son of Zebedee, and John… he surnamed them Boanerges, which is, The sons of thunder. (Mark 3:17)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k21",
+     "q": "Who was Jacob's favourite son, who got a special coat?",
+     "opts": [
+      "Reuben",
+      "Judah",
+      "Joseph",
+      "Benjamin"
+     ],
+     "a": 2,
+     "exp": "Israel loved Joseph more than all his children… he made him a coat of many colours. (Genesis 37:3)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-k22",
+     "q": "Martha and Mary had a brother whom Jesus raised. Who?",
+     "opts": [
+      "John",
+      "Lazarus",
+      "Zacchaeus",
+      "Simon"
+     ],
+     "a": 1,
+     "exp": "Lazarus, of Bethany, the town of Mary and her sister Martha. (John 11:1)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g1",
+     "q": "Who was the husband of Priscilla, Paul's helper?",
+     "opts": [
+      "Barnabas",
+      "Apollos",
+      "Silas",
+      "Aquila"
+     ],
+     "a": 3,
+     "exp": "A certain Jew named Aquila… with his wife Priscilla. (Acts 18:2)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g2",
+     "q": "Whose wife was Jezebel?",
+     "opts": [
+      "King Ahab",
+      "King Herod",
+      "King Solomon",
+      "King Saul"
+     ],
+     "a": 0,
+     "exp": "Ahab… took to wife Jezebel the daughter of Ethbaal. (1 Kings 16:31)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g3",
+     "q": "Who was Abraham's nephew?",
+     "opts": [
+      "Lot",
+      "Ishmael",
+      "Laban",
+      "Isaac"
+     ],
+     "a": 0,
+     "exp": "Abram took… Lot his brother's son. (Genesis 12:5)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g4",
+     "q": "Who was the husband of Bathsheba before David?",
+     "opts": [
+      "Uriah the Hittite",
+      "Nabal",
+      "Absalom",
+      "Joab"
+     ],
+     "a": 0,
+     "exp": "Bathsheba… the wife of Uriah the Hittite. (2 Samuel 11:3)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g5",
+     "q": "Whose daughter was Michal, David's first wife?",
+     "opts": [
+      "King Saul",
+      "Jonathan",
+      "Jesse",
+      "Samuel"
+     ],
+     "a": 0,
+     "exp": "Saul gave him Michal his daughter to wife. (1 Samuel 18:27)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g6",
+     "q": "Who was Abigail's first husband?",
+     "opts": [
+      "Uriah",
+      "Nabal",
+      "Elkanah",
+      "Boaz"
+     ],
+     "a": 1,
+     "exp": "Now the name of the man was Nabal; and the name of his wife Abigail. (1 Samuel 25:3)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g7",
+     "q": "Who was Hannah's husband?",
+     "opts": [
+      "Zacharias",
+      "Manoah",
+      "Eli",
+      "Elkanah"
+     ],
+     "a": 3,
+     "exp": "Elkanah her husband said… Hannah, why weepest thou? (1 Samuel 1:8)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g8",
+     "q": "Who was Samson's father?",
+     "opts": [
+      "Elkanah",
+      "Jesse",
+      "Manoah",
+      "Gideon"
+     ],
+     "a": 2,
+     "exp": "A certain man of Zorah… whose name was Manoah… the woman bare a son, and called his name Samson. (Judges 13:2, 24)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g9",
+     "q": "Who was the father of Rachel and Leah?",
+     "opts": [
+      "Jethro",
+      "Lot",
+      "Laban",
+      "Bethuel"
+     ],
+     "a": 2,
+     "exp": "Laban had two daughters: the name of the elder was Leah, and the name of the younger was Rachel. (Genesis 29:16)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g10",
+     "q": "Who was the father-in-law of Moses, a priest of Midian?",
+     "opts": [
+      "Laban",
+      "Jethro",
+      "Aaron",
+      "Eli"
+     ],
+     "a": 1,
+     "exp": "Moses kept the flock of Jethro his father in law, the priest of Midian. (Exodus 3:1)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g11",
+     "q": "Who were the parents of Moses?",
+     "opts": [
+      "Jacob and Leah",
+      "Elkanah and Hannah",
+      "Abraham and Sarah",
+      "Amram and Jochebed"
+     ],
+     "a": 3,
+     "exp": "Amram took him Jochebed… and she bare him Aaron and Moses. (Exodus 6:20)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g12",
+     "q": "Which husband and wife lied about money and fell down dead?",
+     "opts": [
+      "Aquila and Priscilla",
+      "Zacharias and Elisabeth",
+      "Ahab and Jezebel",
+      "Ananias and Sapphira"
+     ],
+     "a": 3,
+     "exp": "Ananias, with Sapphira his wife, sold a possession, and kept back part of the price. (Acts 5:1-2)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g13",
+     "q": "Timothy's faith was first in his grandmother and mother. Who were they?",
+     "opts": [
+      "Naomi and Ruth",
+      "Mary and Martha",
+      "Lois and Eunice",
+      "Anna and Elisabeth"
+     ],
+     "a": 2,
+     "exp": "The unfeigned faith… which dwelt first in thy grandmother Lois, and thy mother Eunice. (2 Timothy 1:5)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g14",
+     "q": "Who was the wife of Joseph in Egypt?",
+     "opts": [
+      "Asenath",
+      "Zipporah",
+      "Dinah",
+      "Tamar"
+     ],
+     "a": 0,
+     "exp": "He gave him to wife Asenath the daughter of Potipherah priest of On. (Genesis 41:45)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g15",
+     "q": "Who was the mother of Ishmael?",
+     "opts": [
+      "Keturah",
+      "Sarah",
+      "Bilhah",
+      "Hagar"
+     ],
+     "a": 3,
+     "exp": "Hagar bare Abram a son: and Abram called his son's name… Ishmael. (Genesis 16:15)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g16",
+     "q": "Which prophet was told to marry Gomer?",
+     "opts": [
+      "Hosea",
+      "Jonah",
+      "Ezekiel",
+      "Amos"
+     ],
+     "a": 0,
+     "exp": "So he went and took Gomer the daughter of Diblaim. (Hosea 1:3)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "families-g17",
+     "q": "Who was the husband of Esther?",
+     "opts": [
+      "King Cyrus",
+      "King Ahasuerus",
+      "Mordecai",
+      "King Darius"
+     ],
+     "a": 1,
+     "exp": "The king loved Esther above all the women… and made her queen. (Esther 2:17)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    }
+   ]
+  },
+  {
+   "id": "whywhen",
+   "name": "Why, When & Where",
+   "mode": "choice",
+   "count": 10,
+   "questions": [
+    {
+     "kind": "choice",
+     "id": "whywhen-k1",
+     "q": "Why did God send the great flood?",
+     "opts": [
+      "Because Noah asked",
+      "To water the plants",
+      "The earth was filled with wickedness and violence",
+      "To make a sea"
+     ],
+     "a": 2,
+     "exp": "God saw that the wickedness of man was great in the earth. (Genesis 6:5)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k2",
+     "q": "Why did Noah build the ark?",
+     "opts": [
+      "To sell animals",
+      "God told him a flood was coming",
+      "To go fishing",
+      "To sail to Egypt"
+     ],
+     "a": 1,
+     "exp": "I… do bring a flood of waters upon the earth… make thee an ark. (Genesis 6:14, 17)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k3",
+     "q": "Why did Zacchaeus climb a sycamore tree?",
+     "opts": [
+      "To pick fruit",
+      "He was short and wanted to see Jesus",
+      "To hide from soldiers",
+      "To rest"
+     ],
+     "a": 1,
+     "exp": "He… could not for the press, because he was little of stature. (Luke 19:3-4)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k4",
+     "q": "Why was Daniel thrown into the lions' den?",
+     "opts": [
+      "He kept praying to God",
+      "He ran away",
+      "He hurt the king",
+      "He stole food"
+     ],
+     "a": 0,
+     "exp": "Daniel… kneeled upon his knees three times a day, and prayed. (Daniel 6:10, 16)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k5",
+     "q": "Why did Jonah end up inside a great fish?",
+     "opts": [
+      "He was lost at night",
+      "He wanted to swim",
+      "He ran away from God",
+      "He fell while fishing"
+     ],
+     "a": 2,
+     "exp": "Jonah rose up to flee unto Tarshish from the presence of the LORD. (Jonah 1:3)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k6",
+     "q": "Where did God give Moses the Ten Commandments?",
+     "opts": [
+      "In Jerusalem",
+      "In Egypt",
+      "By the Jordan",
+      "On Mount Sinai"
+     ],
+     "a": 3,
+     "exp": "He gave unto Moses… upon mount Sinai, two tables of testimony. (Exodus 31:18)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k7",
+     "q": "Where did Adam and Eve first live?",
+     "opts": [
+      "Egypt",
+      "Bethlehem",
+      "Babylon",
+      "The garden of Eden"
+     ],
+     "a": 3,
+     "exp": "The LORD God planted a garden eastward in Eden; and there he put the man. (Genesis 2:8)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k8",
+     "q": "Where did Jesus do His first miracle, turning water into wine?",
+     "opts": [
+      "Jerusalem",
+      "Nazareth",
+      "Bethlehem",
+      "Cana of Galilee"
+     ],
+     "a": 3,
+     "exp": "This beginning of miracles did Jesus in Cana of Galilee. (John 2:11)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k9",
+     "q": "On which day did God rest after making everything?",
+     "opts": [
+      "The first day",
+      "The third day",
+      "The seventh day",
+      "The tenth day"
+     ],
+     "a": 2,
+     "exp": "On the seventh day God ended his work… and he rested. (Genesis 2:2)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k10",
+     "q": "Why did Joseph's brothers hate him?",
+     "opts": [
+      "He was rude to their mother",
+      "He was the eldest",
+      "Their father loved him more, and he told his dreams",
+      "He stole their sheep"
+     ],
+     "a": 2,
+     "exp": "They hated him yet the more for his dreams. (Genesis 37:4, 8)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k11",
+     "q": "Why did the walls of Jericho fall?",
+     "opts": [
+      "Soldiers pushed them",
+      "They were very old",
+      "An earthquake came by chance",
+      "The people marched, blew trumpets and shouted as God said"
+     ],
+     "a": 3,
+     "exp": "The people shouted… and the wall fell down flat. (Joshua 6:20)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k12",
+     "q": "Where was Paul going when Jesus spoke to him in a bright light?",
+     "opts": [
+      "Damascus",
+      "Rome",
+      "Jericho",
+      "Athens"
+     ],
+     "a": 0,
+     "exp": "As he journeyed, he came near Damascus: and suddenly there shined… a light. (Acts 9:3)",
+     "difficulty": "easy",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k13",
+     "q": "Why did Moses run away from Egypt to Midian?",
+     "opts": [
+      "He wanted to marry",
+      "Pharaoh wanted to kill him after he killed an Egyptian",
+      "God told him to go fishing",
+      "He was looking for gold"
+     ],
+     "a": 1,
+     "exp": "Pharaoh… sought to slay Moses. But Moses fled. (Exodus 2:15)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k14",
+     "q": "Why did Esau lose his birthright?",
+     "opts": [
+      "He lost it in a game",
+      "His father gave it away",
+      "He sold it to Jacob for a meal of red stew",
+      "He gave it as a gift"
+     ],
+     "a": 2,
+     "exp": "He sold his birthright unto Jacob… bread and pottage of lentiles. (Genesis 25:33-34)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k15",
+     "q": "Where was Jesus baptized?",
+     "opts": [
+      "In the Nile",
+      "At the temple pool",
+      "In the Sea of Galilee",
+      "In the river Jordan"
+     ],
+     "a": 3,
+     "exp": "Jesus… was baptized of John in Jordan. (Mark 1:9)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k16",
+     "q": "Where did the boy Jesus stay behind when He was twelve?",
+     "opts": [
+      "The temple in Jerusalem",
+      "Capernaum",
+      "Bethlehem",
+      "Nazareth's market"
+     ],
+     "a": 0,
+     "exp": "They found him in the temple. (Luke 2:46)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k17",
+     "q": "When did the Holy Spirit come on the disciples like tongues of fire?",
+     "opts": [
+      "On the Sabbath of Easter",
+      "On the day of Pentecost",
+      "At Christmas",
+      "At Passover"
+     ],
+     "a": 1,
+     "exp": "When the day of Pentecost was fully come… cloven tongues like as of fire. (Acts 2:1-3)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k18",
+     "q": "Why did Ruth go to Bethlehem with Naomi?",
+     "opts": [
+      "She was looking for a husband",
+      "She loved Naomi and her God",
+      "She was sent away by the king",
+      "She wanted to be rich"
+     ],
+     "a": 1,
+     "exp": "Whither thou goest, I will go… thy people shall be my people, and thy God my God. (Ruth 1:16)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k19",
+     "q": "Why did Queen Esther go to the king without being called?",
+     "opts": [
+      "To leave the palace",
+      "To save her people from Haman's plot",
+      "To complain about food",
+      "To ask for gold"
+     ],
+     "a": 1,
+     "exp": "Who knoweth whether thou art come to the kingdom for such a time as this? (Esther 4:14)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k20",
+     "q": "Where was the apostle John when he saw the visions of Revelation?",
+     "opts": [
+      "Rome",
+      "The isle of Patmos",
+      "Ephesus",
+      "Jerusalem"
+     ],
+     "a": 1,
+     "exp": "I John… was in the isle that is called Patmos. (Revelation 1:9)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k21",
+     "q": "Why did the people stop building the tower of Babel?",
+     "opts": [
+      "The king died",
+      "God confused their language",
+      "They ran out of bricks",
+      "A flood came"
+     ],
+     "a": 1,
+     "exp": "Let us go down, and there confound their language. (Genesis 11:7-8)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-k22",
+     "q": "Where did Elijah defeat the prophets of Baal?",
+     "opts": [
+      "Mount Zion",
+      "Mount Sinai",
+      "Mount Carmel",
+      "Mount Ararat"
+     ],
+     "a": 2,
+     "exp": "Gather to me all Israel unto mount Carmel, and the prophets of Baal. (1 Kings 18:19)",
+     "difficulty": "medium",
+     "age8": false,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g1",
+     "q": "Where did Noah's ark come to rest?",
+     "opts": [
+      "Mount Carmel",
+      "Mount Sinai",
+      "Mount Nebo",
+      "The mountains of Ararat"
+     ],
+     "a": 3,
+     "exp": "The ark rested… upon the mountains of Ararat. (Genesis 8:4)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g2",
+     "q": "Where did Moses see the burning bush?",
+     "opts": [
+      "Horeb, the mountain of God",
+      "The Jordan",
+      "Egypt",
+      "Mount Carmel"
+     ],
+     "a": 0,
+     "exp": "He… came to the mountain of God, even to Horeb. (Exodus 3:1-2)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g3",
+     "q": "Why did Pharaoh finally let Israel go?",
+     "opts": [
+      "He felt sorry",
+      "The firstborn of Egypt died in the last plague",
+      "His army was beaten",
+      "Moses paid him"
+     ],
+     "a": 1,
+     "exp": "Pharaoh rose up in the night… for there was not a house where there was not one dead. (Exodus 12:30-31)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g4",
+     "q": "Where were the disciples first called Christians?",
+     "opts": [
+      "Corinth",
+      "Antioch",
+      "Jerusalem",
+      "Rome"
+     ],
+     "a": 1,
+     "exp": "The disciples were called Christians first in Antioch. (Acts 11:26)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g5",
+     "q": "Why did David spare King Saul in the cave?",
+     "opts": [
+      "Saul was his friend",
+      "He had no sword",
+      "Saul was the LORD's anointed",
+      "He was afraid"
+     ],
+     "a": 2,
+     "exp": "I will not put forth mine hand against my lord; for he is the LORD's anointed. (1 Samuel 24:10)",
+     "difficulty": "medium",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g6",
+     "q": "Why was Moses not allowed to enter the Promised Land?",
+     "opts": [
+      "He struck the rock instead of speaking to it",
+      "He married a foreigner",
+      "He broke the tablets",
+      "He was too old"
+     ],
+     "a": 0,
+     "exp": "Because ye believed me not… therefore ye shall not bring this congregation into the land. (Numbers 20:11-12)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g7",
+     "q": "From which mountain did Moses see the Promised Land before he died?",
+     "opts": [
+      "Mount Tabor",
+      "Mount Nebo",
+      "Mount Sinai",
+      "Mount Hermon"
+     ],
+     "a": 1,
+     "exp": "Moses went up… unto the mountain of Nebo… And the LORD shewed him all the land. (Deuteronomy 34:1)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g8",
+     "q": "When did the temple veil tear from top to bottom?",
+     "opts": [
+      "At Pentecost",
+      "When Jesus died on the cross",
+      "When He rose",
+      "At His birth"
+     ],
+     "a": 1,
+     "exp": "Jesus… yielded up the ghost. And, behold, the veil of the temple was rent. (Matthew 27:50-51)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g9",
+     "q": "Why did Paul and Silas end up singing in a prison at Philippi?",
+     "opts": [
+      "They refused to pay taxes",
+      "They broke the temple doors",
+      "They cast a spirit out of a slave girl and her masters were angry",
+      "They stole bread"
+     ],
+     "a": 2,
+     "exp": "When her masters saw that the hope of their gains was gone, they caught Paul and Silas. (Acts 16:19)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g10",
+     "q": "Why did Jesus overturn tables in the temple?",
+     "opts": [
+      "The priests asked Him to",
+      "The tables were broken",
+      "He wanted to sit down",
+      "They had made God's house a den of thieves"
+     ],
+     "a": 3,
+     "exp": "My house shall be called the house of prayer; but ye have made it a den of thieves. (Matthew 21:13)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g11",
+     "q": "How many years were the Israelites in the wilderness?",
+     "opts": [
+      "Forty",
+      "Seventy",
+      "Twelve",
+      "Seven"
+     ],
+     "a": 0,
+     "exp": "Your children shall wander in the wilderness forty years. (Numbers 14:33)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g12",
+     "q": "Where did Paul preach about “the unknown god”?",
+     "opts": [
+      "On Mars' hill in Athens",
+      "In Rome",
+      "In Corinth",
+      "In Ephesus"
+     ],
+     "a": 0,
+     "exp": "Paul stood in the midst of Mars' hill… TO THE UNKNOWN GOD. (Acts 17:22-23)",
+     "difficulty": "difficult",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g13",
+     "q": "How long did the Israelites live in Egypt?",
+     "opts": [
+      "430 years",
+      "70 years",
+      "40 years",
+      "400 days"
+     ],
+     "a": 0,
+     "exp": "The sojourning of the children of Israel… was four hundred and thirty years. (Exodus 12:40)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g14",
+     "q": "How long were the Jews captive in Babylon, as Jeremiah foretold?",
+     "opts": [
+      "Seven years",
+      "Seventy years",
+      "Four hundred years",
+      "Forty years"
+     ],
+     "a": 1,
+     "exp": "After seventy years be accomplished at Babylon I will visit you. (Jeremiah 29:10)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g15",
+     "q": "On which island was Paul shipwrecked?",
+     "opts": [
+      "Patmos",
+      "Crete",
+      "Melita (Malta)",
+      "Cyprus"
+     ],
+     "a": 2,
+     "exp": "Then they knew that the island was called Melita. (Acts 28:1)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    },
+    {
+     "kind": "choice",
+     "id": "whywhen-g16",
+     "q": "Why did Nehemiah return to Jerusalem?",
+     "opts": [
+      "To rebuild the broken walls",
+      "To crown a king",
+      "To find the ark",
+      "To collect taxes"
+     ],
+     "a": 0,
+     "exp": "Send me unto Judah… that I may build it. (Nehemiah 2:5)",
+     "difficulty": "advanced",
+     "age8": true,
+     "replace": false
+    }
+   ]
   }
  ],
  "academy": [],

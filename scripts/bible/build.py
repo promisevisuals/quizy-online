@@ -1,12 +1,13 @@
 """Builds src/data/bible.json for King's Bible Quest from part1-4."""
 import json, random, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-import part1, part2, part3, part4  # noqa: registers lands in order
+import part1, part2, part3, part4, part5  # noqa: registers lands in order
 import more_ot1, more_ot2, more_ot3, more_ot4, more_nt1, more_nt2, more_nt3, more_nt4, more_nt5, more_top  # noqa: extra questions appended to each land
 from part1 import LANDS
 
 ORDER = ["creation","patriarchs","exodus","kings","prophets","psalms","jesus","miracles",
-         "parables","cross","church","women","whosaid","books","verses","animals"]
+         "parables","cross","church","women","whosaid","books","verses","animals",
+         "christmas","easter","families","whywhen"]
 BREAKS = [
  ("know","Did you know? About 40 different people wrote the Bible.","They wrote over roughly 1,500 years, yet it tells one story."),
  ("know","Did you know? Psalm 117 is the shortest chapter in the Bible.","It has just two verses. Psalm 119, with 176 verses, is the longest."),

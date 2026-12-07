@@ -20,6 +20,10 @@ export const PAINTINGS: Record<string, Painting> = {
   whosaid: { file: "Rembrandt_-_Moses_with_the_Ten_Commandments_-_Google_Art_Project.jpg", title: "Moses with the Ten Commandments", artist: "Rembrandt", year: "1659", section: "Who Said It?", focus: "50% 25%" },
   books: { file: "Gerard_Dou_005.jpg", title: "Old Woman Reading", artist: "Gerrit Dou", year: "c. 1631", section: "Books of the Bible", focus: "50% 55%" },
   verses: { file: "Hunt_Light_of_the_World.jpg", title: "The Light of the World", artist: "William Holman Hunt", year: "1853", section: "Memory Verses", focus: "50% 30%" },
+  christmas: { file: "Gerard_van_Honthorst_-_Adoration_of_the_Shepherds_(1622).jpg", title: "Adoration of the Shepherds", artist: "Gerard van Honthorst", year: "1622", section: "Christmas Story" },
+  easter: { file: "TheResurrectionOfChrist.jpg", title: "The Resurrection of Christ", artist: "Carl Bloch", year: "1875", section: "Easter Story", focus: "50% 30%" },
+  families: { file: "JvFuhrichJosephRachel.jpg", title: "Jacob Encountering Rachel with her Father's Herds", artist: "Joseph von Führich", year: "1836", section: "Bible Families" },
+  whywhen: { file: "Probably_Valentin_de_Boulogne_-_Saint_Paul_Writing_His_Epistles_-_Google_Art_Project.jpg", title: "Saint Paul Writing His Epistles", artist: "Valentin de Boulogne", year: "c. 1620", section: "Why, When & Where", focus: "50% 30%" },
   animals: { file: "Jan_van_Kessel_II_-_Noah's_Family_Assembling_Animals_before_the_Ark_-_Walters_371998.jpg", title: "Noah's Family Assembling Animals before the Ark", artist: "Jan van Kessel II", year: "c. 1660", section: "Animals" },
 };
 
@@ -31,6 +35,8 @@ export function paintingUrl(id: string, width = 800) {
 }
 
 /** The drawn scene that stands in when a painting can't load. */
+const DRAWN_STANDIN: Record<string, string> = { christmas: "jesus", easter: "cross", families: "women", whywhen: "books" };
 export function sceneFallback(id: string) {
-  return `/art/kings/scenes/${PAINTINGS[id] ? id : "books"}.svg`;
+  const drawn = DRAWN_STANDIN[id] ?? (PAINTINGS[id] ? id : "books");
+  return `/art/kings/scenes/${drawn}.svg`;
 }

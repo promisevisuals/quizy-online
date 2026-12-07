@@ -147,7 +147,7 @@ function Destination({ id }: { id: TopicId }) {
     return IS_KINGS ? (
       <>
         <Fact title="The pilgrim's road">
-          <p>Your home screen is a road through 16 paintings, from Creation to the Animals of the Bible. Tap a painting to open its section, then tap Start reading.</p>
+          <p>Your home screen is a road of paintings, one for each section: Christmas & Easter, the Old Testament, the New Testament and Bible Treasures like Bible Families and Why, When & Where. Tap a painting to open its section, then tap Start reading.</p>
         </Fact>
         <Fact title="Answering">
           <p>Each section has 10 questions. After every answer you see the verse or the story behind it, so you learn even when you miss.</p>
@@ -183,7 +183,7 @@ function Destination({ id }: { id: TopicId }) {
       <>
         <Fact title="When it opens">
           <p>
-            {IS_KINGS ? "Deeper Waters" : "Season 2"} opens when you have finished every {land} in Season 1. A switch appears at the top of your {IS_KINGS ? "road" : "map"}, so you can go back to Season 1 at any time.
+            {IS_KINGS ? "Deeper Waters opens when you have finished the first 16 sections (the Old Testament, the New Testament and the first Treasures)." : `Season 2 opens when you have finished every ${land} in Season 1.`} A switch appears at the top of your {IS_KINGS ? "road" : "map"}, so you can go back to Season 1 at any time.
           </p>
         </Fact>
         <Fact title="What changes">
@@ -280,13 +280,22 @@ function Destination({ id }: { id: TopicId }) {
     return IS_KINGS ? (
       <ul className="hp-news">
         <li>
+          <b>Christmas & Easter.</b> Two new sections for the great feasts. A banner on the road reminds you when each feast is near.
+        </li>
+        <li>
+          <b>Bible Families.</b> Who married whom? Parents, children, brothers and sisters.
+        </li>
+        <li>
+          <b>Why, When & Where.</b> Why people did things, and when and where they happened.
+        </li>
+        <li>
           <b>Real paintings.</b> Every section now shows a classic Bible painting by artists like Rembrandt, Raphael and Aivazovsky.
         </li>
         <li>
           <b>The pilgrim's road.</b> A new home screen that walks you through the Bible, painting by painting.
         </li>
         <li>
-          <b>Deeper Waters (Season 2).</b> Finish all 16 sections to open harder questions with an hourglass and an 8/10 pass mark.
+          <b>Deeper Waters (Season 2).</b> Finish the first 16 sections to open harder questions with an hourglass and an 8/10 pass mark.
         </li>
         <li>
           <b>Bouncy Ball worlds.</b> Ice Peaks, Coral Reef and Sky Castle join the game: 41 levels in all.
