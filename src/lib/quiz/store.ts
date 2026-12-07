@@ -49,6 +49,9 @@ export type Screen =
 
 export type RoundMode = "land" | "daily" | "weekly" | "academy" | "battle";
 
+/** The last land round, for the result screen. */
+export type LastResult = { landId: string; title: string; correct: number; count: number; season: 1 | 2; ticked: boolean; coins: number; tickets: number };
+
 export type Round = {
   mode: RoundMode;
   landId?: string;
@@ -86,6 +89,7 @@ type State = {
   landStars: Record<string, number>;
   landCorrect: Record<string, number>;
   landDone: Record<string, boolean>;
+  lastResult: LastResult | null;
   /** Which journey map the explorer is on. Season 2 opens once every land is ticked. */
   season: 1 | 2;
   setSeason: (season: 1 | 2) => void;
@@ -220,6 +224,7 @@ export const useQuiz = create<State>()(
       landStars: {},
       landCorrect: {},
       landDone: {},
+      lastResult: null,
       season: 1,
       setSeason: (season) => set({ season }),
       bestStreak: 0,
@@ -467,6 +472,16 @@ export const useQuiz = create<State>()(
             badges,
             landDone,
             landCorrect,
+            lastResult: {
+              landId: round.landId,
+              title: round.title,
+              correct: sessionCorrect,
+              count,
+              season: s2 ? 2 : 1,
+              ticked: ticks,
+              coins: coins - s.coins,
+              tickets: earned,
+            },
             coins,
             tickets,
             ticketNote,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Activity, Mail, MessageSquare, Settings2, ShieldCheck, Users } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { commandCall, grantAdmin, listAdmins, listFeedback, revokeAdmin, type AdminList, loadFeedbackReport, loadTraffic, type FeedbackReport, useQuizSession, type CommandSettings, type CommandSummary, type CommandUser, type Traffic } from "@/lib/quiz/cloud";
 import { APP, IS_KINGS } from "@/lib/app";
@@ -24,6 +25,16 @@ const SWITCHES: [keyof CommandSettings, string][] = [
   ["force_update", "Force update"],
 ];
 
+type CcTab = "overview" | "explorers" | "messages" | "switches" | "team" | "feedback";
+const CC_TABS: { id: CcTab; label: string; icon: typeof Users }[] = [
+  { id: "overview", label: "Overview", icon: Activity },
+  { id: "explorers", label: "Explorers", icon: Users },
+  { id: "messages", label: "Messages", icon: Mail },
+  { id: "switches", label: "Switches", icon: Settings2 },
+  { id: "team", label: "Team", icon: ShieldCheck },
+  { id: "feedback", label: "Feedback", icon: MessageSquare },
+];
+
 export function CommandCenter() {
   const { user, pending } = useQuizSession();
   const [summary, setSummary] = useState<CommandSummary | null>(null);
@@ -36,6 +47,8 @@ export function CommandCenter() {
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("Command Center action");
+  const [tab, setTab] = useState<CcTab>("overview");
+  const [search, setSearch] = useState("");
 
   function refresh() {
     setError("");
@@ -81,13 +94,32 @@ export function CommandCenter() {
   }
 
   return (
-    <section className="space-y-4">
-      <div>
-        <p className="text-sm font-extrabold uppercase tracking-widest text-gold">Owner</p>
-        <h2 className="font-display text-3xl font-semibold">Command Center</h2>
-        <p className="text-muted">Explorers, messages and switches for {APP.name}. Quizy and King's Bible Quest each keep their own players and switches. Email addresses stay masked.</p>
-      </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <section className="cc">
+      <header className="cc-hero">
+        <span className="cc-hero-icon" aria-hidden>
+          <ShieldCheck />
+        </span>
+        <div className="min-w-0">
+          <p className="cc-kicker">Owner · {APP.name}</p>
+          <h2>Command Center</h2>
+          <p>{summary.registered_users ?? 0} explorers · {summary.daily_active ?? 0} active today · {settings.maintenance_mode ? "in maintenance" : "all systems open"}</p>
+        </div>
+        <button type="button" className="cc-refresh" onClick={refresh}>
+          Refresh
+        </button>
+      </header>
+      <nav className="cc-tabs" aria-label="Command Center sections">
+        {CC_TABS.map((item) => (
+          <button key={item.id} type="button" aria-current={tab === item.id ? "page" : undefined} className={tab === item.id ? "is-on" : ""} onClick={() => setTab(item.id)}>
+            <item.icon aria-hidden />
+            {item.label}
+          </button>
+        ))}
+      </nav>
+      {(note || error) && <p className={error ? "cc-flash is-bad" : "cc-flash"}>{error || note}</p>}
+      {tab === "overview" && (
+      <>
+      <div className="cc-stats">
         {(
           [
             ["Explorers", summary.registered_users],
@@ -98,22 +130,26 @@ export function CommandCenter() {
             ["Badges held", summary.badges_earned],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-2xl border border-line bg-surface p-3">
-            <p className="text-xs font-extrabold uppercase tracking-wide text-muted">{label}</p>
-            <p className="font-display text-3xl font-semibold">{value ?? 0}</p>
+          <div key={label} className="cc-stat">
+            <p>{label}</p>
+            <b>{value ?? 0}</b>
           </div>
         ))}
       </div>
       <TrafficPanel />
-      <FeedbackPanel />
-      <AdminsPanel />
-      <div className="rounded-card border border-line bg-surface p-4">
+      </>
+      )}
+      {tab === "team" && <AdminsPanel />}
+      {tab === "switches" && (
+      <div className="cc-card">
         <h3 className="font-extrabold">Switches</h3>
+        <p className="text-sm text-muted">Changes save as soon as you flip them.</p>
         {SWITCHES.map(([key, label]) => (
-          <label key={key} className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+          <label key={key} className="cc-switch">
             <span>{label}</span>
             <input
               type="checkbox"
+              role="switch"
               checked={Boolean(settings[key])}
               onChange={(event) => save({ ...settings, [key]: event.target.checked })}
             />
@@ -146,8 +182,10 @@ export function CommandCenter() {
           }}
         />
       </div>
+      )}
+      {tab === "messages" && (
       <form
-        className="rounded-card border border-line bg-surface p-4"
+        className="cc-card"
         onSubmit={(event) => {
           event.preventDefault();
           commandCall<{ sent_count?: number; email_status?: string }>("send_message", {
@@ -165,6 +203,7 @@ export function CommandCenter() {
         }}
       >
         <h3 className="font-extrabold">Message explorers</h3>
+        <p className="text-sm text-muted">Pick a template or write your own, tick who should get it, then send. It arrives inside {APP.name}.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {Object.entries(TEMPLATES).map(([id, [title, message]]) => (
             <button
@@ -191,7 +230,16 @@ export function CommandCenter() {
           rows={5}
           className="mt-2 w-full rounded-2xl border border-line bg-surface-2 px-3 py-2 text-fg"
         />
-        <ul className="mt-3 max-h-48 space-y-1 overflow-auto">
+        <div className="cc-pickbar">
+          <span>{picked.length} picked</span>
+          <button type="button" onClick={() => setPicked(explorers.filter((e) => !e.suspended).map((e) => e.user_id))}>
+            Pick all active
+          </button>
+          <button type="button" onClick={() => setPicked([])}>
+            Clear
+          </button>
+        </div>
+        <ul className="cc-picklist">
           {explorers.map((explorer) => (
             <li key={explorer.user_id}>
               <label className="flex items-center gap-2">
@@ -212,12 +260,22 @@ export function CommandCenter() {
             </li>
           ))}
         </ul>
-        <button type="submit" className="mt-3 min-h-11 rounded-2xl bg-gold px-4 font-extrabold text-gold-fg">
-          Send
+        <button type="submit" className="cc-primary" disabled={!picked.length || !body.trim()}>
+          Send to {picked.length} explorer{picked.length === 1 ? "" : "s"}
         </button>
       </form>
-      <div className="rounded-card border border-line bg-surface p-4">
-        <h3 className="font-extrabold">Explorer access</h3>
+      )}
+      {tab === "explorers" && (
+      <div className="cc-card">
+        <h3 className="font-extrabold">Explorers</h3>
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search by name"
+          aria-label="Search explorers by name"
+          className="cc-input"
+        />
         <label className="mt-2 block text-sm text-muted" htmlFor="reason">
           Reason for a suspension
         </label>
@@ -227,12 +285,20 @@ export function CommandCenter() {
           onChange={(event) => setReason(event.target.value)}
           className="mt-1 min-h-11 w-full rounded-2xl border border-line bg-surface-2 px-3 text-fg"
         />
-        <ul className="mt-3 space-y-2">
-          {explorers.map((explorer) => (
-            <li key={explorer.user_id} className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-              <span>
-                {explorer.display_name}
-                <span className="text-muted"> · last active {explorer.last_active ? new Date(explorer.last_active).toLocaleString() : "—"}</span>
+        <ul className="cc-people">
+          {explorers
+            .filter((explorer) => !search.trim() || (explorer.display_name ?? "").toLowerCase().includes(search.trim().toLowerCase()))
+            .map((explorer) => (
+            <li key={explorer.user_id} className={explorer.suspended ? "is-off" : ""}>
+              <span className="cc-avatar" aria-hidden>
+                {(explorer.display_name || "?").slice(0, 1).toUpperCase()}
+              </span>
+              <span className="min-w-0 flex-1">
+                <b>{explorer.display_name}</b>
+                <small>
+                  {explorer.total_stars} stars · {explorer.email_masked} · last active{" "}
+                  {explorer.last_active ? new Date(explorer.last_active).toLocaleDateString() : "—"}
+                </small>
               </span>
               <button
                 type="button"
@@ -245,7 +311,7 @@ export function CommandCenter() {
                     .then(() => refresh())
                     .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : "Could not update the explorer"))
                 }
-                className="min-h-11 rounded-2xl border border-line px-3 font-extrabold"
+                className={explorer.suspended ? "cc-btn is-good" : "cc-btn"}
               >
                 {explorer.suspended ? "Restore" : "Suspend"}
               </button>
@@ -253,19 +319,23 @@ export function CommandCenter() {
           ))}
         </ul>
       </div>
-      <div className="rounded-card border border-line bg-surface p-4">
-        <h3 className="font-extrabold">Feedback</h3>
+      )}
+      {tab === "feedback" && (
+      <>
+      <FeedbackPanel />
+      <div className="cc-card">
+        <h3 className="font-extrabold">Notes from explorers</h3>
         {notes.length === 0 && <p className="mt-2 text-muted">No notes yet.</p>}
         <ul className="mt-2 space-y-3">
           {notes.map((item) => (
-            <li key={item.id} className="text-muted">
+            <li key={item.id} className="cc-quote">
               {item.comment}
             </li>
           ))}
         </ul>
       </div>
-      {note && <p className="text-sm">{note}</p>}
-      {error && <p className="text-bad">{error}</p>}
+      </>
+      )}
     </section>
   );
 }
@@ -281,7 +351,7 @@ function TrafficPanel() {
   const series = t?.series ?? [];
   const max = Math.max(1, ...series.map((d) => d.visitors));
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
+    <div className="cc-card">
       <h3 className="font-extrabold">Visitors and sign-ups</h3>
       {error ? (
         <p className="mt-2 text-sm text-muted">{error}</p>
@@ -352,7 +422,7 @@ function FeedbackPanel() {
   const sources = r?.sources_30d ?? [];
   const total = Math.max(1, sources.reduce((n, s) => n + s.visitors, 0));
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
+    <div className="cc-card">
       <h3 className="font-extrabold">Where visitors come from, and what they say</h3>
       {error ? (
         <p className="mt-2 text-sm text-muted">{error}</p>
@@ -451,7 +521,7 @@ function AdminsPanel() {
   };
 
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
+    <div className="cc-card">
       <h3 className="font-extrabold">Who can use the Command Center</h3>
       {list?.can_manage ? (
         <>

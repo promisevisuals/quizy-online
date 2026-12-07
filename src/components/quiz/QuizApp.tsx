@@ -117,6 +117,9 @@ export function QuizApp() {
     const ready = useQuiz.persist.rehydrate();
     void Promise.resolve(ready).then(() => {
       const params = new URLSearchParams(window.location.search);
+      const st = useQuiz.getState();
+      // Returning explorers open straight onto their journey, not the name form.
+      if (st.screen === "camp" && st.name.trim() && Object.keys(st.landDone).length > 0) st.go("map");
       if (params.has("room")) {
         useQuiz.getState().go("battle");
       } else if (params.has("weekly") && !useQuiz.getState().round) {
@@ -149,9 +152,11 @@ export function QuizApp() {
       <CloudSync onFlags={onFlags} />
       {screen === "map" ? (
         <Trail flags={flags} onHelp={() => setHelp(true)} />
+      ) : screen === "camp" ? (
+        <Camp flags={flags} />
       ) : (
         <div className="app-shell mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-4 sm:px-6">
-          {screen !== "play" && <TopBar onHelp={() => setHelp(true)} />}
+          {screen !== "play" && <ScreenBar />}
           {flags.announcement && (
             <p className="qz-note mt-3 rounded-2xl border border-gold bg-surface px-4 py-3 text-sm font-bold">{flags.announcement}</p>
           )}
@@ -166,8 +171,7 @@ export function QuizApp() {
               you can. This page still opens.
             </p>
           )}
-          <div key={`${screen}-${round?.index ?? "x"}-${round?.title ?? ""}`} className={cn("screen-in flex flex-1 flex-col", screen === "camp" ? "mt-2" : screen === "play" ? "mt-0" : "mt-4")}>
-            {screen === "camp" && <Camp flags={flags} />}
+          <div key={`${screen}-${round?.index ?? "x"}-${round?.title ?? ""}`} className={cn("screen-in flex flex-1 flex-col", screen === "play" ? "mt-0" : "mt-4")}>
             {screen === "play" && <Play />}
             {screen === "shop" && <Shop />}
             {screen === "bonus" && <Bonus />}
@@ -263,19 +267,25 @@ function TrailDrift() {
 
 function TrailGate({ onEnter }: { onEnter: () => void }) {
   return (
-    <button type="button" className="trail-gate" onClick={onEnter}>
-      <span className="trail-gate-card">
-        <img src={APP.mark} alt="" className="splash-logo" />
-        <span className="font-display text-3xl font-semibold leading-none">{APP.name}</span>
-        <span className="text-sm font-extrabold uppercase tracking-widest text-gold">{APP.gateLine}</span>
-        <span className="splash-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="text-sm font-bold text-muted">{APP.gateNote}</span>
-        <PvCredit />
+    <button type="button" className="trail-gate qz-gate" onClick={onEnter} aria-label={`${APP.name} is opening. Tap to enter`}>
+      <span className="qz-gate-sky" aria-hidden="true">
+        <i className="qz-gate-sun" />
+        <i className="qz-cloud c1" />
+        <i className="qz-cloud c2" />
+        <img src="/art/horizon.jpg" alt="" className="qz-gate-land" />
       </span>
+      <span className="qz-gate-card">
+        <span className="qz-gate-medal">
+          <img src={APP.mark} alt="" />
+        </span>
+        <span className="qz-gate-name">{APP.name}</span>
+        <span className="qz-gate-tag">{APP.tagline}</span>
+        <span className="qz-gate-path" aria-hidden="true">
+          <i /><i /><i /><i /><i />
+        </span>
+        <span className="qz-gate-tap">{APP.gateNote}</span>
+      </span>
+      <PvCredit className="qz-gate-credit" />
     </button>
   );
 }
@@ -289,6 +299,66 @@ function PvCredit({ className = "" }: { className?: string }) {
       <span className="pv-flag" aria-label="Nigeria"><i /><i /><i /></span>
       <span>Made in Nigeria</span>
     </span>
+  );
+}
+
+const SCREEN_TITLES: Partial<Record<string, string>> = {
+  shop: "Camp shop",
+  bonus: "Bonus question",
+  break: "Round complete",
+  badges: "Badges",
+  daily: "Daily challenge",
+  weekly: "Weekly challenge",
+  board: "Leaderboard",
+  academy: "Academy",
+  summary: "Result",
+  certificate: "Certificate",
+  battle: "Play online",
+  command: "Command Center",
+  snake: "Word Snake",
+  memory: "Memory Match",
+  label: "Label Lab",
+  bricks: "Brick Drop",
+  whot: "WHOT!",
+  match: "Sweet Swap",
+  bounce: "Bouncy Ball",
+};
+
+/** The bar on every inner screen: back to the journey, the screen's name, and the explorer's lives, coins and streak. */
+function ScreenBar() {
+  const screen = useQuiz((s) => s.screen);
+  const lives = useQuiz((s) => s.lives);
+  const coins = useQuiz((s) => s.coins);
+  const streak = useQuiz((s) => s.streak);
+  const shopForced = useQuiz((s) => s.shopForced);
+  const park = useQuiz((s) => s.park);
+  const go = useQuiz((s) => s.go);
+  return (
+    <header className="sb">
+      {!shopForced && (
+        <button type="button" className="sb-back" onClick={() => park("map")} aria-label="Back to my journey">
+          <ArrowLeft aria-hidden />
+        </button>
+      )}
+      <span className="sb-title">
+        <img src={APP.mark} alt="" />
+        <b>{SCREEN_TITLES[screen] ?? APP.name}</b>
+      </span>
+      <span className="jr-chips">
+        <button type="button" className="jr-chip" onClick={() => go("shop")} aria-label={`${lives} lives`}>
+          <Heart className="is-heart" aria-hidden />
+          {lives}
+        </button>
+        <button type="button" className="jr-chip" onClick={() => go("shop")} aria-label={`${coins} coins`}>
+          <Coins className="is-coin" aria-hidden />
+          {coins}
+        </button>
+        <span className="jr-chip is-wide" aria-label={`Streak ${streak}`}>
+          <Flame className="is-flame" aria-hidden />
+          {streak}
+        </span>
+      </span>
+    </header>
   );
 }
 
@@ -541,95 +611,143 @@ function Camp({ flags }: { flags: PublicFlags }) {
   const setDifficulty = useQuiz((s) => s.setDifficulty);
   const setChallenge = useQuiz((s) => s.setChallenge);
   const begin = useQuiz((s) => s.begin);
+  const totalStars = useQuiz((s) => s.totalStars);
+  const landDone = useQuiz((s) => s.landDone);
+  const ticked = lands.filter((land) => landDone[land.id]).length;
+  const { level } = useLevel();
+  // A returning explorer sees a welcome card first; the settings open on request.
+  const [editing, setEditing] = useState(!name.trim());
+  const returning = !!name.trim() && !editing;
+  const tones = ["is-sun", "is-sky", "is-leaf", "is-ember"];
 
   return (
-    <section className="camp-compact mx-auto w-full max-w-xl">
-      <form
-        className="rounded-card border border-line bg-surface p-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          begin();
-        }}
-      >
-        <div>
-          <div>
-            <label className="block text-xs font-extrabold uppercase tracking-wide text-muted" htmlFor="explorer">
-              {APP.playerLabel}
+    <div className="cp">
+      <div className="cp-scene" aria-hidden="true">
+        <img src="/art/horizon.jpg" alt="" />
+      </div>
+      <div className="cp-inner">
+        <header className="cp-brand">
+          <span className="cp-logo">
+            <img src={APP.mark} alt="" />
+          </span>
+          <span>
+            <b>{APP.name}</b>
+            <small>{APP.tagline}</small>
+          </span>
+        </header>
+
+        {returning ? (
+          <section className="cp-card cp-welcome">
+            <p className="cp-kicker">Welcome back</p>
+            <h1 className="cp-title">{name}!</h1>
+            <div className="cp-stats">
+              <span><b>{level}</b><small>Level</small></span>
+              <span><b>{totalStars}</b><small>Stars</small></span>
+              <span><b>{ticked}/{lands.length}</b><small>{APP.landsWord} ticked</small></span>
+            </div>
+            <button type="button" className="cp-go" onClick={begin}>
+              {round ? "Finish my round" : "Continue my journey"}
+              <PlayIcon aria-hidden />
+            </button>
+            <button type="button" className="cp-link" onClick={() => setEditing(true)}>
+              Change name, age or difficulty
+            </button>
+          </section>
+        ) : (
+          <form
+            className="cp-card"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!name.trim()) return;
+              begin();
+            }}
+          >
+            <h1 className="cp-title">{name.trim() ? "Your explorer" : "Hello, explorer!"}</h1>
+            <p className="cp-lede">Three quick choices and your journey begins.</p>
+
+            <label className="cp-step" htmlFor="explorer">
+              <span className="cp-num">1</span> What's your name?
             </label>
             <input
               id="explorer"
               value={name}
               maxLength={24}
+              autoComplete="given-name"
               onChange={(event) => setName(event.target.value)}
-              placeholder="Your name"
-              className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-base font-bold text-fg"
+              placeholder="Type your name"
+              className="cp-input"
             />
-          </div>
-        </div>
-        <p className="mt-3 text-xs font-extrabold uppercase tracking-wide text-muted">Level</p>
-        <div className="mt-1 grid grid-cols-2 gap-2">
-          {AGES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={age === item.id}
-              onClick={() => setAge(item.id)}
-              className={cn("min-h-10 rounded-xl border px-3 text-sm font-extrabold", age === item.id ? "border-gold bg-surface-2 text-fg" : "border-line text-muted")}
-            >
-              {item.label}
+
+            <p className="cp-step">
+              <span className="cp-num">2</span> How old are you?
+            </p>
+            <div className="cp-ages">
+              {AGES.map((item, i) => (
+                <button key={item.id} type="button" aria-pressed={age === item.id} onClick={() => setAge(item.id)} className={cn("cp-age", i ? "is-old" : "is-young")}>
+                  <span className="cp-age-art" aria-hidden>{i ? "🧑🏾‍🎓" : "🧒🏾"}</span>
+                  <b>{item.label}</b>
+                </button>
+              ))}
+            </div>
+
+            <p className="cp-step">
+              <span className="cp-num">3</span> How hard should it be?
+            </p>
+            <div className="cp-levels">
+              {LEVELS.map((item, i) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={difficulty === item.id}
+                  onClick={() => setDifficulty(item.id)}
+                  className={cn("cp-level", tones[i])}
+                >
+                  <span className="cp-dots" aria-hidden>
+                    {[0, 1, 2, 3].map((k) => (
+                      <i key={k} className={k <= i ? "on" : ""} />
+                    ))}
+                  </span>
+                  <b>{item.label}</b>
+                  <small>{i === 3 ? "Hardest" : item.note}</small>
+                </button>
+              ))}
+            </div>
+            {difficulty === "advanced" && (
+              <div className="cp-modes">
+                {ADVANCED_MODES.map((mode) => (
+                  <button key={mode} type="button" aria-pressed={challenge === mode} onClick={() => setChallenge(mode)}>
+                    {mode}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!flags.registrationsEnabled && <p className="cp-note">New accounts are paused. Explorers who already have an account can still sign in.</p>}
+            <button type="submit" className="cp-go" disabled={!name.trim()}>
+              {round ? "Open my question" : name.trim() && ticked ? "Save and continue" : "Start my journey"}
+              <PlayIcon aria-hidden />
             </button>
-          ))}
-        </div>
-        <p className="mt-3 text-xs font-extrabold uppercase tracking-wide text-muted">Difficulty</p>
-        <div className="mt-1 grid grid-cols-4 gap-1.5">
-          {LEVELS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={difficulty === item.id}
-              onClick={() => setDifficulty(item.id)}
-              className={cn(
-                "min-h-10 rounded-xl border px-1 text-[0.8rem] font-extrabold",
-                difficulty === item.id ? "border-primary bg-primary text-primary-fg" : "border-line text-muted",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        {difficulty === "advanced" && (
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
-            {ADVANCED_MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={challenge === mode}
-                onClick={() => setChallenge(mode)}
-                className={cn("min-h-9 rounded-xl border px-2 text-left text-xs font-extrabold", challenge === mode ? "border-gold bg-surface-2 text-fg" : "border-line text-muted")}
-              >
-                {mode}
+            {name.trim() && ticked > 0 && (
+              <button type="button" className="cp-link" onClick={() => setEditing(false)}>
+                Back
               </button>
-            ))}
-          </div>
+            )}
+          </form>
         )}
-        <ResumeCard />
-        {!flags.registrationsEnabled && <p className="mt-2 text-xs text-muted">New accounts are paused. Explorers who already have an account can still sign in.</p>}
-        <button
-          type="submit"
-          className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 py-2 text-lg font-extrabold text-primary-fg"
-        >
-          {round ? "Open this question" : "Set out"}
-        </button>
-      </form>
-      <div className="camp-extras mt-3">
-        <Inbox />
-        <InstallButton />
-        <ShareQuizyButton variant="card" />
-        <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" className="text-center text-sm font-extrabold text-primary underline">
-          Parents: questions or ideas? Chat with us on WhatsApp
-        </a>
+
+        <div className="cp-extras">
+          <Inbox />
+          <InstallButton />
+          <div className="cp-row">
+            <AccountChip />
+            <ShareQuizyButton />
+          </div>
+          <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" className="cp-whatsapp">
+            Parents: questions or ideas? Chat with us on WhatsApp
+          </a>
+          <PvCredit className="app-footer-credit" />
+        </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -1760,54 +1878,54 @@ function Shop() {
   const go = useQuiz((s) => s.go);
 
   return (
-    <section className="mx-auto max-w-xl">
-      <h2 className="font-display text-3xl font-semibold">{shopForced ? "Out of lives" : "Camp shop"}</h2>
-      <p className="mt-2 text-muted">
-        {shopForced
-          ? "Buy a life, earn one with a bonus question, or leave this land."
-          : "Lives cost 10 coins. A full set of hints costs 20."}
-      </p>
-      <div className="mt-4">
-        <Stats />
+    <section className="sx">
+      <header className={cn("sx-hero", shopForced ? "is-ember" : "is-sun")}>
+        <span className="sx-hero-icon" aria-hidden>{shopForced ? <Heart /> : <Coins />}</span>
+        <div>
+          <h2>{shopForced ? "Out of lives" : "Camp shop"}</h2>
+          <p>{shopForced ? "Buy a life, win one with a bonus question, or leave this land." : "Spend the coins you earn on the trail."}</p>
+        </div>
+      </header>
+      <div className="sx-wallet">
+        <span><Coins aria-hidden className="is-coin" /> <b>{coins}</b> coins</span>
+        <span><Heart aria-hidden className="is-heart" /> <b>{lives}</b>/3 lives</span>
+        <span><Lightbulb aria-hidden className="is-bulb" /> <b>{hints}</b>/3 hints</span>
       </div>
-      <div className="mt-4 grid gap-3">
-        <button
-          type="button"
-          disabled={lives >= 3 || coins < 10}
-          onClick={buyLife}
-          className="min-h-14 rounded-2xl bg-primary px-4 text-left font-extrabold text-primary-fg disabled:opacity-45"
-        >
-          <Heart className="mr-2 inline size-4" aria-hidden />
-          Buy a life · 10 coins
-        </button>
-        <button
-          type="button"
-          disabled={hints >= 3 || coins < 20}
-          onClick={refillHints}
-          className="min-h-14 rounded-2xl border border-line bg-surface px-4 text-left font-extrabold disabled:opacity-45"
-        >
-          <Lightbulb className="mr-2 inline size-4 text-gold" aria-hidden />
-          Refill hints · 20 coins
-        </button>
+      <div className="sx-items">
+        <div className="sx-item">
+          <span className="sx-item-art is-heart" aria-hidden><Heart /></span>
+          <span className="sx-item-text">
+            <b>One life</b>
+            <small>{lives >= 3 ? "Your lives are full" : "Keep exploring after a wrong answer"}</small>
+          </span>
+          <button type="button" className="sx-buy" disabled={lives >= 3 || coins < 10} onClick={buyLife}>
+            <Coins aria-hidden /> 10
+          </button>
+        </div>
+        <div className="sx-item">
+          <span className="sx-item-art is-bulb" aria-hidden><Lightbulb /></span>
+          <span className="sx-item-text">
+            <b>Full set of hints</b>
+            <small>{hints >= 3 ? "Your hints are full" : "Each hint hides a wrong answer"}</small>
+          </span>
+          <button type="button" className="sx-buy" disabled={hints >= 3 || coins < 20} onClick={refillHints}>
+            <Coins aria-hidden /> 20
+          </button>
+        </div>
         {shopForced && (
-          <button
-            type="button"
-            onClick={openBonus}
-            className="min-h-14 rounded-2xl bg-gold px-4 text-left font-extrabold text-gold-fg"
-          >
-            Bonus question for a life
-          </button>
-        )}
-        {shopForced ? (
-          <button type="button" onClick={abandon} className="min-h-12 rounded-2xl border border-line font-extrabold">
-            Leave this land
-          </button>
-        ) : (
-          <button type="button" onClick={() => go("map")} className="min-h-12 rounded-2xl border border-line font-extrabold">
-            Back to the trail
+          <button type="button" className="sx-item is-action" onClick={openBonus}>
+            <span className="sx-item-art is-star" aria-hidden><Sparkles /></span>
+            <span className="sx-item-text">
+              <b>Bonus question</b>
+              <small>Answer it right to win a free life</small>
+            </span>
+            <span className="sx-buy is-free">Free</span>
           </button>
         )}
       </div>
+      <button type="button" className="sx-back" onClick={shopForced ? abandon : () => go("map")}>
+        {shopForced ? "Leave this land" : "Back to my journey"}
+      </button>
     </section>
   );
 }
@@ -1820,86 +1938,128 @@ function Bonus() {
   const leaveBonus = useQuiz((s) => s.leaveBonus);
   if (!bonus || bonus.kind !== "choice") return null;
   return (
-    <section className="mx-auto max-w-3xl">
-      <p className="text-sm font-extrabold uppercase tracking-widest text-gold">Bonus</p>
-      <h2 className="mt-2 font-display text-3xl font-semibold leading-tight">{bonus.q}</h2>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        {bonus.opts.map((option, index) => {
-          const correct = bonusRevealed && index === bonus.a;
-          const wrong = bonusRevealed && bonusPick === index && index !== bonus.a;
-          return (
-            <button
-              key={option}
-              type="button"
-              disabled={bonusRevealed}
-              onClick={() => answerBonus(index)}
-              className={cn(
-                "min-h-14 rounded-2xl border px-4 py-3 text-left text-lg font-extrabold",
-                correct && "border-good text-good",
-                wrong && "border-bad text-bad",
-                !correct && !wrong && "border-line bg-surface",
-              )}
-            >
-              {option}
-            </button>
-          );
-        })}
+    <section className="sx qz-play">
+      <div className="qz-mid">
+        <div className="qz-qcard">
+          <span className="qz-badge is-star" aria-hidden><Sparkles /></span>
+          <small className="qz-kicker">Bonus question · win a life</small>
+          <h2 className="qz-q">{bonus.q}</h2>
+        </div>
+        <div className="qz-answers">
+          {bonus.opts.map((option, index) => {
+            const correct = bonusRevealed && index === bonus.a;
+            const wrong = bonusRevealed && bonusPick === index && index !== bonus.a;
+            return (
+              <button
+                key={option}
+                type="button"
+                disabled={bonusRevealed}
+                onClick={() => answerBonus(index)}
+                className={cn("qz-ans", correct && "is-right", wrong && "is-wrong", bonusRevealed && !correct && !wrong && "is-dim")}
+              >
+                <span className={cn("qz-key", `k${index}`)}>{String.fromCharCode(65 + index)}</span>
+                <span>{option}</span>
+              </button>
+            );
+          })}
+        </div>
+        {bonusRevealed && (
+          <button type="button" onClick={leaveBonus} className="qz-next">
+            Continue
+          </button>
+        )}
       </div>
-      {bonusRevealed && (
-        <button
-          type="button"
-          onClick={leaveBonus}
-          className="mt-4 min-h-12 w-full rounded-2xl bg-gold font-extrabold text-gold-fg"
-        >
-          Continue
-        </button>
-      )}
     </section>
   );
 }
 
+/** After a land: the score, stars and rewards, then a fun fact (the brain break). */
 function Break() {
   const card = useQuiz((s) => s.breakCard);
   const shown = useQuiz((s) => s.breakShown);
   const revealBreak = useQuiz((s) => s.revealBreak);
   const continueBreak = useQuiz((s) => s.continueBreak);
-  const ticketNote = useQuiz((s) => s.ticketNote);
   const clearTicketNote = useQuiz((s) => s.clearTicketNote);
+  const result = useQuiz((s) => s.lastResult);
+  const setSeason = useQuiz((s) => s.setSeason);
+  const startLand = useQuiz((s) => s.startLand);
   if (!card) return null;
+  const stars = result ? starsFor(result.ticked || result.season === 1, result.correct, result.count) : 0;
+  const perfect = result && result.correct >= result.count;
+  const headline = !result
+    ? "Round complete"
+    : perfect
+      ? "Perfect round!"
+      : result.season === 2 && !result.ticked
+        ? "So close!"
+        : result.correct >= passMark(result.count)
+          ? "Great exploring!"
+          : "Good try!";
+  const sub = !result
+    ? ""
+    : result.season === 2 && !result.ticked
+      ? `Season 2 needs ${seasonTwoPass(result.count)}/${result.count} to tick this land. Try again!`
+      : `${APP.landWord[0].toUpperCase()}${APP.landWord.slice(1)} ticked on your journey.`;
+  const onward = () => {
+    clearTicketNote();
+    continueBreak();
+  };
   return (
-    <section className="mx-auto max-w-xl rounded-card border border-line bg-surface p-6">
-      {ticketNote ? (
-        <p className={cn("ticket-note", ticketNote.includes("+") && "is-earned")}>
-          <Ticket className="size-5 shrink-0" aria-hidden />
-          <span>{ticketNote}</span>
-        </p>
-      ) : null}
-      <p className="inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-gold">
-        <Tent className="size-4" aria-hidden />
-        Brain break
-      </p>
-      <h2 className="mt-3 font-display text-3xl font-semibold leading-tight">{card.text}</h2>
-      {shown ? (
-        <p className="mt-4 leading-relaxed text-muted">{card.answer}</p>
-      ) : (
-        <button
-          type="button"
-          onClick={revealBreak}
-          className="mt-6 min-h-12 w-full rounded-2xl bg-primary font-extrabold text-primary-fg"
-        >
-          Show the answer · 3 coins
-        </button>
+    <section className="sx rs">
+      {result && (
+        <div className={cn("rs-card", perfect && "is-perfect", result.season === 2 && "is-moon")}>
+          <span className="rs-rays" aria-hidden />
+          <span className="rs-medal">
+            <img src={landArt(result.landId)} alt="" />
+          </span>
+          <p className="rs-kicker">{result.title}</p>
+          <h2 className="rs-title">{headline}</h2>
+          <p className="rs-score">
+            <b>{result.correct}</b>
+            <span>/{result.count}</span>
+          </p>
+          <div className="rs-stars" aria-label={`${stars} of 3 stars`}>
+            {[0, 1, 2].map((k) => (
+              <span key={k} className={k < stars ? "on" : ""} style={{ animationDelay: `${300 + k * 220}ms` }}>
+                ★
+              </span>
+            ))}
+          </div>
+          <p className="rs-sub">{sub}</p>
+          <div className="rs-rewards">
+            <span><Coins aria-hidden className="is-coin" /> +{result.coins} bonus coins</span>
+            {result.tickets > 0 && <span><Ticket aria-hidden className="is-ticket" /> +{result.tickets} game tickets</span>}
+          </div>
+          <div className="rs-actions">
+            <button type="button" className="sx-back" onClick={() => {
+              clearTicketNote();
+              setSeason(result.season);
+              startLand(result.landId);
+            }}>
+              Play again
+            </button>
+            <button type="button" className="qz-next" onClick={onward}>
+              Onward
+            </button>
+          </div>
+        </div>
       )}
-      <button
-        type="button"
-        onClick={() => {
-          clearTicketNote();
-          continueBreak();
-        }}
-        className="mt-3 min-h-12 w-full rounded-2xl border border-line font-extrabold"
-      >
-        Onward
-      </button>
+      <div className="rs-fact">
+        <p className="rs-fact-kicker"><Tent aria-hidden /> Brain break</p>
+        <h3>{card.text}</h3>
+        {shown ? (
+          <p className="rs-fact-answer">{card.answer}</p>
+        ) : (
+          <button type="button" onClick={revealBreak} className="rs-reveal">
+            Show the answer · 3 coins
+          </button>
+        )}
+        {!result && (
+          <button type="button" onClick={onward} className="qz-next">
+            Onward
+          </button>
+        )}
+      </div>
     </section>
   );
 }
@@ -1907,20 +2067,26 @@ function Break() {
 export function Badges() {
   const earned = useQuiz((s) => s.badges);
   const best = useQuiz((s) => s.bestStreak);
+  const tones = ["is-sun", "is-leaf", "is-sky", "is-ember", "is-grape"];
   return (
-    <section>
-      <h2 className="font-display text-3xl font-semibold">Badges</h2>
-      <p className="mt-1 text-muted">Best streak on this device: {best}.</p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-        {BADGES.map((badge) => {
+    <section className="sx">
+      <header className="sx-hero is-grape">
+        <span className="sx-hero-icon" aria-hidden><Award /></span>
+        <div>
+          <h2>Badges</h2>
+          <p>{earned.length} of {BADGES.length} earned · best streak {best}</p>
+        </div>
+      </header>
+      <ul className="bd-grid">
+        {BADGES.map((badge, i) => {
           const has = earned.includes(badge.id);
           return (
-            <li key={badge.id} className={cn("rounded-card border p-4", has ? "border-gold bg-surface" : "border-line")}>
-              <p className="flex items-center gap-2 font-extrabold">
-                <Award className={cn("size-4", has ? "text-gold" : "text-muted")} aria-hidden />
-                {badge.name}
-              </p>
-              <p className="mt-1 text-sm text-muted">{has ? badge.detail : "Still locked."}</p>
+            <li key={badge.id} className={cn("bd", has ? tones[i % tones.length] : "is-locked")}>
+              <span className="bd-medal" aria-hidden>
+                {has ? <Award /> : <Lock />}
+              </span>
+              <b>{badge.name}</b>
+              <small>{has ? badge.detail : "Still locked"}</small>
             </li>
           );
         })}
@@ -1935,54 +2101,77 @@ export function Daily() {
   const dailyScore = useQuiz((s) => s.dailyScore);
   const startDaily = useQuiz((s) => s.startDaily);
   const done = dailyDone && dailyDate === todayKey();
+  const day = new Date();
   return (
-    <section className="mx-auto max-w-xl">
-      <p className="inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-gold">
-        <CalendarDays className="size-4" aria-hidden />
-        Today
-      </p>
-      <h2 className="mt-2 font-display text-3xl font-semibold">Daily challenge</h2>
-      <p className="mt-2 leading-relaxed text-muted">
-        Five questions, seeded for this calendar day. Finish them for 75 coins. Lives stay out of it.
-      </p>
-      {done ? (
-        <p className="mt-4 rounded-2xl border border-gold bg-surface px-4 py-3 font-extrabold">
-          Done for today. Score {dailyScore} of 5. Come back tomorrow.
-        </p>
-      ) : (
-        <button
-          type="button"
-          onClick={startDaily}
-          className="mt-6 min-h-12 w-full rounded-2xl bg-primary font-extrabold text-primary-fg"
-        >
-          Begin today
-        </button>
-      )}
+    <section className="sx">
+      <div className="dy">
+        <span className="dy-cal" aria-hidden>
+          <small>{day.toLocaleDateString("en", { month: "short" })}</small>
+          <b>{day.getDate()}</b>
+        </span>
+        <h2>Daily challenge</h2>
+        <p>Five fresh questions every day. Lives stay safe.</p>
+        <div className="dy-chips">
+          <span>5 questions</span>
+          <span><Coins aria-hidden className="is-coin" /> 75 coins</span>
+          <span><Heart aria-hidden className="is-heart" /> no lives lost</span>
+        </div>
+        {done ? (
+          <p className="dy-done">
+            Done for today! You scored <b>{dailyScore}/5</b>. Come back tomorrow.
+          </p>
+        ) : (
+          <button type="button" onClick={startDaily} className="qz-next">
+            Begin today's five
+          </button>
+        )}
+      </div>
     </section>
   );
 }
 
 export function Board() {
   const board = useQuiz((s) => s.board);
+  const podium = board.slice(0, 3);
+  const rest = board.slice(3);
   return (
-    <section className="mx-auto max-w-xl">
-      <h2 className="font-display text-3xl font-semibold">Device board</h2>
-      <p className="mt-2 text-muted">Names are saved on this device when the full trail is finished.</p>
+    <section className="sx">
+      <header className="sx-hero is-sun">
+        <span className="sx-hero-icon" aria-hidden><Trophy /></span>
+        <div>
+          <h2>Leaderboard</h2>
+          <p>Explorers on this device who finished the whole trail.</p>
+        </div>
+      </header>
       {board.length === 0 ? (
-        <p className="mt-6 rounded-card border border-line bg-surface p-4 text-muted">No completed trails yet.</p>
+        <div className="lb-empty">
+          <Trophy aria-hidden />
+          <b>No one has finished the trail yet</b>
+          <small>Tick every {APP.landWord} to put your name here first.</small>
+        </div>
       ) : (
-        <ol className="mt-4 space-y-2">
-          {board.map((row, index) => (
-            <li key={`${row.name}-${row.at}`} className="flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3">
-              <span className="font-extrabold">
-                {index + 1}. {row.name}
-              </span>
-              <span className="text-muted">
-                {row.stars} stars · {row.coins} coins
-              </span>
-            </li>
-          ))}
-        </ol>
+        <>
+          <ol className="lb-podium">
+            {podium.map((row, i) => (
+              <li key={`${row.name}-${row.at}`} className={`p${i + 1}`}>
+                <span className="lb-medal">{i + 1}</span>
+                <b>{row.name}</b>
+                <small>{row.stars} ★</small>
+              </li>
+            ))}
+          </ol>
+          {rest.length > 0 && (
+            <ol className="lb-list" start={4}>
+              {rest.map((row, i) => (
+                <li key={`${row.name}-${row.at}`}>
+                  <span className="lb-n">{i + 4}</span>
+                  <b>{row.name}</b>
+                  <small>{row.stars} ★ · {row.coins} coins</small>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
     </section>
   );
@@ -1991,24 +2180,22 @@ export function Board() {
 function Academy() {
   const startAcademy = useQuiz((s) => s.startAcademy);
   const subjects = academySubjects();
+  const tones = ["is-sky", "is-ember", "is-leaf", "is-grape", "is-sun"];
   return (
-    <section>
-      <p className="text-sm font-extrabold uppercase tracking-widest text-gold">Year 1 pilot</p>
-      <h2 className="mt-1 font-display text-3xl font-semibold">Academy</h2>
-      <p className="mt-2 max-w-2xl text-muted">
-        A first bank for Nigerian primary Year 1 — maths, English, basic science, health, and creative arts. Six
-        questions a sitting. No lives lost.
-      </p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {subjects.map((subject) => (
-          <button
-            key={subject.subject}
-            type="button"
-            onClick={() => startAcademy(subject.subject)}
-            className="rounded-card border border-line bg-surface p-4 text-left"
-          >
-            <span className="block font-display text-xl font-semibold">{subject.subject}</span>
-            <span className="mt-1 block text-sm text-muted">{subject.count} questions in the bank</span>
+    <section className="sx">
+      <header className="sx-hero is-sky">
+        <span className="sx-hero-icon" aria-hidden><BookOpen /></span>
+        <div>
+          <h2>Academy</h2>
+          <p>Primary Year 1 subjects. Six questions a sitting, no lives lost.</p>
+        </div>
+      </header>
+      <div className="ac-grid">
+        {subjects.map((subject, i) => (
+          <button key={subject.subject} type="button" onClick={() => startAcademy(subject.subject)} className={cn("ac", tones[i % tones.length])}>
+            <span className="ac-icon" aria-hidden><BookOpen /></span>
+            <b>{subject.subject}</b>
+            <small>{subject.count} questions</small>
           </button>
         ))}
       </div>
@@ -2021,24 +2208,23 @@ function Summary() {
   const park = useQuiz((s) => s.park);
   const go = useQuiz((s) => s.go);
   return (
-    <section className="mx-auto max-w-xl rounded-card border border-gold bg-surface p-6 text-center">
-      <Trophy className="mx-auto size-8 text-gold" aria-hidden />
-      <h2 className="mt-3 font-display text-3xl font-semibold">Result</h2>
-      <p className="mt-3 text-lg leading-relaxed">{note}</p>
-      <button
-        type="button"
-        onClick={() => park("map")}
-        className="mt-6 min-h-12 w-full rounded-2xl bg-primary font-extrabold text-primary-fg"
-      >
-        Back to the trail
-      </button>
-      <button
-        type="button"
-        onClick={() => go("snake")}
-        className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-gold bg-surface-2 font-extrabold"
-      >
-        <Gamepad2 className="size-5 text-gold" aria-hidden /> Bonus game: Word Snake
-      </button>
+    <section className="sx rs">
+      <div className="rs-card">
+        <span className="rs-rays" aria-hidden />
+        <span className="rs-medal is-icon" aria-hidden>
+          <Trophy />
+        </span>
+        <h2 className="rs-title">Well done!</h2>
+        <p className="rs-sub is-big">{note}</p>
+        <div className="rs-actions">
+          <button type="button" onClick={() => go("snake")} className="sx-back">
+            <Gamepad2 aria-hidden /> Word Snake
+          </button>
+          <button type="button" onClick={() => park("map")} className="qz-next">
+            Back to my journey
+          </button>
+        </div>
+      </div>
       <QuickFeedback context="finished a land" />
     </section>
   );
@@ -2050,24 +2236,32 @@ export function Certificate() {
   const coins = useQuiz((s) => s.coins);
   const bestStreak = useQuiz((s) => s.bestStreak);
   const park = useQuiz((s) => s.park);
+  const season = useQuiz((s) => s.season);
   return (
-    <section className="mx-auto max-w-xl rounded-card border-4 border-gold bg-surface p-8 text-center">
-      <p className="text-sm font-extrabold uppercase tracking-widest text-gold">{IS_KINGS ? "King's Bible Quest" : "Quizy expedition"}</p>
-      <h2 className="mt-2 font-display text-4xl font-semibold">{IS_KINGS ? "Bible Quest certificate" : "Trail certificate"}</h2>
-      <p className="mt-4 text-lg">
-        This certifies that <span className="font-extrabold">{name}</span> cleared every {APP.landWord}.
-      </p>
-      <p className="mt-2 text-muted">
-        {totalStars} stars · {coins} coins · best streak {bestStreak}
-      </p>
-      <p className="mt-2 text-sm text-muted">{todayKey()}</p>
-      <button
-        type="button"
-        onClick={() => park("map")}
-        className="mt-6 min-h-12 w-full rounded-2xl bg-gold font-extrabold text-gold-fg"
-      >
-        Return to camp trail
-      </button>
+    <section className="sx">
+      <div className="ct">
+        <div className="ct-frame">
+          <span className="ct-seal" aria-hidden>
+            <img src={APP.mark} alt="" />
+          </span>
+          <p className="ct-kicker">{IS_KINGS ? "King's Bible Quest" : `${APP.name} expedition`}</p>
+          <h2 className="ct-title">{IS_KINGS ? "Bible Quest certificate" : season === 2 ? "Moonlight Trail certificate" : "Trail certificate"}</h2>
+          <p className="ct-line">This certifies that</p>
+          <p className="ct-name">{name}</p>
+          <p className="ct-line">
+            ticked every {APP.landWord}{season === 2 ? " in Season 2" : ""} on the journey.
+          </p>
+          <div className="ct-stats">
+            <span><b>{totalStars}</b><small>stars</small></span>
+            <span><b>{coins}</b><small>coins</small></span>
+            <span><b>{bestStreak}</b><small>best streak</small></span>
+          </div>
+          <p className="ct-date">{todayKey()}</p>
+        </div>
+        <button type="button" onClick={() => park("map")} className="qz-next">
+          {season === 1 ? "On to Season 2" : "Back to my journey"}
+        </button>
+      </div>
     </section>
   );
 }

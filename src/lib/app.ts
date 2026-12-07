@@ -67,7 +67,7 @@ const CONFIGS: Record<AppId, AppConfig> = {
   quizy: {
     id: "quizy",
     name: "Quizy",
-    tagline: "One question at a time",
+    tagline: "A brighter Africa, one question at a time",
     mark: "/quizy-mark.png",
     icon180: "/icons/quizy-180.png",
     icon192: "/icons/quizy-192.png",
