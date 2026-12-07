@@ -38,9 +38,11 @@ export const STAR_TIME = 9;
 const FIRE_GAP = 0.28;
 
 export type Power = "U" | "F" | "W" | "T";
-export type LevelDef = { name: string; hint: string; rows: string[]; world: 1 | 2 | 3; boss?: string; powers?: Power[] };
+export type WorldNo = 1 | 2 | 3 | 4 | 5 | 6;
+export type LevelDef = { name: string; hint: string; rows: string[]; world: WorldNo; boss?: string; powers?: Power[] };
 
-export const WORLD_NAMES = ["", "Jungle", "Crystal Caves", "Volcano"];
+export const WORLD_NAMES = ["", "Jungle", "Crystal Caves", "Volcano", "Ice Peaks", "Coral Reef", "Sky Castle"];
+export const WORLDS: WorldNo[] = [1, 2, 3, 4, 5, 6];
 
 /* ───────── level builder ───────── */
 
@@ -60,6 +62,14 @@ class Builder {
   /** Lava instead of ground: falling in is the end. */
   lava(x0: number, x1: number) {
     return this.fill(x0, x1, GY, GY, " ").fill(x0, x1, GY + 1, H - 1, "=");
+  }
+  /** Slippery ice on top of the ground. */
+  ice(x0: number, x1: number) {
+    return this.fill(x0, x1, GY, GY, "I");
+  }
+  /** A column of ground with an ice top. */
+  icePillar(x0: number, x1: number, h: number) {
+    return this.pillar(x0, x1, h).fill(x0, x1, GY - h, GY - h, "I");
   }
   /** A column of ground standing h tiles above the ground line, down to the bottom of the map. */
   pillar(x0: number, x1: number, h: number) {
@@ -89,7 +99,7 @@ class Builder {
   }
 }
 
-function level(name: string, hint: string, w: number, world: 1 | 2 | 3, build: (b: Builder) => void, extra: Partial<LevelDef> = {}): LevelDef {
+function level(name: string, hint: string, w: number, world: WorldNo, build: (b: Builder) => void, extra: Partial<LevelDef> = {}): LevelDef {
   const b = new Builder(w);
   build(b);
   return { name, hint, rows: b.rows(), world, ...extra };
@@ -394,6 +404,282 @@ export const LEVELS: LevelDef[] = [
     b.at(7, 4, "P").at(10, 4, "P");
     arena(b, 14);
   }, { powers: ["U", "F"], boss: "Volcano Queen" }),
+
+  /* ───────── World 4: Ice Peaks ───────── */
+  level("Slippery slopes", "Ice! Blue ice blocks are slippery: you slide when you stop rolling. Brake early!", 96, 4, (b) => {
+    b.ground(0, 95).ice(10, 40).ice(56, 80);
+    b.at(2, 1, "S").at(6, 1, "o");
+    b.block(16, 18, 1, 1, "I").at(17, 2, "o");
+    b.pit(24, 26).at(25, 3, "o");
+    b.block(31, 33, 1, 2, "I").row(31, 33, 3, "g");
+    b.at(37, 4, "?").at(38, 4, "?");
+    b.at(44, 1, "*");
+    b.pit(48, 50);
+    b.block(60, 61, 1, 1, "I").at(64, 1, "^").at(65, 1, "^").at(64, 4, "o");
+    b.block(70, 72, 1, 3, "I").at(71, 4, "o");
+    b.pit(75, 77);
+    b.at(84, 1, "L");
+    b.gate(90);
+  }),
+  level("Snowball alley", "Snowballs roll at you on the ice. Jump over them or squash bugs for points.", 104, 4, (b) => {
+    b.ground(0, 103).ice(8, 100);
+    b.at(2, 1, "S").row(4, 6, 1, "g");
+    b.block(12, 12, 1, 1).block(24, 24, 1, 1).at(18, 1, "x").at(18, 4, "o");
+    b.block(28, 28, 1, 1, "R").block(31, 35, 5, 5, "I").at(33, 6, "o");
+    b.block(40, 40, 1, 1).block(52, 52, 1, 1).at(44, 1, "b").at(48, 1, "x").at(46, 4, "o");
+    b.at(56, 1, "*");
+    b.pit(59, 61);
+    b.block(65, 65, 1, 1).block(79, 79, 1, 1).at(69, 1, "x").at(74, 1, "b").at(72, 4, "o");
+    b.at(83, 4, "P");
+    b.at(88, 1, "^").at(89, 1, "^").at(88, 4, "o");
+    b.gate(98);
+  }, { powers: ["U"] }),
+  level("Icicle cave", "Icicles fall from the cave roof when you pass under. Keep rolling!", 108, 4, (b) => {
+    b.ground(0, 107).ice(30, 70);
+    b.at(2, 1, "S");
+    b.block(8, 44, 6, 7, "I");
+    for (let x = 11; x <= 41; x += 5) b.at(x, 5, "D");
+    b.row(10, 42, 1, "g", 4).at(26, 1, "o");
+    b.at(47, 1, "*");
+    b.pit(50, 52).at(51, 3, "o");
+    b.block(56, 84, 6, 7, "I").at(60, 5, "v").at(61, 5, "v").at(70, 5, "D").at(78, 5, "D").at(66, 1, "b").at(74, 1, "o");
+    b.lava(88, 98).row(88, 98, 0, "c").at(93, 3, "o");
+    b.gate(103);
+  }),
+  level("Frozen lake", "Ride the ice floes over the freezing water. Grow big with the pump to float!", 112, 4, (b) => {
+    b.ground(0, 111);
+    b.at(2, 1, "S").at(6, 1, "o");
+    b.fill(12, 30, GY, H - 2, "~").fill(12, 30, H - 1, H - 1, "^");
+    b.at(14, 2, "m").at(12, 2, "|").at(30, 2, "|").row(15, 27, 4, "g", 3);
+    b.block(32, 34, 1, 1, "I").at(33, 2, "o");
+    b.at(38, 1, "+");
+    b.fill(42, 60, GY, H - 2, "~").fill(42, 60, H - 1, H - 1, "^").at(51, 1, "o");
+    b.at(63, 1, "-").at(64, 1, "*");
+    b.block(68, 80, 2, 4, "I").at(74, 5, "o");
+    b.fill(84, 96, GY, H - 2, "~").fill(84, 96, H - 1, H - 1, "^");
+    b.at(86, 2, "m").at(84, 2, "|").at(96, 2, "|").at(90, 5, "o");
+    b.gate(105);
+  }),
+  level("Glacier climb", "Climb the ice towers. Wings let you jump again in the air!", 112, 4, (b) => {
+    b.ground(0, 12).pit(13, 99).ground(100, 111);
+    b.at(2, 1, "S").at(8, 1, "W");
+    b.icePillar(15, 16, 2).icePillar(20, 21, 4).at(20, 5, "o");
+    b.icePillar(26, 28, 3).at(27, 4, "g");
+    b.at(32, 3, "n").at(32, 9, "|").at(32, -1, "|");
+    b.icePillar(37, 39, 5).at(38, 6, "o");
+    b.pillar(42, 44, 3).icePillar(47, 49, 5).at(48, 6, "*");
+    b.at(51, 5, "m").at(50, 5, "|").at(66, 5, "|").at(60, 8, "o");
+    b.icePillar(69, 71, 4).at(72, 6, "W");
+    b.pillar(74, 76, 6).at(75, 7, "o");
+    b.icePillar(80, 82, 3).icePillar(86, 87, 2).at(84, 5, "y").at(84, 9, "|").at(84, -1, "|");
+    b.icePillar(91, 93, 1).at(92, 2, "o").pillar(96, 97, 1);
+    b.gate(106);
+  }),
+  level("Avalanche run", "The big ice run. Snowballs, icicles and slippery jumps all at once!", 132, 4, (b) => {
+    b.ground(0, 131).ice(6, 126);
+    b.at(2, 1, "S").at(6, 4, "P");
+    b.block(10, 10, 1, 1).block(22, 22, 1, 1).at(14, 1, "x").at(18, 1, "b").at(16, 4, "o");
+    b.pit(26, 28);
+    b.block(32, 58, 6, 7, "I").at(36, 5, "D").at(42, 5, "D").at(48, 5, "D").at(54, 5, "D").at(45, 1, "o").row(34, 56, 1, "g", 4);
+    b.at(61, 1, "*");
+    b.lava(64, 76).row(64, 76, 0, "c").at(70, 3, "o");
+    b.block(80, 80, 1, 1, "R").block(83, 88, 5, 5, "I").at(85, 6, "b").at(82, 6, "|").at(89, 6, "|").at(87, 6, "o");
+    b.pit(92, 94);
+    b.block(98, 98, 1, 1).block(112, 112, 1, 1).at(102, 1, "x").at(106, 1, "b").at(109, 1, "x").at(105, 4, "o");
+    b.at(116, 4, "P");
+    b.gate(124);
+  }, { powers: ["U", "W"] }),
+  level("Boss: Frost Giant", "The Frost Giant slides across the ice and throws snowballs. Six hits on his head!", 56, 4, (b) => {
+    b.ground(0, 55).ice(14, 46);
+    b.at(2, 1, "S").row(4, 6, 1, "g");
+    b.at(7, 4, "P").at(10, 4, "P");
+    arena(b, 14);
+  }, { powers: ["U", "F"], boss: "Frost Giant" }),
+
+  /* ───────── World 5: Coral Reef ───────── */
+  level("Shallow reef", "The reef is full of water. Small balls sink, big balls float: grab the pump ➕ before deep water.", 100, 5, (b) => {
+    b.ground(0, 99);
+    b.at(2, 1, "S").at(6, 1, "o");
+    b.fill(12, 15, GY, H - 1, "~").at(13, 3, "o");
+    b.block(19, 21, 1, 2).row(19, 21, 3, "g");
+    b.at(25, 1, "+");
+    b.fill(29, 45, GY, H - 2, "~").fill(29, 45, H - 1, H - 1, "^").row(31, 43, 1, "g", 3).at(37, 3, "o");
+    b.at(48, 1, "*");
+    b.block(52, 54, 1, 1).at(53, 4, "?");
+    b.fill(58, 74, GY, H - 2, "~").fill(58, 74, H - 1, H - 1, "^").at(66, 1, "o");
+    b.at(78, 1, "-");
+    b.block(82, 90, 3, 5).at(86, 1, "o");
+    b.gate(95);
+  }),
+  level("Crab beach", "Crabs scuttle on the sand. Bounce on the sponge blocks and jump on the crabs!", 104, 5, (b) => {
+    b.ground(0, 103);
+    b.at(2, 1, "S").row(4, 6, 1, "g");
+    b.block(10, 10, 1, 1).block(22, 22, 1, 1).at(14, 1, "b").at(18, 1, "b").at(16, 4, "o");
+    b.block(26, 26, 1, 1, "R").block(29, 34, 5, 5).at(31, 6, "b").at(28, 6, "|").at(35, 6, "|").at(33, 6, "o");
+    b.fill(38, 41, GY, H - 1, "~");
+    b.at(45, 1, "*");
+    b.block(49, 49, 1, 1).block(63, 63, 1, 1).at(53, 1, "b").at(57, 1, "b").at(60, 1, "b").at(56, 4, "o");
+    b.at(67, 4, "P");
+    b.block(71, 71, 1, 1, "R").block(74, 76, 6, 6).at(75, 7, "o");
+    b.at(80, 1, "^").at(81, 1, "^").at(80, 4, "g");
+    b.block(85, 85, 1, 1).block(93, 93, 1, 1).at(89, 1, "b").at(89, 4, "o");
+    b.gate(98);
+  }, { powers: ["U"] }),
+  level("Jellyfish drift", "Jellyfish bob up and down over the water. Float big, and time your way past them.", 110, 5, (b) => {
+    b.ground(0, 109);
+    b.at(2, 1, "S").at(5, 1, "+").at(8, 1, "o");
+    b.fill(12, 50, GY, H - 2, "~").fill(12, 50, H - 1, H - 1, "^");
+    for (const x of [18, 27, 36, 45]) b.at(x, 4, "y").at(x, 8, "|").at(x, -1, "|");
+    b.row(14, 48, 1, "g", 4).at(22, 2, "o").at(31, 2, "o").at(40, 2, "o");
+    b.at(54, 1, "*");
+    b.at(58, 1, "-");
+    b.block(62, 78, 2, 5).at(66, 1, "o").at(74, 1, "g");
+    b.at(82, 1, "+");
+    b.fill(86, 100, GY, H - 2, "~").fill(86, 100, H - 1, H - 1, "^").at(93, 4, "y").at(93, 8, "|").at(93, -1, "|").at(90, 1, "o");
+    b.gate(105);
+  }),
+  level("Sunken ship", "Explore the old ship. Squeeze small ➖ through the low doors. Cannons still fire!", 116, 5, (b) => {
+    b.ground(0, 115);
+    b.at(2, 1, "S").at(6, 1, "o");
+    b.block(12, 13, 1, 2).at(13, 3, "C");
+    b.at(18, 1, "-");
+    b.block(22, 40, 2, 6).at(30, 1, "o").at(36, 1, "g").at(26, 1, "g");
+    b.block(44, 45, 1, 2).at(45, 3, "C").at(42, 4, "o");
+    b.at(50, 1, "*");
+    b.at(53, 4, "P");
+    b.block(58, 76, 2, 5).at(64, 1, "b").at(57, 1, "|").at(77, 1, "|").at(70, 1, "o");
+    b.at(80, 1, "+");
+    b.fill(84, 98, GY, H - 2, "~").fill(84, 98, H - 1, H - 1, "^").at(91, 1, "o");
+    b.block(101, 101, 1, 1, "C");
+    b.gate(109);
+  }, { powers: ["F"] }),
+  level("Kelp forest", "A long swim through the kelp. Ride the floating logs and collect every ring.", 120, 5, (b) => {
+    b.ground(0, 119);
+    b.at(2, 1, "S").at(6, 1, "+");
+    b.fill(10, 104, GY, H - 2, "~").fill(10, 104, H - 1, H - 1, "^");
+    b.pillar(26, 27, 1).pillar(52, 53, 2).pillar(78, 79, 1);
+    b.at(14, 3, "m").at(12, 3, "|").at(24, 3, "|").at(18, 6, "o");
+    b.row(29, 49, 1, "g", 4).at(39, 1, "o").at(36, 4, "y").at(36, 8, "|").at(36, -1, "|");
+    b.at(52, 3, "*");
+    b.at(57, 4, "m").at(55, 4, "|").at(76, 4, "|").at(66, 7, "o");
+    b.at(83, 1, "o").at(90, 4, "y").at(90, 8, "|").at(90, -1, "|").at(97, 1, "o");
+    b.gate(113);
+  }),
+  level("Deep dive", "The reef's hardest run: crabs, jellyfish, cannons and deep water.", 132, 5, (b) => {
+    b.ground(0, 131);
+    b.at(2, 1, "S").at(6, 4, "P");
+    b.block(10, 10, 1, 1).block(20, 20, 1, 1).at(14, 1, "b").at(17, 1, "b").at(15, 4, "o");
+    b.at(24, 1, "+");
+    b.fill(28, 50, GY, H - 2, "~").fill(28, 50, H - 1, H - 1, "^").at(34, 4, "y").at(34, 8, "|").at(34, -1, "|").at(44, 4, "y").at(44, 8, "|").at(44, -1, "|").at(39, 1, "o");
+    b.at(54, 1, "*").at(57, 1, "-");
+    b.block(61, 79, 2, 5).at(66, 1, "b").at(60, 1, "|").at(80, 1, "|").at(72, 1, "o");
+    b.block(83, 84, 1, 2).at(84, 3, "C");
+    b.at(88, 1, "+");
+    b.fill(92, 110, GY, H - 2, "~").fill(92, 110, H - 1, H - 1, "^").at(101, 1, "o");
+    b.at(114, 4, "P");
+    b.block(118, 118, 1, 1, "C");
+    b.gate(125);
+  }, { powers: ["U", "F"] }),
+  level("Boss: Coral Kraken", "The Coral Kraken spits ink balls and leaps high. Seven hits to free the reef!", 56, 5, (b) => {
+    b.ground(0, 55);
+    b.at(2, 1, "S").row(4, 6, 1, "g");
+    b.at(7, 4, "P").at(10, 4, "P");
+    arena(b, 14);
+  }, { powers: ["U", "F"], boss: "Coral Kraken" }),
+
+  /* ───────── World 6: Sky Castle ───────── */
+  level("Cloud steps", "High above the clouds! Don't fall off the edge. Hop from cloud to cloud.", 104, 6, (b) => {
+    b.ground(0, 10).pit(11, 93).ground(94, 103);
+    b.at(2, 1, "S").at(7, 1, "o");
+    b.pillar(13, 16, 1).pillar(20, 22, 2).at(21, 3, "o");
+    b.pillar(26, 29, 1).at(27, 4, "?");
+    b.pillar(33, 35, 3).at(34, 4, "g");
+    b.pillar(39, 42, 1).at(40, 2, "*");
+    b.at(46, 1, "m").at(45, 1, "|").at(58, 1, "|").at(52, 4, "o");
+    b.pillar(61, 63, 2).pillar(67, 69, 4).at(68, 5, "o");
+    b.pillar(73, 75, 2).pillar(79, 81, 1).at(80, 2, "g");
+    b.pillar(85, 87, 2).at(86, 3, "o").pillar(90, 91, 1);
+    b.gate(99);
+  }),
+  level("Castle walls", "Cannons guard the castle walls. Burn the cannonballs with fire or jump on them!", 112, 6, (b) => {
+    b.ground(0, 111);
+    b.at(2, 1, "S").at(6, 4, "P");
+    b.block(12, 14, 1, 3).at(14, 4, "C").at(10, 1, "o");
+    b.block(20, 20, 1, 1).block(30, 30, 1, 1).at(24, 1, "b").at(26, 4, "o");
+    b.block(34, 38, 1, 2).at(36, 3, "o").block(41, 43, 1, 4).at(43, 5, "C");
+    b.pit(46, 48);
+    b.at(52, 1, "*");
+    b.block(56, 70, 5, 5).at(60, 6, "b").at(55, 6, "|").at(71, 6, "|").at(66, 6, "o").block(54, 54, 1, 1, "R");
+    b.at(75, 4, "P");
+    b.block(79, 80, 1, 2).at(80, 3, "C").pit(84, 86).at(85, 3, "o");
+    b.block(90, 90, 1, 1).block(100, 100, 1, 1).at(94, 1, "x").at(96, 4, "g");
+    b.gate(106);
+  }, { powers: ["F", "T"] }),
+  level("Crumbling bridges", "The old bridges crack and fall after you land. Keep moving across!", 112, 6, (b) => {
+    b.ground(0, 9).pit(10, 101).ground(102, 111);
+    b.at(2, 1, "S").at(6, 1, "o");
+    b.row(10, 24, 0, "c").at(17, 3, "o");
+    b.pillar(25, 27, 0).at(26, 1, "*");
+    b.row(28, 44, 0, "c").at(32, 3, "g").at(40, 3, "g");
+    b.pillar(45, 48, 2).at(46, 3, "o");
+    b.at(52, 2, "m").at(50, 2, "|").at(64, 2, "|").at(58, 5, "g");
+    b.pillar(65, 67, 1).at(66, 4, "W");
+    b.row(68, 86, 0, "c").at(77, 3, "o");
+    b.pillar(87, 89, 2);
+    b.row(90, 101, 2, "c").at(95, 5, "o");
+    b.gate(107);
+  }),
+  level("Windy heights", "Ride the moving clouds up and across. Wait for them, then jump!", 120, 6, (b) => {
+    b.ground(0, 9).pit(10, 109).ground(110, 119);
+    b.at(2, 1, "S").at(6, 1, "o");
+    b.at(12, 0, "m").at(10, 0, "|").at(24, 0, "|").at(18, 3, "g");
+    b.pillar(26, 28, 2).at(27, 3, "*");
+    b.at(31, 2, "n").at(31, 8, "|").at(31, -1, "|");
+    b.pillar(35, 38, 5).at(36, 6, "o");
+    b.at(41, 5, "m").at(40, 5, "|").at(54, 5, "|").at(47, 8, "g");
+    b.pillar(56, 58, 3).at(57, 4, "o");
+    b.at(61, 1, "n").at(61, 7, "|").at(61, -1, "|");
+    b.pillar(65, 67, 4).at(66, 5, "W");
+    b.at(70, 4, "m").at(69, 4, "|").at(84, 4, "|").at(77, 7, "o");
+    b.pillar(86, 88, 2).at(91, 2, "n").at(91, 8, "|").at(91, -1, "|");
+    b.pillar(95, 97, 4).at(96, 5, "o");
+    b.pillar(100, 102, 2).pillar(105, 107, 1).at(106, 2, "g");
+    b.gate(114);
+  }),
+  level("Tower climb", "Up the tallest tower! Use rubber and wings to reach the top rooms.", 116, 6, (b) => {
+    b.ground(0, 115);
+    b.at(2, 1, "S").at(6, 1, "W");
+    b.block(10, 10, 1, 1, "R").block(13, 16, 5, 5).at(14, 6, "o");
+    b.block(19, 21, 1, 3).block(24, 26, 1, 6).at(25, 7, "g");
+    b.block(29, 29, 1, 1, "R").block(32, 36, 6, 6).at(34, 7, "o");
+    b.at(40, 1, "*");
+    b.block(44, 46, 1, 2).block(49, 51, 1, 4).block(54, 56, 1, 6).at(55, 7, "o");
+    b.block(58, 62, 8, 8).at(60, 9, "g");
+    b.pit(66, 68);
+    b.block(74, 74, 1, 1, "R").block(77, 82, 5, 5).at(79, 6, "b").at(76, 6, "|").at(83, 6, "|").at(81, 6, "o");
+    b.block(86, 88, 1, 3).at(91, 4, "P").at(94, 1, "x").at(90, 1, "|").block(97, 97, 1, 1);
+    b.at(102, 4, "o");
+    b.gate(109);
+  }, { powers: ["U"] }),
+  level("Sky gauntlet", "The final run before the Storm King. Everything you've learned, high in the sky!", 140, 6, (b) => {
+    b.ground(0, 12).pit(13, 30).ground(31, 60).pit(61, 82).ground(83, 139);
+    b.at(2, 1, "S").at(6, 4, "P");
+    b.row(13, 30, 0, "c").at(21, 3, "o");
+    b.block(35, 36, 1, 2).at(36, 3, "C").block(40, 40, 1, 1).block(52, 52, 1, 1).at(44, 1, "b").at(48, 1, "x").at(46, 4, "o");
+    b.at(56, 1, "*");
+    b.at(63, 1, "m").at(61, 1, "|").at(82, 1, "|").at(72, 4, "o");
+    b.block(87, 112, 6, 7).at(92, 5, "D").at(99, 5, "D").at(106, 5, "D").at(99, 1, "o").row(88, 111, 1, "g", 4);
+    b.at(116, 4, "P");
+    b.block(120, 120, 1, 1, "R").block(123, 127, 5, 5).at(125, 6, "o");
+    b.block(130, 130, 1, 1, "C");
+    b.gate(135);
+  }, { powers: ["U", "F"] }),
+  level("Boss: Storm King", "The Storm King rules the sky! He leaps, throws lightning balls and grows spikes. Nine hits to win!", 56, 6, (b) => {
+    b.ground(0, 55);
+    b.at(2, 1, "S").row(4, 6, 1, "g");
+    b.at(7, 4, "P").at(10, 4, "P");
+    arena(b, 14);
+  }, { powers: ["U", "F"], boss: "Storm King" }),
 ];
 
 /* ───────── world state ───────── */
@@ -429,7 +715,7 @@ export type Boss = {
   spikeT: number;
   spikes: boolean;
   dead: boolean;
-  level: 1 | 2 | 3;
+  level: WorldNo;
 };
 export type ItemKind = "ring" | "crystal" | "life" | "pump" | "deflate" | "gem" | Power;
 export type Item = { x: number; y: number; kind: ItemKind; taken: boolean; vy?: number; vx?: number; falling?: boolean; fromY?: number };
@@ -511,7 +797,7 @@ export type Event =
   | "boss-dead"
   | "quake";
 
-const BOSS_HP = [0, 3, 5, 7];
+const BOSS_HP = [0, 3, 5, 7, 6, 7, 9];
 
 function freshBall(x: number, y: number): Ball {
   return {
@@ -650,7 +936,7 @@ export function gateOpen(w: World) {
 }
 
 function solidTile(w: World, ch: string, tx: number, ty: number) {
-  if (ch === "#" || ch === "R" || ch === "k" || ch === "?" || ch === "P" || ch === "C") return true;
+  if (ch === "#" || ch === "I" || ch === "R" || ch === "k" || ch === "?" || ch === "P" || ch === "C") return true;
   if (ch === "c") return !(crumbleAt(w, tx, ty)?.gone ?? 0);
   if (ch === "E") return !gateOpen(w);
   return false;
@@ -932,7 +1218,7 @@ function updateBoss(w: World, dt: number, events: Event[]) {
   const b = w.ball;
   k.hurt = Math.max(0, k.hurt - dt);
   const dir = b.x < k.x ? -1 : 1;
-  const speed = 1.5 + 0.45 * k.level + (k.max - k.hp) * 0.2;
+  const speed = 1.5 + 0.45 * Math.min(k.level, 4) + (k.max - k.hp) * 0.2;
   if (k.onGround) k.vx = w.dead ? 0 : dir * speed;
   k.vy = Math.min(k.vy + G * dt, 18);
   const nx = k.x + k.vx * dt;
@@ -958,13 +1244,13 @@ function updateBoss(w: World, dt: number, events: Event[]) {
   if (k.jumpT <= 0 && k.onGround) {
     k.vy = -12;
     k.onGround = false;
-    k.jumpT = 3.4 - 0.4 * k.level + w.rng() * 0.8;
+    k.jumpT = Math.max(1.5, 3.4 - 0.4 * k.level) + w.rng() * 0.8;
   }
   if (k.level >= 2) {
     k.shootT -= dt;
     if (k.shootT <= 0 && k.onGround) {
       w.enemies.push({ kind: "spit", x: k.x + dir * (k.w / 2 + 0.35), y: k.y + 0.4, vx: dir * 4.2, vy: -2, r: 0.32, alive: true, t: 0 });
-      k.shootT = 2.8 - 0.3 * (k.level - 2);
+      k.shootT = Math.max(1.7, 2.8 - 0.3 * (k.level - 2));
       events.push("shoot");
     }
   }
@@ -1056,10 +1342,12 @@ export function step(w: World, input: Input, dt: number): Event[] {
   const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   if (dir) b.face = dir > 0 ? 1 : -1;
   const maxV = b.inWater ? MAX_V_WATER : MAX_V;
-  const acc = b.onGround ? ACC_GROUND : ACC_AIR;
+  // Ice is slippery: slow to speed up, slower to stop.
+  const onIce = b.onGround && tileAt(w, b.x, b.y + b.r + 0.1) === "I";
+  const acc = onIce ? ACC_GROUND * 0.35 : b.onGround ? ACC_GROUND : ACC_AIR;
   if (dir) b.vx += dir * acc * dt;
   else {
-    const drag = (b.onGround ? 18 : 3) * dt;
+    const drag = (onIce ? 1.6 : b.onGround ? 18 : 3) * dt;
     b.vx = Math.abs(b.vx) <= drag ? 0 : b.vx - Math.sign(b.vx) * drag;
   }
   b.vx = Math.max(-maxV, Math.min(maxV, b.vx));

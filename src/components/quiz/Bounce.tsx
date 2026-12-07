@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronsUp, Flame, Gem, Heart, Pause, Play as PlayIcon, Shield } from "lucide-react";
 import { LEVEL_NAMES, loadLevel, saveLevel, type ArcadeLevel } from "@/lib/quiz/arcade";
-import { BIG_R, H, HURT_TIME, LEVELS, WORLD_NAMES, crumbleAt, gateOpen, loadWorld, step, tileAt, type Carry, type Event, type World } from "@/lib/quiz/bounce";
+import { BIG_R, H, HURT_TIME, LEVELS, WORLDS, WORLD_NAMES, crumbleAt, gateOpen, loadWorld, step, tileAt, type Carry, type Event, type World } from "@/lib/quiz/bounce";
 import { sfx } from "@/lib/quiz/sfx";
 import { useQuiz } from "@/lib/quiz/store";
 import { GameStage } from "@/components/quiz/GameStage";
@@ -16,10 +16,13 @@ const BLURBS: Record<ArcadeLevel, string> = {
 };
 
 type Theme = { sky: [string, string]; hills: [string, string]; brick: string; mortar: string; top: string; glow?: string };
-const THEMES: Record<1 | 2 | 3, Theme> = {
+const THEMES: Record<1 | 2 | 3 | 4 | 5 | 6, Theme> = {
   1: { sky: ["#bfe8f5", "#f4f0d6"], hills: ["#a9d8a0", "#79c07a"], brick: "#b5462e", mortar: "#7d2a18", top: "#4cae4c" },
   2: { sky: ["#241d47", "#4b3f80"], hills: ["#3a3170", "#2b2457"], brick: "#5d6a8c", mortar: "#363f5e", top: "#7fdcef", glow: "#9be8ff" },
   3: { sky: ["#2b0a0a", "#a3381b"], hills: ["#5c1c12", "#3d0f0a"], brick: "#4b3934", mortar: "#26191a", top: "#ff8a2a", glow: "#ffb347" },
+  4: { sky: ["#bfe3fb", "#f3fbff"], hills: ["#d6e9f7", "#a9c9e6"], brick: "#7f9fbd", mortar: "#55738f", top: "#ffffff", glow: "#e9f7ff" },
+  5: { sky: ["#0b4f7a", "#2aa6c9"], hills: ["#0f6e7a", "#0a5862"], brick: "#c98a63", mortar: "#8a5a3c", top: "#ff8fb3", glow: "#7ee0ff" },
+  6: { sky: ["#ffd9ea", "#bfe3ff"], hills: ["#ffffff", "#eaf4ff"], brick: "#e8dcc4", mortar: "#b8a888", top: "#ffd166", glow: "#fff3b0" },
 };
 
 type Phase = "ready" | "playing" | "paused" | "levelDone" | "over" | "allDone";
@@ -305,10 +308,30 @@ export function Bounce() {
         ctx.fillRect(((sx0 % cw) + cw) % cw, ((i * 71) % 100) * (ch / 160), 2, 2);
       }
     }
+    if (world.def.world === 4) {
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (let i = 0; i < 40; i++) {
+        const fx = ((((i * 151) % 991) / 991) * cw - cx * tile * 0.15 + Math.sin(t + i) * 8) % cw;
+        const fy = (((i * 89) % 100) / 100) * ch + ((t * 30 + i * 13) % ch);
+        ctx.beginPath();
+        ctx.arc((fx + cw) % cw, fy % ch, 1.5 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (world.def.world === 5) {
+      ctx.strokeStyle = "rgba(200,240,255,0.55)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 18; i++) {
+        const bx = ((((i * 173) % 997) / 997) * cw - cx * tile * 0.1 + cw * 4) % cw;
+        const by = ch - ((t * 22 + i * 47) % (ch + 20));
+        ctx.beginPath();
+        ctx.arc(bx + Math.sin(t * 2 + i) * 4, by, 2 + (i % 4), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
     ctx.fillStyle = theme.hills[0];
-    hills(ctx, cw, ch, cx * tile * 0.2, ch * 0.62, 90, 0.9, world.def.world === 2);
+    hills(ctx, cw, ch, cx * tile * 0.2, ch * 0.62, 90, 0.9, world.def.world === 2 || world.def.world === 4);
     ctx.fillStyle = theme.hills[1];
-    hills(ctx, cw, ch, cx * tile * 0.45, ch * 0.72, 60, 1.6, world.def.world === 2);
+    hills(ctx, cw, ch, cx * tile * 0.45, ch * 0.72, 60, 1.6, world.def.world === 2 || world.def.world === 4);
 
     const x0 = Math.floor(cx) - 1;
     const x1 = Math.ceil(cx + viewW) + 1;
@@ -324,6 +347,7 @@ export function Bounce() {
         const px = sx(x);
         const py = sy(y);
         if (c === "#") brick(ctx, px, py, tile, theme, tileAt(world, x, y - 1) !== "#" && tileAt(world, x, y - 1) !== "R");
+        else if (c === "I") iceBlock(ctx, px, py, tile, tileAt(world, x, y - 1) !== "I" && tileAt(world, x, y - 1) !== "#");
         else if (c === "R") rubber(ctx, px, py, tile, t);
         else if (c === "^") spikes(ctx, px, py, tile, false);
         else if (c === "v") spikes(ctx, px, py, tile, true);
@@ -604,7 +628,7 @@ export function Bounce() {
                   {phase === "ready" ? (
                     <>
                       <p className="font-display text-2xl font-semibold">Bouncy Ball</p>
-                      <p className="mt-1 text-sm">Roll, jump and squash bugs across three worlds. Collect every ring to open the gate, grab power-ups, and beat the boss at the end of each world!</p>
+                      <p className="mt-1 text-sm">Roll, jump and squash bugs across six worlds: Jungle, Crystal Caves, Volcano, Ice Peaks, Coral Reef and Sky Castle. Collect every ring to open the gate, grab power-ups, and beat the boss at the end of each world!</p>
                     </>
                   ) : phase === "over" ? (
                     <>
@@ -616,7 +640,7 @@ export function Bounce() {
                   ) : null}
                   <p className="mt-3 text-xs font-extrabold uppercase tracking-widest text-gold">Start at level</p>
                   <div className="bounce-worlds mt-1">
-                    {[1, 2, 3].map((wn) => (
+                    {WORLDS.map((wn) => (
                       <div key={wn} className="bounce-world">
                         <span className="bounce-world-name">{WORLD_NAMES[wn]}</span>
                         <div className="bounce-levels">
@@ -727,6 +751,29 @@ function brick(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, t
       ctx.fillStyle = "#3a8f3a";
       for (let i = 0; i < 4; i++) ctx.fillRect(x + (i * s) / 4 + s * 0.06, y + s * 0.18, s * 0.08, s * 0.1);
     }
+  }
+}
+
+function iceBlock(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, top: boolean) {
+  const g = ctx.createLinearGradient(x, y, x, y + s);
+  g.addColorStop(0, "#e8f7ff");
+  g.addColorStop(1, "#9fd0f0");
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, s + 0.5, s + 0.5);
+  ctx.strokeStyle = "rgba(60,120,170,0.45)";
+  ctx.lineWidth = Math.max(1, s * 0.04);
+  ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
+  ctx.lineWidth = Math.max(1.5, s * 0.06);
+  ctx.beginPath();
+  ctx.moveTo(x + s * 0.2, y + s * 0.7);
+  ctx.lineTo(x + s * 0.45, y + s * 0.3);
+  ctx.moveTo(x + s * 0.5, y + s * 0.75);
+  ctx.lineTo(x + s * 0.65, y + s * 0.5);
+  ctx.stroke();
+  if (top) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(x, y, s + 0.5, Math.max(3, s * 0.14));
   }
 }
 
@@ -842,7 +889,7 @@ function cannon(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, 
 }
 
 function plank(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, world: number) {
-  ctx.fillStyle = world === 3 ? "#5a4a44" : world === 2 ? "#6c7aa0" : "#a06a35";
+  ctx.fillStyle = world === 6 ? "#ffffff" : world === 5 ? "#8a5a3c" : world === 4 ? "#bfe3fb" : world === 3 ? "#5a4a44" : world === 2 ? "#6c7aa0" : "#a06a35";
   rr(ctx, x, y, w, h + 4, 5);
   ctx.fill();
   ctx.fillStyle = "rgba(255,255,255,0.25)";
@@ -1037,8 +1084,8 @@ function drawBoss(ctx: CanvasRenderingContext2D, k: NonNullable<World["boss"]>, 
   if (k.hurt > 0 && Math.floor(t * 16) % 2 === 0) return;
   const w = k.w * tile;
   const h = k.h * tile;
-  const body = k.level === 1 ? "#5a8f2e" : k.level === 2 ? "#5b6fd6" : "#c2361f";
-  const belly = k.level === 1 ? "#a6d36a" : k.level === 2 ? "#a9e4f5" : "#ffb347";
+  const body = ["", "#5a8f2e", "#5b6fd6", "#c2361f", "#6fa8d6", "#e2557a", "#4b4f9e"][k.level] ?? "#c2361f";
+  const belly = ["", "#a6d36a", "#a9e4f5", "#ffb347", "#e8f7ff", "#ffc2d1", "#ffe07a"][k.level] ?? "#ffb347";
   const squash = k.onGround ? 1 : 0.92;
   ctx.save();
   ctx.translate(x, y + h / 2);

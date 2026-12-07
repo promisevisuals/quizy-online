@@ -992,7 +992,7 @@ function FunFair() {
     bricks: best.bricks ? `Best ${best.bricks} lines` : "New!",
     whot: best["whot-wins"] ? `Won ${best["whot-wins"]}` : "New!",
     match: best.match ? `Level ${best.match}` : "New!",
-    bounce: best.bounce ? `Level ${Math.min(best.bounce, 8)}` : "New!",
+    bounce: best.bounce ? `Level ${best.bounce}` : "New!",
   };
   const learning = [
     { id: "snake" as const, name: "Word Snake", art: "/art/games/snake.svg", best: best.snake ? `Best: ${best.snake} words` : "New game!" },
@@ -1407,7 +1407,7 @@ export function FunGames() {
     bricks: best.bricks ? `Best: ${best.bricks} lines` : "New!",
     whot: best["whot-wins"] ? `Won ${best["whot-wins"]} ${best["whot-wins"] === 1 ? "game" : "games"}` : "New!",
     match: best.match ? `Best: level ${best.match}` : "New!",
-    bounce: best.bounce ? `Reached level ${Math.min(best.bounce, 8)}` : "New!",
+    bounce: best.bounce ? `Reached level ${best.bounce}` : "New!",
   };
   return (
     <section className="fun-games" aria-label="Fun games">
