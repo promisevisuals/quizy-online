@@ -555,12 +555,12 @@ export const LEVELS: LevelDef[] = [
   }, { powers: ["F"] }),
   level("Kelp forest", "A long swim through the kelp. Ride the floating logs and collect every ring.", 120, 5, (b) => {
     b.ground(0, 119);
-    b.at(2, 1, "S").at(6, 1, "+");
+    b.at(2, 1, "S").at(6, 1, "+").at(8, 1, "W");
     b.fill(10, 104, GY, H - 2, "~").fill(10, 104, H - 1, H - 1, "^");
     b.pillar(26, 27, 1).pillar(52, 53, 1).pillar(78, 79, 1);
     b.at(14, 3, "m").at(12, 3, "|").at(24, 3, "|").at(18, 6, "o");
     b.row(29, 49, 1, "g", 4).at(39, 1, "o").at(36, 4, "y").at(36, 8, "|").at(36, -1, "|");
-    b.at(52, 2, "*");
+    b.at(52, 2, "*").at(53, 2, "W");
     b.at(57, 4, "m").at(55, 4, "|").at(76, 4, "|").at(66, 7, "o");
     b.at(83, 1, "o").at(90, 4, "y").at(90, 8, "|").at(90, -1, "|").at(97, 1, "o");
     b.gate(113);
@@ -1367,6 +1367,8 @@ export function step(w: World, input: Input, dt: number): Event[] {
       events.push("jump");
     } else if (b.inWater && (big ? surface : true)) {
       b.vy = big ? -10 : -6;
+      // wings give a real leap out of the water, even from below the surface
+      if (b.wings) b.vy = Math.min(b.vy, -12.5);
       b.buffer = 0;
       events.push("jump");
     } else if (input.jump && b.wings && !b.usedDouble) {
