@@ -52,7 +52,8 @@ export function levelFor(n: number, difficulty: Difficulty = "medium"): Level {
   let goal: Goal;
   let crates = 0;
   let jelly = 0;
-  if (kind === 1) goal = { kind: "score", target: 1800 + n * 450 };
+  // Score goals grow gently: 450 more per level was far beyond what fits in the moves (level 9 asked 5,850).
+  if (kind === 1) goal = { kind: "score", target: 1700 + n * 110 };
   else if (kind === 2) goal = { kind: "collect", color: n % colors, count: Math.min(45, 14 + n * 2) };
   else if (kind === 3) {
     crates = Math.min(20, 5 + n);
