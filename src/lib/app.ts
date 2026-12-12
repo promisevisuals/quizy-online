@@ -120,7 +120,7 @@ const CONFIGS: Record<AppId, AppConfig> = {
       "🌊 Finished the first 16 sections? King's Bible Quest opens Deeper Waters: harder questions, an hourglass on every question, and 8 out of 10 to pass. Who's ready? ⏳",
       "🙏 Screen time that builds faith! King's Bible Quest is a free Bible quiz for the whole family and Sunday school: Noah, Moses, David, Jesus' miracles, Paul's journeys and more. No ads. 💛",
       "🎄✝️ Christmas and Easter are here in King's Bible Quest! Play the Christmas Story and the Easter Story, plus Bible Families (who married whom?) and Why, When & Where. Free for the whole family. 🙏",
-      "🎮 Learn the Word and play! Score 7 out of 10 in King's Bible Quest to win game tickets for Brick Drop, WHOT!, Sweet Swap and Bouncy Ball. Daily Manna and a weekly challenge too. 📖",
+      "🎮 Learn the Word and play! Score 7 out of 10 in King's Bible Quest to win game tickets for Brick Drop, WHOT!, Dannyland and Bouncy Ball. Daily Manna and a weekly challenge too. 📖",
     ],
   },
 };

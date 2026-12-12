@@ -205,7 +205,7 @@ function Destination({ id }: { id: TopicId }) {
           <p>Pass a {land} with 7/10 or more to win 3 game tickets, plus 1 more for a perfect score. One ticket buys one game.</p>
         </Fact>
         <Fact title="Opening the games">
-          <p>Each new {land} you pass opens another game: Brick Drop after 1, WHOT! after 2, Sweet Swap after 3 and Bouncy Ball after 4.</p>
+          <p>Each new {land} you pass opens another game: Brick Drop after 1, WHOT! after 2, Dannyland after 3 and Bouncy Ball after 4.</p>
         </Fact>
         <Fact title="Bouncy Ball">
           <p>41 levels across six worlds: Jungle, Crystal Cave, Volcano, Ice Peaks, Coral Reef and Sky Castle. Every world ends with a boss. Watch out for the slippery ice!</p>

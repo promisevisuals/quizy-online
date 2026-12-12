@@ -1,10 +1,10 @@
 /**
- * The fun games (Brick Drop, WHOT, Sweet Swap, Bouncy Ball) are earned with learning.
+ * The fun games (Brick Drop, WHOT, Dannyland, Bouncy Ball) are earned with learning.
  *
  * 1. Unlocking: each game opens once the explorer has PASSED enough different lands.
  *    A land counts as passed when its best score is at least PASS_SHARE of its questions (7 of 10).
  * 2. Tickets: every land round finished with a pass mark pays TICKETS_PER_PASS game tickets.
- *    One ticket = one game (one WHOT match, one Brick Drop game, one Sweet Swap run, one Bouncy Ball run).
+ *    One ticket = one game (one WHOT match, one Brick Drop game, one Dannyland run, one Bouncy Ball run).
  *
  * Owners (the Command Center role) can always play, so they can test the games.
  */
@@ -42,9 +42,9 @@ export const FUN_GAMES: FunGame[] = [
   },
   {
     id: "match",
-    name: "Sweet Swap",
-    art: "/art/games/match.svg",
-    note: "Swap sweets to line up three or more. Striped sweets, bombs, rainbow balls, jelly, boosters and a sweet finale.",
+    name: "Dannyland",
+    art: "/art/danny/icon.webp",
+    note: "Match the babies, light up the land! Ten lands, rattles, teddy hugs, rainbow balloons, toy blocks, mud to wash and a Bonus Garden.",
     needLands: 3,
   },
   {

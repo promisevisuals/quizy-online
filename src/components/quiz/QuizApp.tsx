@@ -320,7 +320,7 @@ const SCREEN_TITLES: Partial<Record<string, string>> = {
   label: "Label Lab",
   bricks: "Brick Drop",
   whot: "WHOT!",
-  match: "Sweet Swap",
+  match: "Dannyland",
   bounce: "Bouncy Ball",
 };
 
@@ -1400,7 +1400,7 @@ function GameCorner() {
   );
 }
 
-/** Brick Drop, WHOT, Sweet Swap and Bouncy Ball: unlocked by passing lands, played with tickets. */
+/** Brick Drop, WHOT, Dannyland and Bouncy Ball: unlocked by passing lands, played with tickets. */
 export function FunGames() {
   const go = useQuiz((s) => s.go);
   const landCorrect = useQuiz((s) => s.landCorrect);

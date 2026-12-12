@@ -148,6 +148,20 @@ export const sfx = {
       { f: f * 1.5, at: 0.05, len: 0.08, type: "triangle", vol: 0.1 },
     ]);
   },
+  /** Dannyland: a little baby giggle, "hee-hee-hee". */
+  giggle() {
+    play([
+      { f: 900, to: 1250, len: 0.07, type: "sine", vol: 0.12 },
+      { f: 1000, to: 1380, at: 0.09, len: 0.07, type: "sine", vol: 0.11 },
+      { f: 1120, to: 1560, at: 0.18, len: 0.09, type: "sine", vol: 0.1 },
+    ]);
+  },
+  /** Dannyland: a rattle shake. */
+  rattle() {
+    crunch(0, 0.05, 0.12);
+    crunch(0.08, 0.05, 0.1);
+    crunch(0.16, 0.06, 0.08);
+  },
   /** A special sweet or a big blast. */
   blast() {
     play([{ f: 220, to: 55, len: 0.35, type: "sawtooth", vol: 0.12 }]);

@@ -3268,3 +3268,37 @@ html[data-app="kings"] .kq-gate-credit { color: rgba(239, 230, 255, 0.75); }
 .kq-feast-text small { display: block; margin-top: 0.25rem; font-size: 0.86rem; line-height: 1.35; opacity: 0.95; }
 .kq-feast-go { display: inline-block; margin-top: 0.45rem; padding: 0.3rem 0.85rem; border-radius: 999px; background: #ffe08a; color: #3a1a10; font-weight: 700; font-size: 0.85rem; box-shadow: 0 3px 0 #9a6a1c; }
 .kq-chapter.is-fe .kq-chapter-cap { background: linear-gradient(135deg, #ffe3e3, #c62f45 55%, #7a1a2c); color: #fff8e8; }
+
+/* ───────── Dannyland (the match game, made for Danny) ───────── */
+.dl-bar-logo { height: 2.1rem; width: auto; object-fit: contain; }
+.dl-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.dl-sky-emoji { position: absolute; right: -1rem; bottom: -1.5rem; font-size: 9rem; opacity: 0.18; transform: rotate(-12deg); }
+.game-stage:has(.dl-sky) .game-stage-body { position: relative; isolation: isolate; }
+.dl-land { display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; color: #5a3d6b; }
+.dl-goal-face { width: 1.6rem; height: 1.6rem; border-radius: 0.45rem; border: 2px solid; object-fit: cover; }
+.game-stage:has(.dl-sky) .match-board { background: rgba(255, 255, 255, 0.35); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8), 0 12px 28px rgba(90, 40, 90, 0.25); }
+.game-stage:has(.dl-sky) .match-goal { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.9); }
+.game-stage:has(.dl-sky) .match-level { background: linear-gradient(135deg, #f062aa, #9a52d9); color: #fff; }
+.game-stage:has(.dl-sky) .match-bar > span { background: linear-gradient(90deg, #f062aa, #f5b818, #3dbb5c); }
+.game-stage:has(.dl-sky) .match-toast { text-shadow: 0 3px 0 #b8306f, 0 6px 14px rgba(0, 0, 0, 0.3); }
+.dl-hero { display: block; width: 100%; max-height: 9.5rem; object-fit: cover; border-radius: 1rem; margin-bottom: 0.4rem; }
+.dl-tagline { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: #b8306f; }
+.dl-specials { display: grid; gap: 0.25rem; margin: 0.5rem 0; text-align: left; font-size: 0.8rem; }
+.dl-specials li { display: flex; align-items: center; gap: 0.4rem; border-radius: 0.7rem; background: #fff4fa; padding: 0.3rem 0.5rem; }
+.dl-specials b { color: #6a2ba3; margin-right: 0.15rem; }
+.dl-specials span { font-size: 1.2rem; }
+.dl-lands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.4rem; }
+.dl-lands button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-height: 4.6rem; border-radius: 1rem; padding: 0.4rem; border: 2px solid rgba(255, 255, 255, 0.9); box-shadow: 0 3px 0 rgba(120, 60, 120, 0.18); color: #3c2a4a; }
+.dl-lands button b { font-size: 0.78rem; line-height: 1.1; }
+.dl-lands button small { font-size: 0.7rem; font-weight: 800; opacity: 0.75; }
+.dl-lands button:disabled { filter: grayscale(0.7); opacity: 0.55; }
+.dl-lands button.is-open { border-color: #f062aa; box-shadow: 0 0 0 3px rgba(240, 98, 170, 0.25), 0 3px 0 rgba(120, 60, 120, 0.18); }
+.dl-lands button.is-done::after { content: "⭐"; position: absolute; top: -0.4rem; right: -0.3rem; font-size: 1rem; }
+.dl-land-emoji { font-size: 1.6rem; line-height: 1; }
+.dl-bonus { display: flex; align-items: center; gap: 0.6rem; width: 100%; margin-top: 0.5rem; border-radius: 1rem; padding: 0.55rem 0.8rem; text-align: left; color: #5a3d00; background: linear-gradient(135deg, #fff1a8, #ffc7e6); border: 2px solid #fff; box-shadow: 0 3px 0 rgba(180, 120, 0, 0.25); }
+.dl-bonus > span:first-child { font-size: 1.9rem; }
+.dl-bonus b { display: block; font-family: var(--font-display); font-size: 1rem; }
+.dl-bonus small { display: block; font-size: 0.78rem; font-weight: 700; }
+.dl-bonus:disabled { opacity: 0.6; filter: grayscale(0.5); }
+.game-stage:has(.dl-sky) .snake-card { max-width: 26rem; }
+.dl-logo { display: block; width: 80%; margin: 0 auto 0.3rem; position: relative; z-index: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2)); }

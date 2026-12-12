@@ -11,7 +11,7 @@ const SHARE_URL = `${QUIZY_URL}/?ref=share`;
 const MESSAGES = [
   "🗺️ Come play Quizy with me! It's a free learning adventure for kids aged 5 to 10. Follow the journey map through 13 lands, from the Animal Kingdom and Africa to the Ocean Deep and Space, and collect stars at every stop. ⭐",
   "⏱️ Think you're quick? Finish all 13 lands on Quizy and Season 2 opens: harder questions, a clock on every question, and you need 8 out of 10 to pass. Can you clear it? 🏆",
-  "🎡 On Quizy, learning wins you game tickets! Score 7 out of 10 in any land to unlock the Fun Fair: Brick Drop, WHOT!, Sweet Swap and Bouncy Ball, with 41 levels across six worlds from the Jungle to the Sky Castle. 🎈",
+  "🎡 On Quizy, learning wins you game tickets! Score 7 out of 10 in any land to unlock the Fun Fair: Brick Drop, WHOT!, Dannyland and Bouncy Ball, with 41 levels across six worlds from the Jungle to the Sky Castle. 🎈",
   "🧠 Screen time that actually teaches! Quizy is a free quiz game for kids with 13 colourful lands, a daily challenge, a weekly score card to share, and an explanation after every answer. No ads. Come and beat my score! 🌟",
   "🦁 My child is learning about animals, maths, science, Africa and the world on Quizy, and loving it. It's free, built in Nigeria, and the questions match their age. Try it with your little ones! 💛",
 ];
