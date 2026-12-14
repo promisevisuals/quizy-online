@@ -3,8 +3,8 @@
  * The home screen is a house: each window is a subject room, the door is the pronunciation corner
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
-import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CircleHelp, Flame, Heart, MessageCircle, Mic, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Volume2, X } from "lucide-react";
+import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, CircleHelp, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
@@ -14,7 +14,7 @@ import { QuickFeedback } from "@/components/quiz/QuickFeedback";
 import { ShareQuizyButton } from "@/components/quiz/ShareQuizy";
 import { Inbox, PvCredit } from "@/components/quiz/QuizApp";
 import { useQuiz } from "@/lib/quiz/store";
-import { sfx } from "@/lib/quiz/sfx";
+import { setSfxMuted, sfx } from "@/lib/quiz/sfx";
 import type { SQ } from "@/lib/school/core";
 import {
   LEVELS,
@@ -34,8 +34,8 @@ import {
   weeksOf,
 } from "@/lib/school/lessons";
 import { SAY_GROUPS, type SayWord, isStressed, sayParts, sayPlain } from "@/lib/school/sayit";
-import { canListen, canSpeak, listenFor, speak, speakSyllables, stopSpeaking } from "@/lib/school/speech";
-import { totalStars, useSchool, weekLessons } from "@/lib/school/store";
+import { canListen, canSpeak, listenFor, setSlowVoice, speak, speakSyllables, stopSpeaking } from "@/lib/school/speech";
+import { DAILY_GOAL, family, stickers, streakAlive, todayCount, totalStars, useSchool, weekLessons } from "@/lib/school/store";
 import { Bounce } from "@/components/quiz/Bounce";
 import { Bricks } from "@/components/quiz/Bricks";
 import { Match3 } from "@/components/quiz/Match3";
@@ -49,10 +49,44 @@ type View =
   | { k: "subject"; s: SubjectId; t?: Term }
   | { k: "lesson"; s: SubjectId; t: Term; i: number }
   | { k: "quiz"; s: SubjectId; t: Term; i: number; run: number }
-  | { k: "result"; s: SubjectId; t: Term; i: number; correct: number; total: number; lives: number; newStars: number; tickets: number }
+  | { k: "result"; s: SubjectId; t: Term; i: number; correct: number; total: number; lives: number; newStars: number; tickets: number; missed: Missed[]; fresh: string[] }
+  | { k: "children" }
   | { k: "sayit"; g?: string }
   | { k: "play" }
   | { k: "parents" };
+
+const NO_WORDS: Record<string, 1> = {};
+type Missed = { q: string; show?: string; picked: string; right: string; exp?: string };
+
+/** Where the phone's back button (and the ← button) takes you from each screen. */
+function parentOf(v: View): View {
+  switch (v.k) {
+    case "lesson":
+      return { k: "subject", s: v.s, t: v.t };
+    case "quiz":
+      return { k: "lesson", s: v.s, t: v.t, i: v.i };
+    case "result":
+      return { k: "subject", s: v.s, t: v.t };
+    default:
+      return { k: "home" };
+  }
+}
+
+/** Stickers for the active child, from their progress. */
+function useStickers(level: LevelId | null) {
+  const st = useSchool();
+  if (!level) return [];
+  let termsDone = 0;
+  let tried = 0;
+  for (const sub of subjectsFor(level)) {
+    if (Object.keys(st.stars).some((k) => k.startsWith(`${level}.${sub.id}.`))) tried++;
+    for (const t of ["1", "2", "3"] as Term[]) {
+      const ws = weeksOf(level, sub.id, t);
+      if (ws.length && ws.every((_, i) => st.stars[lessonKey(level, sub.id, t, i)])) termsDone++;
+    }
+  }
+  return stickers(st, termsDone, tried);
+}
 
 const GAMES = [
   { id: "bounce", name: "Bouncy Ball", art: "/art/games/bounce.svg", note: "Bounce through 41 levels" },
@@ -214,6 +248,11 @@ export function SchoolApp() {
   const level = useSchool((s) => s.level);
   const screen = useQuiz((s) => s.screen);
   const [view, setView] = useState<View>({ k: "home" });
+  const [backTick, setBackTick] = useState(0);
+  const sound = useSchool((s) => s.sound);
+  const slow = useSchool((s) => s.slowVoice);
+  useEffect(() => setSfxMuted(!sound), [sound]);
+  useEffect(() => setSlowVoice(slow), [slow]);
   const [ready, setReady] = useState(false);
   const [help, setHelp] = useState(false);
   const [gate, setGate] = useState(true);
@@ -233,6 +272,38 @@ export function SchoolApp() {
     window.scrollTo(0, 0);
     stopSpeaking();
   }, [view.k]);
+
+  // The phone's back button moves back one screen inside the app instead of closing it.
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const armed = useRef(false);
+  const inside = view.k !== "home" || GAME_IDS.includes(screen) || screen === "command";
+  useEffect(() => {
+    if (inside && !armed.current) {
+      history.pushState({ sh: 1 }, "");
+      armed.current = true;
+    }
+  }, [inside, view]);
+  useEffect(() => {
+    const onPop = () => {
+      armed.current = false;
+      const sc = useQuiz.getState().screen;
+      if (GAME_IDS.includes(sc) || sc === "command") {
+        useQuiz.setState({ screen: "map" });
+        return;
+      }
+      const v = viewRef.current!;
+      if (v.k === "quiz") {
+        setBackTick((n) => n + 1);
+        history.pushState({ sh: 1 }, "");
+        armed.current = true;
+        return;
+      }
+      if (v.k !== "home") setView(parentOf(v));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   if (!ready) return <main className="sh-root" />;
   const shell = (body: ReactNode) => (
@@ -293,11 +364,12 @@ export function SchoolApp() {
         {view.k === "classes" && <ClassPicker onDone={() => go({ k: "home" })} onBack={() => go({ k: "home" })} />}
         {view.k === "subject" && <SubjectMap level={level} s={view.s} t0={view.t} go={go} />}
         {view.k === "lesson" && <LessonCard level={level} s={view.s} t={view.t} i={view.i} go={go} />}
-        {view.k === "quiz" && <Quiz key={view.run} level={level} s={view.s} t={view.t} i={view.i} go={go} />}
+        {view.k === "quiz" && <Quiz key={view.run} level={level} s={view.s} t={view.t} i={view.i} go={go} backTick={backTick} />}
         {view.k === "result" && <Result level={level} {...view} go={go} />}
         {view.k === "sayit" && <SayIt level={level} g0={view.g} go={go} />}
         {view.k === "play" && <PlayYard go={go} />}
         {view.k === "parents" && <Parents level={level} go={go} />}
+        {view.k === "children" && <Children go={go} />}
         {view.k !== "quiz" && <PvCredit className="app-footer-credit sh-credit" />}
       </div>,
   );
@@ -372,9 +444,23 @@ function TapWords({ text }: { text: string }) {
 
 function Welcome() {
   const setName = useSchool((s) => s.setName);
+  const profiles = useSchool((s) => s.profiles);
+  const others = Object.keys(profiles);
   const [n, setN] = useState("");
+  const cancel = () => {
+    const st = useSchool.getState();
+    const blankId = st.id;
+    const tix = st.switchTo(others[0]!, 0);
+    useQuiz.setState({ tickets: tix });
+    useSchool.getState().removeChild(blankId);
+  };
   return (
     <div className="sh-page sh-welcome">
+      {others.length > 0 && (
+        <button type="button" className="sh-back sh-back-game" onClick={cancel}>
+          <ArrowLeft className="size-5" aria-hidden /> Cancel
+        </button>
+      )}
       <div className="sh-welcome-art" aria-hidden>
         <MiniHouse />
       </div>
@@ -382,7 +468,7 @@ function Welcome() {
       <InstallBanner />
       <p className="sh-lead">Lessons for every week of the school year, from Pre-nursery to Year 5. A little learning every day, then play time.</p>
       <label className="sh-field">
-        <span>What is your first name?</span>
+        <span>{others.length ? "What is this child's first name?" : "What is your first name?"}</span>
         <input value={n} onChange={(e: ChangeEvent<HTMLInputElement>) => setN(e.target.value)} placeholder="e.g. Amina" maxLength={24} autoComplete="given-name" />
       </label>
       <ClassPicker embedded onDone={() => setName(n || "Friend")} />
@@ -454,10 +540,20 @@ function Home({ name, level, go, onHelp }: { name: string; level: LevelId; go: (
   const subs = subjectsFor(level);
   const today = useMemo(() => todaysLesson(level), [level, stars]);
   const lv = levelOf(level)!;
-  const live = lastDay === new Date().toISOString().slice(0, 10) || lastDay === new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const live = streakAlive(lastDay);
+  const days = useSchool((s) => s.days);
+  const sound = useSchool((s) => s.sound);
+  const setSound = useSchool((s) => s.setSound);
+  const kids = useSchool((s) => Object.keys(s.profiles).length + 1);
+  const done = todayCount(days);
+  const stick = useStickers(level);
+  const got = stick.filter((x) => x.got);
   return (
     <>
       <TopBar title="">
+        <button type="button" className="sh-back" onClick={() => setSound(!sound)} aria-label={sound ? "Turn sounds off" : "Turn sounds on"} aria-pressed={!sound}>
+          {sound ? <Volume2 className="size-5" aria-hidden /> : <VolumeX className="size-5" aria-hidden />}
+        </button>
         <span className="sh-share-slot">
           <ShareQuizyButton />
         </span>
@@ -473,12 +569,29 @@ function Home({ name, level, go, onHelp }: { name: string; level: LevelId; go: (
         <button type="button" className="sh-class-btn" onClick={() => go({ k: "classes" })}>
           {lv.name} · change
         </button>
+        <button type="button" className="sh-kid-btn" onClick={() => go({ k: "children" })}>
+          <Users className="size-4" aria-hidden /> {kids > 1 ? "Switch child" : "Add a child"}
+        </button>
         {live && streak > 0 && (
           <span className="sh-streak">
             <Flame className="size-4" aria-hidden /> {streak} day{streak > 1 ? "s" : ""} in a row
           </span>
         )}
       </section>
+
+      <div className="sh-goal" aria-label={`${Math.min(done, DAILY_GOAL)} of ${DAILY_GOAL} lessons done today`}>
+        <span className="sh-goal-ring" style={{ ["--p" as string]: `${Math.min(1, done / DAILY_GOAL) * 360}deg` }}>
+          <b>{Math.min(done, DAILY_GOAL)}</b>/{DAILY_GOAL}
+        </span>
+        <span className="sh-goal-text">
+          <b>{done >= DAILY_GOAL ? "Today's goal done! 🎉" : "Today's goal"}</b>
+          <small>{done >= DAILY_GOAL ? "Well done. Extra lessons earn extra stars." : `Finish ${DAILY_GOAL - done} more lesson${DAILY_GOAL - done === 1 ? "" : "s"} today.`}</small>
+        </span>
+        <button type="button" className="sh-goal-stick" onClick={() => go({ k: "parents" })} aria-label={`${got.length} stickers. See all`}>
+          <span aria-hidden>{got.slice(-3).map((x) => x.icon).join("") || "🎁"}</span>
+          <small>{got.length}/{stick.length}</small>
+        </button>
+      </div>
 
       <button type="button" className="sh-today" onClick={() => go({ k: "lesson", s: today.s.id, t: today.t, i: today.i })}>
         <span className="sh-today-tag">Today's lesson</span>
@@ -573,11 +686,16 @@ function SubjectMap({ level, s, t0, go }: { level: LevelId; s: SubjectId; t0?: T
         </div>
       </div>
       <div className="sh-terms" role="tablist">
-        {(["1", "2", "3"] as Term[]).map((x) => (
-          <button key={x} type="button" role="tab" aria-selected={t === x} className={t === x ? "is-on" : ""} onClick={() => setT(x)}>
-            {TERM_NAMES[x]}
-          </button>
-        ))}
+        {(["1", "2", "3"] as Term[]).map((x) => {
+          const ws = weeksOf(level, s, x);
+          const n = ws.filter((_, i) => stars[lessonKey(level, s, x, i)]).length;
+          return (
+            <button key={x} type="button" role="tab" aria-selected={t === x} className={t === x ? "is-on" : ""} onClick={() => setT(x)}>
+              {TERM_NAMES[x]}
+              <small>{n === ws.length && n ? "✓ All done" : `${n} of ${ws.length}`}</small>
+            </button>
+          );
+        })}
       </div>
       <ol className="sh-path">
         {weeks.map((w, i) => {
@@ -721,7 +839,13 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
 
 /* ---------------- Quiz ---------------- */
 
-function Quiz({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: Term; i: number; go: (v: View) => void }) {
+function Quiz({ level, s, t, i, go, backTick }: { level: LevelId; s: SubjectId; t: Term; i: number; go: (v: View) => void; backTick: number }) {
+  const [missed, setMissed] = useState<Missed[]>([]);
+  const [confirm, setConfirm] = useState(false);
+  const firstTick = useRef(backTick);
+  useEffect(() => {
+    if (backTick !== firstTick.current) setConfirm(true);
+  }, [backTick]);
   const [qs] = useState<SQ[]>(() => buildQuiz(level, s, t, i));
   const [idx, setIdx] = useState(0);
   const [lives, setLives] = useState(3);
@@ -749,12 +873,14 @@ function Quiz({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: Term; i
   const finish = (c: number, l: number) => {
     const st = starsFor(c, qs.length, l);
     notePlay();
+    const before = new Set(currentStickers(level).filter((x) => x.got).map((x) => x.id));
     const newStars = st ? record(lessonKey(level, s, t, i), st) : 0;
     const tickets = st ? 1 + newStars : 0;
     if (tickets) useQuiz.setState((x) => ({ tickets: x.tickets + tickets }));
     if (st) sfx.word();
     else sfx.gameOver();
-    go({ k: "result", s, t, i, correct: c, total: qs.length, lives: l, newStars, tickets });
+    const fresh = currentStickers(level).filter((x) => x.got && !before.has(x.id)).map((x) => x.id);
+    go({ k: "result", s, t, i, correct: c, total: qs.length, lives: l, newStars, tickets, missed, fresh });
   };
 
   const choose = (j: number) => {
@@ -766,6 +892,7 @@ function Quiz({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: Term; i
       sfx.chomp(correct);
     } else {
       setLives((l) => l - 1);
+      setMissed((m) => [...m, { q: q.q, show: q.show, picked: q.opts[j]!, right: q.opts[q.a]!, exp: q.exp }]);
       sfx.wrong();
     }
   };
@@ -779,7 +906,7 @@ function Quiz({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: Term; i
   return (
     <div className={`sh-quiz sh-tone-${sub.tone}`}>
       <header className="sh-quiz-top">
-        <button type="button" className="sh-back" onClick={() => go({ k: "lesson", s, t, i })} aria-label="Stop">
+        <button type="button" className="sh-back" onClick={() => (idx === 0 && picked === null ? go({ k: "lesson", s, t, i }) : setConfirm(true))} aria-label="Stop">
           <X className="size-5" aria-hidden />
         </button>
         <div className="sh-dots" aria-label={`Question ${idx + 1} of ${qs.length}`}>
@@ -832,14 +959,67 @@ function Quiz({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: Term; i
           </button>
         </div>
       )}
+      {confirm && (
+        <div className="sh-help" role="dialog" aria-modal="true" aria-label="Stop this lesson?">
+          <div className="sh-help-card sh-confirm">
+            <h2>Stop this lesson?</h2>
+            <p>Your answers so far won't be saved.</p>
+            <button type="button" className="sh-cta sh-wide" onClick={() => setConfirm(false)} autoFocus>
+              Keep going
+            </button>
+            <button type="button" className="sh-ghost sh-wide" onClick={() => go({ k: "lesson", s, t, i })}>
+              Stop the lesson
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]!;
 
+/** Same as useStickers, for use outside render (before and after saving a result). */
+function currentStickers(level: LevelId) {
+  const st = useSchool.getState();
+  let termsDone = 0;
+  let tried = 0;
+  for (const sub of subjectsFor(level)) {
+    if (Object.keys(st.stars).some((k) => k.startsWith(`${level}.${sub.id}.`))) tried++;
+    for (const t of ["1", "2", "3"] as Term[]) {
+      const ws = weeksOf(level, sub.id, t);
+      if (ws.length && ws.every((_, i) => st.stars[lessonKey(level, sub.id, t, i)])) termsDone++;
+    }
+  }
+  return stickers(st, termsDone, tried);
+}
+
+/** One short burst of paper for a perfect lesson. */
+function Confetti() {
+  const bits = useMemo(
+    () =>
+      Array.from({ length: 28 }, (_, k) => ({
+        left: Math.random() * 100,
+        delay: Math.random() * 0.4,
+        color: ["#e8456b", "#2f8fe0", "#2fa36b", "#f5a623", "#5b5fd6"][k % 5],
+        rot: Math.random() * 360,
+      })),
+    [],
+  );
+  return (
+    <div className="sh-confetti" aria-hidden>
+      {bits.map((b, k) => (
+        <i key={k} style={{ left: `${b.left}%`, animationDelay: `${b.delay}s`, background: b.color, transform: `rotate(${b.rot}deg)` }} />
+      ))}
+    </div>
+  );
+}
+
 /* ---------------- Result ---------------- */
 
-function Result({ level, s, t, i, correct, total, lives, newStars, tickets, go }: Extract<View, { k: "result" }> & { level: LevelId; go: (v: View) => void }) {
+function Result({ level, s, t, i, correct, total, lives, newStars, tickets, missed, fresh, go }: Extract<View, { k: "result" }> & { level: LevelId; go: (v: View) => void }) {
+  const all = useStickers(level);
+  const won = all.filter((x) => fresh.includes(x.id));
+  const done = useSchool((x) => todayCount(x.days));
   const st = starsFor(correct, total, lives);
   const weeks = weeksOf(level, s, t);
   const nextI = i + 1 < weeks.length ? i + 1 : null;
@@ -852,6 +1032,7 @@ function Result({ level, s, t, i, correct, total, lives, newStars, tickets, go }
     <>
       <TopBar title={st ? "Lesson done" : "Out of hearts"} onBack={() => go({ k: "subject", s, t })} />
       <section className={`sh-result${st ? "" : " is-fail"}`}>
+        {st === 3 && <Confetti />}
         <StarRow n={st} size="lg" />
         <p className="sh-result-score">
           {correct} out of {total}
@@ -863,6 +1044,12 @@ function Result({ level, s, t, i, correct, total, lives, newStars, tickets, go }
             {newStars > 0 ? ` (${newStars} new star${newStars > 1 ? "s" : ""})` : ""}
           </p>
         )}
+        {won.map((x) => (
+          <p key={x.id} className="sh-result-sticker">
+            <span aria-hidden>{x.icon}</span> New sticker: <b>{x.name}</b>
+          </p>
+        ))}
+        {st > 0 && done === DAILY_GOAL && <p className="sh-result-goal">🎯 You reached today's goal of {DAILY_GOAL} lessons!</p>}
         <div className="sh-result-actions">
           {st > 0 && nextI !== null && (
             <button type="button" className="sh-cta" onClick={() => go({ k: "lesson", s, t, i: nextI })}>
@@ -888,6 +1075,26 @@ function Result({ level, s, t, i, correct, total, lives, newStars, tickets, go }
             </button>
           )}
         </div>
+        {missed.length > 0 && (
+          <section className="sh-review">
+            <h2>Let's look again</h2>
+            {missed.map((m, k) => (
+              <div key={k} className="sh-review-item">
+                {m.show && m.show.length <= 60 && <p className="sh-review-show">{m.show}</p>}
+                <p className="sh-review-q">
+                  <TapWords text={m.q} />
+                </p>
+                <p className="sh-review-no">
+                  <X className="size-4" aria-hidden /> You chose: {m.picked}
+                </p>
+                <p className="sh-review-yes">
+                  <Star className="size-4" aria-hidden /> Right answer: <b>{m.right}</b>
+                </p>
+                {m.exp && <p className="sh-review-why">{m.exp}</p>}
+              </div>
+            ))}
+          </section>
+        )}
         {st > 0 && <QuickFeedback context={`school:${level}.${s}.${t}.${i}`} />}
       </section>
     </>
@@ -907,6 +1114,8 @@ function SayIt({ level, g0, go }: { level: LevelId; g0?: string; go: (v: View) =
   const [heard, setHeard] = useState("");
   const [typed, setTyped] = useState("");
   const saidWord = useSchool((s) => s.saidWord);
+  const saidMap = useSchool((s) => s.said);
+  const said = saidMap ?? NO_WORDS;
   const plain = sayPlain(word.w);
   const parts = sayParts(word.w);
   useEffect(() => {
@@ -922,7 +1131,7 @@ function SayIt({ level, g0, go }: { level: LevelId; g0?: string; go: (v: View) =
     setMic(r.result);
     if (r.result === "yes") {
       sfx.word();
-      saidWord();
+      saidWord(plain);
     }
   };
 
@@ -934,6 +1143,9 @@ function SayIt({ level, g0, go }: { level: LevelId; g0?: string; go: (v: View) =
         {groups.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={x.id === gid} className={x.id === gid ? "is-on" : ""} onClick={() => { setGid(x.id); setWi(0); }}>
             {x.name}
+            <small>
+              {x.words.filter((w) => said[sayPlain(w.w)]).length}/{x.words.length}
+            </small>
           </button>
         ))}
       </div>
@@ -942,6 +1154,7 @@ function SayIt({ level, g0, go }: { level: LevelId; g0?: string; go: (v: View) =
       <section className="sh-say-card">
         <p className="sh-say-count">
           Word {(wi % group.words.length) + 1} of {group.words.length}
+          {said[plain] ? " · ✓ practised" : ""}
         </p>
         <WordDisplay word={word} />
         {parts.length > 1 && (
@@ -966,7 +1179,7 @@ function SayIt({ level, g0, go }: { level: LevelId; g0?: string; go: (v: View) =
               <Mic className="size-6" aria-hidden /> {mic === "listening" ? "Listening…" : "Now you say it"}
             </button>
           ) : (
-            <button type="button" className="sh-mic" onClick={() => { saidWord(); sfx.word(); setMic("yes"); }}>
+            <button type="button" className="sh-mic" onClick={() => { saidWord(plain); sfx.word(); setMic("yes"); }}>
               <Mic className="size-6" aria-hidden /> I said it!
             </button>
           )}
@@ -1152,6 +1365,10 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
           </ul>
           <p className="sh-tip-note">Progress is saved on this phone. With a free account it is also saved online, so it follows your child to another phone.</p>
         </div>
+        <h2 className="sh-h2">Stickers</h2>
+        <StickerBook level={level} />
+        <h2 className="sh-h2">Settings</h2>
+        <Settings go={go} />
         <Account />
         <InstallBanner always />
         <ShareQuizyButton variant="card" title="Tell other parents" />
@@ -1272,5 +1489,121 @@ function SchoolGate({ onEnter }: { onEnter: () => void }) {
       <span className="sh-gate-tap">Tap to come in</span>
       <PvCredit className="sh-gate-credit" />
     </button>
+  );
+}
+
+/* ---------------- Stickers, settings and children ---------------- */
+
+function StickerBook({ level }: { level: LevelId }) {
+  const all = useStickers(level);
+  return (
+    <ul className="sh-stickers">
+      {all.map((x) => (
+        <li key={x.id} className={x.got ? "is-got" : ""}>
+          <span aria-hidden>{x.got ? x.icon : "🔒"}</span>
+          <b>{x.name}</b>
+          <small>{x.how}</small>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Settings({ go }: { go: (v: View) => void }) {
+  const sound = useSchool((s) => s.sound);
+  const slow = useSchool((s) => s.slowVoice);
+  const setSound = useSchool((s) => s.setSound);
+  const setSlow = useSchool((s) => s.setSlowVoice);
+  return (
+    <div className="sh-settings">
+      <label>
+        <input type="checkbox" checked={sound} onChange={(e: ChangeEvent<HTMLInputElement>) => setSound(e.target.checked)} />
+        <span>
+          <b>Sound effects</b>
+          <small>Dings for right answers and games</small>
+        </span>
+      </label>
+      <label>
+        <input type="checkbox" checked={slow} onChange={(e: ChangeEvent<HTMLInputElement>) => setSlow(e.target.checked)} />
+        <span>
+          <b>Slower reading voice</b>
+          <small>For young children and new readers</small>
+        </span>
+      </label>
+      <button type="button" className="sh-ghost sh-wide" onClick={() => go({ k: "children" })}>
+        <Users className="size-4" aria-hidden /> Children on this phone
+      </button>
+    </div>
+  );
+}
+
+function Children({ go }: { go: (v: View) => void }) {
+  const st = useSchool();
+  const kids = family(st);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const switchTo = (id: string) => {
+    const tix = useSchool.getState().switchTo(id, useQuiz.getState().tickets);
+    useQuiz.setState({ tickets: tix });
+    go({ k: "home" });
+  };
+  const add = () => {
+    useSchool.getState().addChild(useQuiz.getState().tickets);
+    useQuiz.setState({ tickets: 0 });
+    go({ k: "home" });
+  };
+  return (
+    <>
+      <TopBar title="Who's learning?" onBack={() => go({ k: "home" })} />
+      <p className="sh-say-intro">Each child has their own class, stars, stickers and tickets.</p>
+      <ul className="sh-kids">
+        {kids.map((k) => (
+          <li key={k.id} className={k.active ? "is-on" : ""}>
+            <button type="button" className="sh-kid" onClick={() => (k.active ? go({ k: "home" }) : switchTo(k.id))}>
+              <span className="sh-kid-face" aria-hidden>
+                {(k.name || "?").slice(0, 1).toUpperCase()}
+              </span>
+              <span className="sh-kid-text">
+                <b>{k.name || "New child"}</b>
+                <small>
+                  {levelOf(k.level)?.name ?? "No class yet"} · {totalStars(k.stars)} stars
+                </small>
+              </span>
+              <span className="sh-kid-tag">{k.active ? "Learning now" : "Switch"}</span>
+            </button>
+            {!k.active && (
+              <button type="button" className="sh-kid-remove" onClick={() => setRemoving(k.id)} aria-label={`Remove ${k.name}`}>
+                <X className="size-4" aria-hidden />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {kids.length < 6 && (
+        <button type="button" className="sh-cta sh-wide" onClick={add}>
+          <Plus className="size-5" aria-hidden /> Add a child
+        </button>
+      )}
+      {removing && (
+        <div className="sh-help" role="dialog" aria-modal="true" aria-label="Remove child">
+          <div className="sh-help-card sh-confirm">
+            <h2>Remove {st.profiles[removing]?.name || "this child"}?</h2>
+            <p>Their stars and stickers on this phone will be deleted.</p>
+            <button type="button" className="sh-cta sh-wide" onClick={() => setRemoving(null)} autoFocus>
+              Keep them
+            </button>
+            <button
+              type="button"
+              className="sh-ghost sh-wide"
+              onClick={() => {
+                st.removeChild(removing);
+                setRemoving(null);
+              }}
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

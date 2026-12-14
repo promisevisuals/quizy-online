@@ -4,6 +4,11 @@
  */
 
 let ctx: AudioContext | null = null;
+let muted = false;
+/** Lets an app turn all sound effects off (School at Home has a sound switch). */
+export function setSfxMuted(m: boolean) {
+  muted = m;
+}
 
 function audio() {
   if (typeof window === "undefined") return null;
@@ -19,6 +24,7 @@ function audio() {
 type Note = { f: number; to?: number; at?: number; len: number; type?: OscillatorType; vol?: number };
 
 function play(notes: Note[]) {
+  if (muted) return;
   const a = audio();
   if (!a) return;
   const now = a.currentTime;

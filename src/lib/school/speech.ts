@@ -19,6 +19,12 @@ if (typeof speechSynthesis !== "undefined") {
 
 export const canSpeak = () => typeof speechSynthesis !== "undefined";
 
+let slowAll = false;
+/** The "slower reading voice" setting. */
+export function setSlowVoice(on: boolean) {
+  slowAll = on;
+}
+
 /** Speaks text. `slow` is for learners sounding words out. Calls `onEnd` when finished. */
 export function speak(text: string, opts: { slow?: boolean; onEnd?: () => void } = {}) {
   if (!canSpeak()) return;
@@ -26,7 +32,7 @@ export function speak(text: string, opts: { slow?: boolean; onEnd?: () => void }
   const u = new SpeechSynthesisUtterance(text.replace(/___/g, "blank").replace(/[☐]/g, "box").replace(/₦/g, "naira "));
   u.lang = "en-GB";
   if (voice ?? pickVoice()) u.voice = voice;
-  u.rate = opts.slow ? 0.6 : 0.9;
+  u.rate = opts.slow ? 0.6 : slowAll ? 0.72 : 0.9;
   u.pitch = 1.05;
   if (opts.onEnd) u.onend = opts.onEnd;
   speechSynthesis.speak(u);
