@@ -4,7 +4,7 @@
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
 import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CircleHelp, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Gamepad2, GraduationCap, House, Lock, Menu, Play, Settings as Cog, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
@@ -35,7 +35,7 @@ import {
 } from "@/lib/school/lessons";
 import { SAY_GROUPS, type SayWord, isStressed, sayParts, sayPlain } from "@/lib/school/sayit";
 import { canListen, canSpeak, listenFor, setSlowVoice, speak, speakSyllables, stopSpeaking } from "@/lib/school/speech";
-import { DAILY_GOAL, family, stickers, streakAlive, todayCount, totalStars, useSchool, weekLessons } from "@/lib/school/store";
+import { DAILY_GOAL, JOURNEY, family, isToday, journeyLevel, lessonsDone, stickers, streakAlive, todayCount, totalStars, useSchool, weekLessons } from "@/lib/school/store";
 import { Bounce } from "@/components/quiz/Bounce";
 import { Bricks } from "@/components/quiz/Bricks";
 import { Match3 } from "@/components/quiz/Match3";
@@ -53,7 +53,9 @@ type View =
   | { k: "children" }
   | { k: "sayit"; g?: string }
   | { k: "play" }
-  | { k: "parents" };
+  | { k: "parents" }
+  | { k: "stickers" }
+  | { k: "settings" };
 
 const NO_WORDS: Record<string, 1> = {};
 type Missed = { q: string; show?: string; picked: string; right: string; exp?: string };
@@ -255,6 +257,7 @@ export function SchoolApp() {
   useEffect(() => setSlowVoice(slow), [slow]);
   const [ready, setReady] = useState(false);
   const [help, setHelp] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [gate, setGate] = useState(true);
   const [flags, setFlags] = useState<PublicFlags>(OPEN_FLAGS);
   const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
@@ -357,10 +360,13 @@ export function SchoolApp() {
   }
 
   const go = (v: View) => setView(v);
+  const withNav = view.k !== "quiz";
   return shell(
-      <div className="sh-page">
+    <div className={withNav ? "hx-app" : ""}>
+      {withNav && <SideNav view={view} go={go} open={menu} onClose={() => setMenu(false)} onHelp={() => setHelp(true)} />}
+      <div className={`sh-page${view.k === "home" ? " hx-page" : ""}`}>
         {flags.announcement && view.k === "home" && <p className="sh-announce">{flags.announcement}</p>}
-        {view.k === "home" && <Home name={name} level={level} go={go} onHelp={() => setHelp(true)} />}
+        {view.k === "home" && <Home name={name} level={level} go={go} onHelp={() => setHelp(true)} onMenu={() => setMenu(true)} />}
         {view.k === "classes" && <ClassPicker onDone={() => go({ k: "home" })} onBack={() => go({ k: "home" })} />}
         {view.k === "subject" && <SubjectMap level={level} s={view.s} t0={view.t} go={go} />}
         {view.k === "lesson" && <LessonCard level={level} s={view.s} t={view.t} i={view.i} go={go} />}
@@ -370,8 +376,21 @@ export function SchoolApp() {
         {view.k === "play" && <PlayYard go={go} />}
         {view.k === "parents" && <Parents level={level} go={go} />}
         {view.k === "children" && <Children go={go} />}
+        {view.k === "stickers" && (
+          <>
+            <TopBar title="My stickers" onBack={() => go({ k: "home" })} />
+            <StickerBook level={level} />
+          </>
+        )}
+        {view.k === "settings" && (
+          <>
+            <TopBar title="Settings" onBack={() => go({ k: "home" })} />
+            <Settings go={go} />
+          </>
+        )}
         {view.k !== "quiz" && <PvCredit className="app-footer-credit sh-credit" />}
-      </div>,
+      </div>
+    </div>,
   );
 }
 
@@ -532,127 +551,297 @@ function todaysLesson(level: LevelId) {
   return { s, ...allLessons(level, s.id)[0]! };
 }
 
-function Home({ name, level, go, onHelp }: { name: string; level: LevelId; go: (v: View) => void; onHelp: () => void }) {
+const DOOR_ICONS = ["📖", "🧮", "🧪", "🌍"];
+
+/** The menu: a side bar on wide screens, a slide-out drawer on phones. */
+function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View) => void; open: boolean; onClose: () => void; onHelp: () => void }) {
+  const level = useSchool((s) => s.level);
+  const today = useMemo(() => (level ? todaysLesson(level) : null), [level]);
+  const items: { k: string; label: string; icon: ReactNode; to: View }[] = [
+    { k: "home", label: "Home", icon: <House aria-hidden />, to: { k: "home" } },
+    ...(today ? [{ k: "subject", label: "Lessons", icon: <BookOpen aria-hidden />, to: { k: "subject", s: today.s.id } as View }] : []),
+    { k: "sayit", label: "Say it right", icon: <Mic aria-hidden />, to: { k: "sayit" } },
+    { k: "play", label: "Play time", icon: <Gamepad2 aria-hidden />, to: { k: "play" } },
+    { k: "stickers", label: "My stickers", icon: <Trophy aria-hidden />, to: { k: "stickers" } },
+    { k: "parents", label: "Parent zone", icon: <Users aria-hidden />, to: { k: "parents" } },
+    { k: "settings", label: "Settings", icon: <Cog aria-hidden />, to: { k: "settings" } },
+  ];
+  return (
+    <>
+      {open && <button type="button" className="hx-scrim" aria-label="Close menu" onClick={onClose} />}
+      <nav className={`hx-nav${open ? " is-open" : ""}`} aria-label="Menu">
+        <div className="hx-brand">
+          <img src="/art/school/logo.webp" alt="" width={130} height={97} />
+          <b>
+            School at <span>Home</span>
+          </b>
+          <small>Learn · Practise · Grow</small>
+        </div>
+        <ul>
+          {items.map((it) => (
+            <li key={it.k}>
+              <button
+                type="button"
+                className={view.k === it.k ? "is-on" : ""}
+                aria-current={view.k === it.k ? "page" : undefined}
+                onClick={() => {
+                  go(it.to);
+                  onClose();
+                }}
+              >
+                {it.icon}
+                {it.label}
+              </button>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onHelp();
+              }}
+            >
+              <CircleHelp aria-hidden />
+              Help
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </>
+  );
+}
+
+function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelId; go: (v: View) => void; onHelp: () => void; onMenu: () => void }) {
   const owner = useQuiz((s) => s.role === "owner");
+  const tickets = useQuiz((s) => s.tickets);
   const streak = useSchool((s) => s.streak);
   const lastDay = useSchool((s) => s.lastDay);
   const stars = useSchool((s) => s.stars);
-  const subs = subjectsFor(level);
-  const today = useMemo(() => todaysLesson(level), [level, stars]);
-  const lv = levelOf(level)!;
-  const live = streakAlive(lastDay);
+  const perfect = useSchool((s) => s.perfect);
+  const saidDay = useSchool((s) => s.saidDay);
   const days = useSchool((s) => s.days);
   const sound = useSchool((s) => s.sound);
   const setSound = useSchool((s) => s.setSound);
   const kids = useSchool((s) => Object.keys(s.profiles).length + 1);
+  const subs = subjectsFor(level);
+  const today = useMemo(() => todaysLesson(level), [level, stars]);
+  const lv = levelOf(level)!;
+  const live = streakAlive(lastDay);
   const done = todayCount(days);
-  const stick = useStickers(level);
-  const got = stick.filter((x) => x.got);
+  const finished = lessonsDone(stars);
+  const jl = journeyLevel(finished);
+  const termWeeks = weeksOf(level, today.s.id, today.t);
+  const termGot = termWeeks.filter((_, i) => stars[lessonKey(level, today.s.id, today.t, i)]).length;
+  const pct = Math.round((termGot / Math.max(1, termWeeks.length)) * 100);
+  const goals = [
+    { t: "Finish a lesson", ok: done >= 1 },
+    { t: "Practise Say it right", ok: isToday(saidDay) },
+    { t: `Finish ${DAILY_GOAL} lessons`, ok: done >= DAILY_GOAL },
+  ];
+  const openToday = () => go({ k: "lesson", s: today.s.id, t: today.t, i: today.i });
   return (
-    <>
-      <TopBar title="">
-        <button type="button" className="sh-back" onClick={() => setSound(!sound)} aria-label={sound ? "Turn sounds off" : "Turn sounds on"} aria-pressed={!sound}>
-          {sound ? <Volume2 className="size-5" aria-hidden /> : <VolumeX className="size-5" aria-hidden />}
+    <div className="hx">
+      <header className="hx-top">
+        <button type="button" className="hx-icon hx-menu-btn" onClick={onMenu} aria-label="Open menu">
+          <Menu aria-hidden />
         </button>
-        <span className="sh-share-slot">
+        <span className="hx-top-gap" />
+        <button type="button" className="hx-icon" onClick={() => setSound(!sound)} aria-label={sound ? "Turn sounds off" : "Turn sounds on"} aria-pressed={!sound}>
+          {sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+        </button>
+        <span className="hx-share">
           <ShareQuizyButton />
         </span>
-        <button type="button" className="sh-back" onClick={onHelp} aria-label="Help">
-          <CircleHelp className="size-5" aria-hidden />
+        <button type="button" className="hx-kid" onClick={() => go({ k: "children" })} aria-label={kids > 1 ? "Switch child" : "Add a child"}>
+          <span className="hx-avatar" aria-hidden>
+            {(name || "F").slice(0, 1).toUpperCase()}
+          </span>
+          <span className="hx-kid-name">{name || "Friend"}</span>
+          <ChevronDown aria-hidden />
         </button>
-      </TopBar>
+        <span className="hx-pill" aria-label={`${totalStars(stars)} stars`}>
+          <Star className="sh-star-ico" aria-hidden /> {totalStars(stars)}
+        </span>
+        <span className="hx-pill" aria-label={`${tickets} game tickets`}>
+          <Ticket aria-hidden /> {tickets}
+        </span>
+      </header>
       <InstallBanner />
-      <section className="sh-hello">
-        <p className="sh-hello-hi">
-          {greeting()}, {name || "friend"}!
-        </p>
-        <button type="button" className="sh-class-btn" onClick={() => go({ k: "classes" })}>
-          {lv.name} · change
-        </button>
-        <button type="button" className="sh-kid-btn" onClick={() => go({ k: "children" })}>
-          <Users className="size-4" aria-hidden /> {kids > 1 ? "Switch child" : "Add a child"}
-        </button>
-        {live && streak > 0 && (
-          <span className="sh-streak">
-            <Flame className="size-4" aria-hidden /> {streak} day{streak > 1 ? "s" : ""} in a row
-          </span>
-        )}
-      </section>
 
-      <div className="sh-goal" aria-label={`${Math.min(done, DAILY_GOAL)} of ${DAILY_GOAL} lessons done today`}>
-        <span className="sh-goal-ring" style={{ ["--p" as string]: `${Math.min(1, done / DAILY_GOAL) * 360}deg` }}>
-          <b>{Math.min(done, DAILY_GOAL)}</b>/{DAILY_GOAL}
-        </span>
-        <span className="sh-goal-text">
-          <b>{done >= DAILY_GOAL ? "Today's goal done! 🎉" : "Today's goal"}</b>
-          <small>{done >= DAILY_GOAL ? "Well done. Extra lessons earn extra stars." : `Finish ${DAILY_GOAL - done} more lesson${DAILY_GOAL - done === 1 ? "" : "s"} today.`}</small>
-        </span>
-        <button type="button" className="sh-goal-stick" onClick={() => go({ k: "parents" })} aria-label={`${got.length} stickers. See all`}>
-          <span aria-hidden>{got.slice(-3).map((x) => x.icon).join("") || "🎁"}</span>
-          <small>{got.length}/{stick.length}</small>
-        </button>
-      </div>
-
-      <button type="button" className="sh-today" onClick={() => go({ k: "lesson", s: today.s.id, t: today.t, i: today.i })}>
-        <span className="sh-today-tag">Today's lesson</span>
-        <span className="sh-today-main">
-          <span className="sh-today-ico" aria-hidden>
-            {today.s.icon}
-          </span>
-          <span>
-            <b>{today.w.t}</b>
-            <small>
-              {today.s.name} · {TERM_NAMES[today.t]}, week {today.i + 1}
-            </small>
-          </span>
-        </span>
-      </button>
-
-      <div className="sh-house" role="navigation" aria-label="Rooms">
-        <span className="sh-chimney" aria-hidden />
-        <div className="sh-roof">
-          <span className="sh-roof-sign">{name ? `${name}'s house` : "My house"}</span>
-        </div>
-        <div className="sh-walls">
-          {subs.map((s) => {
-            const done = allLessons(level, s.id);
-            const got = done.filter((l) => stars[l.key]).length;
-            return (
-              <button key={s.id} type="button" className={`sh-window sh-tone-${s.tone}`} onClick={() => go({ k: "subject", s: s.id })}>
-                <span className="sh-window-glass">
-                  <span className="sh-window-ico" aria-hidden>
-                    {s.icon}
+      <div className="hx-grid">
+        <section className="hx-hero">
+          <div className="hx-scene" aria-hidden>
+            <span className="hx-sun" />
+            <span className="hx-tree hx-tree-l" />
+            <span className="hx-tree hx-tree-r" />
+            <span className="hx-hill" />
+          </div>
+          <div className="hx-hello">
+            <h1>
+              {greeting()}, {name || "friend"}! <span aria-hidden>👋</span>
+            </h1>
+            <p>Welcome back to your Learning Home.</p>
+            <button type="button" className="hx-class" onClick={() => go({ k: "classes" })}>
+              {lv.name} · change
+            </button>
+          </div>
+          <img className="hx-girl" src="/art/school/girl.webp" alt="" width={300} height={380} />
+          <div className="hx-goals">
+            <h2>
+              <span aria-hidden>🎯</span> Today's Goals
+            </h2>
+            <ul>
+              {goals.map((g) => (
+                <li key={g.t} className={g.ok ? "is-ok" : ""}>
+                  <span className="hx-tick" aria-hidden>
+                    {g.ok && <Check />}
                   </span>
-                </span>
-                <span className="sh-window-name">{s.name}</span>
-                <span className="sh-window-bar" aria-label={`${got} of ${done.length} lessons done`}>
-                  <i style={{ width: `${(got / Math.max(1, done.length)) * 100}%` }} />
-                </span>
-              </button>
-            );
-          })}
-          <button type="button" className="sh-door" onClick={() => go({ k: "sayit" })}>
-            <span className="sh-door-ico" aria-hidden>
-              🗣️
-            </span>
-            <b>Say it right</b>
-            <small>Hear and say words</small>
+                  {g.t}
+                  <span className="sr-only">{g.ok ? " (done)" : ""}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="hx-house">
+            <div className="hx-roof" aria-hidden>
+              <span className="hx-roof-win" />
+            </div>
+            <p className="hx-sign">{name ? `${name}'s Learning House` : "My Learning House"}</p>
+            <div className="hx-doors" role="navigation" aria-label="Subjects">
+              {subs.map((s, i) => {
+                const all = allLessons(level, s.id);
+                const got = all.filter((l) => stars[l.key]).length;
+                return (
+                  <button key={s.id} type="button" className={`hx-door hx-door-${i}`} onClick={() => go({ k: "subject", s: s.id })}>
+                    <span className="hx-door-ico" aria-hidden>
+                      {isNursery(level) ? s.icon : DOOR_ICONS[i]}
+                    </span>
+                    <b>{s.name}</b>
+                    <span className="hx-door-bar" aria-label={`${got} of ${all.length} lessons done`}>
+                      <i style={{ width: `${(got / Math.max(1, all.length)) * 100}%` }} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="hx-panel hx-continue">
+          <button type="button" className="hx-panel-head" onClick={() => go({ k: "subject", s: today.s.id, t: today.t })}>
+            <h2>Continue Learning</h2>
+            <ChevronRight aria-hidden />
           </button>
-        </div>
-        <button type="button" className="sh-yard" onClick={() => go({ k: "play" })}>
-          <span aria-hidden>🛝</span>
-          <span>
-            <b>Play time</b>
-            <small>Use your tickets in the games</small>
-          </span>
-          <Ticket className="size-5" aria-hidden />
-        </button>
+          <button type="button" className="hx-cont-card" onClick={openToday}>
+            <span className={`hx-thumb hx-door-${subs.findIndex((x) => x.id === today.s.id)}`} aria-hidden>
+              {isNursery(level) ? today.s.icon : DOOR_ICONS[subs.findIndex((x) => x.id === today.s.id)]}
+            </span>
+            <span className="hx-cont-main">
+              <span className="hx-chip">{today.s.name}</span>
+              <b>{today.w.t}</b>
+              <small>
+                {TERM_NAMES[today.t]}, week {today.i + 1}. Read the lesson, then answer questions.
+              </small>
+              <span className="hx-cont-bar">
+                <span>
+                  <i style={{ width: `${pct}%` }} />
+                </span>
+                <em>{pct}%</em>
+              </span>
+            </span>
+            <span className="hx-play" aria-hidden>
+              <Play />
+            </span>
+          </button>
+        </section>
+
+        <section className="hx-panel hx-progress">
+          <button type="button" className="hx-panel-head" onClick={() => go({ k: "parents" })}>
+            <h2>
+              <TrendingUp aria-hidden /> My Progress
+            </h2>
+            <ChevronRight aria-hidden />
+          </button>
+          <dl className="hx-stats">
+            <div className="hx-stat-0">
+              <span aria-hidden>⭐</span>
+              <dt>Stars</dt>
+              <dd>{totalStars(stars)}</dd>
+            </div>
+            <div className="hx-stat-1">
+              <span aria-hidden>📚</span>
+              <dt>Lessons done</dt>
+              <dd>{finished}</dd>
+            </div>
+            <div className="hx-stat-2">
+              <span aria-hidden>🏆</span>
+              <dt>Perfect lessons</dt>
+              <dd>{perfect}</dd>
+            </div>
+            <div className="hx-stat-3">
+              <span aria-hidden>🔥</span>
+              <dt>Day streak</dt>
+              <dd>{live ? streak : 0}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="hx-panel hx-journey">
+          <div className="hx-peak" aria-hidden />
+          <h2>My Learning Journey</h2>
+          <ol>
+            {JOURNEY.map((j, i) => (
+              <li key={j.name} className={i < jl ? "is-done" : i === jl ? "is-now" : "is-locked"}>
+                <span className="hx-step" aria-hidden>
+                  {i < jl ? <Check /> : i === jl ? <GraduationCap /> : <Lock />}
+                </span>
+                <span>
+                  <b>
+                    Level {i + 1}: {j.name}
+                  </b>
+                  <small>{i === jl ? "Current level" : i > jl ? `After ${j.at} lessons` : "Done"}</small>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
 
-      <button type="button" className="sh-parents-link" onClick={() => go({ k: "parents" })}>
-        <span>For parents: progress, sharing and account</span>
-        <Share2 className="size-4" aria-hidden />
-      </button>
+      <nav className="hx-tiles" aria-label="More">
+        <button type="button" className="hx-tile hx-tile-0" onClick={() => go({ k: "sayit" })}>
+          <span aria-hidden>🗣️</span>
+          <b>Say it right</b>
+          <small>Hear and say words</small>
+        </button>
+        <button type="button" className="hx-tile hx-tile-1" onClick={openToday}>
+          <span aria-hidden>🎯</span>
+          <b>Practise</b>
+          <small>Today's lesson</small>
+        </button>
+        <button type="button" className="hx-tile hx-tile-2" onClick={() => go({ k: "play" })}>
+          <span aria-hidden>🎮</span>
+          {tickets < 1 && <Lock className="hx-tile-lock" aria-hidden />}
+          <b>Play & Learn</b>
+          <small>{tickets < 1 ? "Earn tickets in lessons" : `${tickets} ticket${tickets === 1 ? "" : "s"} to play`}</small>
+        </button>
+        <button type="button" className="hx-tile hx-tile-3" onClick={() => go({ k: "stickers" })}>
+          <span aria-hidden>🏅</span>
+          <b>My Stickers</b>
+          <small>Badges and rewards</small>
+        </button>
+        <button type="button" className="hx-tile hx-tile-4" onClick={() => go({ k: "parents" })}>
+          <span aria-hidden>👨‍👩‍👧</span>
+          <b>Parent Zone</b>
+          <small>Progress and sharing</small>
+        </button>
+        <button type="button" className="hx-tile hx-tile-5" onClick={onHelp}>
+          <span aria-hidden>💡</span>
+          <b>How it works</b>
+          <small>A quick guide</small>
+        </button>
+      </nav>
+
       <div className="sh-extras">
         <Inbox />
         {owner && (
@@ -661,7 +850,7 @@ function Home({ name, level, go, onHelp }: { name: string; level: LevelId; go: (
           </button>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -1473,19 +1662,12 @@ function SchoolGate({ onEnter }: { onEnter: () => void }) {
   return (
     <button type="button" className={`sh-gate${leaving ? " is-leaving" : ""}`} onClick={leave} aria-label="School at Home is opening. Tap to enter">
       <span className="sh-gate-sun" aria-hidden />
-      <svg className="sh-gate-house" viewBox="0 0 240 210" aria-hidden>
-        <rect x="160" y="22" width="22" height="46" rx="3" fill="#c44a3a" />
-        <rect x="36" y="88" width="168" height="112" rx="10" fill="#ffe3a3" />
-        <path d="M18 96 120 18l102 78z" fill="#5b5fd6" />
-        <rect className="w w1" x="54" y="108" width="50" height="38" rx="7" fill="#e8456b" />
-        <rect className="w w2" x="136" y="108" width="50" height="38" rx="7" fill="#2f8fe0" />
-        <rect className="w w3" x="54" y="154" width="50" height="38" rx="7" fill="#2fa36b" />
-        <rect className="w w4" x="136" y="154" width="50" height="38" rx="7" fill="#f5a623" />
-        <rect className="door" x="106" y="150" width="28" height="50" rx="14" fill="#1d7a4e" />
-        <rect x="0" y="198" width="240" height="12" fill="#4cb86f" />
-      </svg>
-      <span className="sh-gate-name">School at Home</span>
-      <span className="sh-gate-tag">A little learning every day</span>
+      <img className="sh-gate-logo" src="/art/school/logo.webp" alt="" width={130} height={97} />
+      <span className="sh-gate-name">
+        School at <em>Home</em>
+      </span>
+      <span className="sh-gate-tag">Learn · Practise · Grow</span>
+      <img className="sh-gate-girl" src="/art/school/girl.webp" alt="" width={300} height={380} />
       <span className="sh-gate-tap">Tap to come in</span>
       <PvCredit className="sh-gate-credit" />
     </button>

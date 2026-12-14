@@ -22,6 +22,8 @@ export type Child = {
   perfect: number;
   /** Game tickets belong to each child. */
   tickets: number;
+  /** Last day a word was practised in "Say it right". */
+  saidDay?: string;
 };
 
 const blank = (name = "", level: LevelId | null = null): Child => ({
@@ -66,6 +68,7 @@ const pickChild = (s: Child): Child => ({
   said: s.said ?? {},
   perfect: s.perfect ?? 0,
   tickets: s.tickets ?? 0,
+  saidDay: s.saidDay ?? "",
 });
 
 export const useSchool = create<SchoolState>()(
@@ -92,7 +95,7 @@ export const useSchool = create<SchoolState>()(
         });
         return Math.max(0, stars - prev);
       },
-      saidWord: (word) => set((s) => ({ wordsSaid: s.wordsSaid + 1, said: { ...(s.said ?? {}), [word]: 1 } })),
+      saidWord: (word) => set((s) => ({ wordsSaid: s.wordsSaid + 1, saidDay: today(), said: { ...(s.said ?? {}), [word]: 1 } })),
       switchTo: (id, ticketsNow) => {
         const s = get();
         if (id === s.id || !s.profiles[id]) return ticketsNow;
@@ -143,6 +146,17 @@ export function weekLessons(days: Record<string, number>) {
 }
 
 export const DAILY_GOAL = 3;
+export const isToday = (d?: string) => !!d && d === today();
+export const lessonsDone = (stars: Record<string, number>) => Object.keys(stars).length;
+/** Learning levels, from lessons finished. */
+export const JOURNEY = [
+  { name: "Explorer", at: 0 },
+  { name: "Learner", at: 5 },
+  { name: "Builder", at: 20 },
+  { name: "Achiever", at: 50 },
+  { name: "Master", at: 100 },
+] as const;
+export const journeyLevel = (n: number) => JOURNEY.reduce((k, j, i) => (n >= j.at ? i : k), 0);
 export const todayCount = (days: Record<string, number>) => days[today()] ?? 0;
 export const streakAlive = (lastDay: string) => lastDay === today() || lastDay === yesterday();
 
