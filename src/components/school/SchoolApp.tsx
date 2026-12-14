@@ -12,7 +12,7 @@ import { CloudSync } from "@/components/quiz/CloudSync";
 import { CommandCenter } from "@/components/quiz/CommandCenter";
 import { QuickFeedback } from "@/components/quiz/QuickFeedback";
 import { ShareQuizyButton } from "@/components/quiz/ShareQuizy";
-import { Inbox } from "@/components/quiz/QuizApp";
+import { Inbox, PvCredit } from "@/components/quiz/QuizApp";
 import { useQuiz } from "@/lib/quiz/store";
 import { sfx } from "@/lib/quiz/sfx";
 import type { SQ } from "@/lib/school/core";
@@ -215,6 +215,7 @@ export function SchoolApp() {
   const [view, setView] = useState<View>({ k: "home" });
   const [ready, setReady] = useState(false);
   const [help, setHelp] = useState(false);
+  const [gate, setGate] = useState(true);
   const [flags, setFlags] = useState<PublicFlags>(OPEN_FLAGS);
   const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
   useEffect(() => setReady(true), []);
@@ -238,6 +239,7 @@ export function SchoolApp() {
       <CloudSync onFlags={onFlags} />
       {body}
       {help && <SchoolHelp onClose={() => setHelp(false)} />}
+      {gate && <SchoolGate onEnter={() => setGate(false)} />}
     </main>
   );
   if (flags.maintenance && useQuiz.getState().role !== "owner") {
@@ -295,6 +297,7 @@ export function SchoolApp() {
         {view.k === "sayit" && <SayIt level={level} g0={view.g} go={go} />}
         {view.k === "play" && <PlayYard go={go} />}
         {view.k === "parents" && <Parents level={level} go={go} />}
+        {view.k !== "quiz" && <PvCredit className="app-footer-credit sh-credit" />}
       </div>,
   );
 }
@@ -382,6 +385,7 @@ function Welcome() {
         <input value={n} onChange={(e: ChangeEvent<HTMLInputElement>) => setN(e.target.value)} placeholder="e.g. Amina" maxLength={24} autoComplete="given-name" />
       </label>
       <ClassPicker embedded onDone={() => setName(n || "Friend")} />
+      <PvCredit className="app-footer-credit sh-credit" />
     </div>
   );
 }
@@ -1161,5 +1165,45 @@ function SchoolHelp({ onClose }: { onClose: () => void }) {
         <QuickFeedback context="school:help" />
       </div>
     </div>
+  );
+}
+
+/* ---------------- Opening screen ---------------- */
+
+/** The house lights up window by window, then the door opens. Tap (or wait) to enter. */
+function SchoolGate({ onEnter }: { onEnter: () => void }) {
+  const [leaving, setLeaving] = useState(false);
+  const leave = useCallback(() => {
+    setLeaving(true);
+    window.setTimeout(onEnter, 420);
+  }, [onEnter]);
+  useEffect(() => {
+    const t = window.setTimeout(leave, 4200);
+    const onKey = (e: KeyboardEvent) => (e.key === "Enter" || e.key === " ") && leave();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [leave]);
+  return (
+    <button type="button" className={`sh-gate${leaving ? " is-leaving" : ""}`} onClick={leave} aria-label="School at Home is opening. Tap to enter">
+      <span className="sh-gate-sun" aria-hidden />
+      <svg className="sh-gate-house" viewBox="0 0 240 210" aria-hidden>
+        <rect x="160" y="22" width="22" height="46" rx="3" fill="#c44a3a" />
+        <rect x="36" y="88" width="168" height="112" rx="10" fill="#ffe3a3" />
+        <path d="M18 96 120 18l102 78z" fill="#5b5fd6" />
+        <rect className="w w1" x="54" y="108" width="50" height="38" rx="7" fill="#e8456b" />
+        <rect className="w w2" x="136" y="108" width="50" height="38" rx="7" fill="#2f8fe0" />
+        <rect className="w w3" x="54" y="154" width="50" height="38" rx="7" fill="#2fa36b" />
+        <rect className="w w4" x="136" y="154" width="50" height="38" rx="7" fill="#f5a623" />
+        <rect className="door" x="106" y="150" width="28" height="50" rx="14" fill="#1d7a4e" />
+        <rect x="0" y="198" width="240" height="12" fill="#4cb86f" />
+      </svg>
+      <span className="sh-gate-name">School at Home</span>
+      <span className="sh-gate-tag">A little learning every day</span>
+      <span className="sh-gate-tap">Tap to come in</span>
+      <PvCredit className="sh-gate-credit" />
+    </button>
   );
 }

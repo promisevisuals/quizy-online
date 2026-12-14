@@ -294,7 +294,7 @@ function TrailGate({ onEnter }: { onEnter: () => void }) {
   );
 }
 
-function PvCredit({ className = "" }: { className?: string }) {
+export function PvCredit({ className = "" }: { className?: string }) {
   return (
     <span className={cn("pv-credit", className)}>
       <span>A product of</span>
