@@ -3,7 +3,7 @@ import { createClient, type Session, type User } from "@supabase/supabase-js";
 import type { Age, BankQ, Difficulty } from "@/lib/quiz/logic";
 import { sourceFrom } from "@/lib/quiz/visitSource";
 import { useQuiz, type Round, type Screen, type WeeklyResult } from "@/lib/quiz/store";
-import { APP, APP_ID, IS_KINGS } from "@/lib/app";
+import { APP, APP_ID, IS_KINGS, IS_SCHOOL } from "@/lib/app";
 
 /** Publishable key already shipped in the existing Quizy client. Never put a service-role key here. */
 const PUBLIC_URL = "https://snxehcpichoskvdtuveh.supabase.co";
@@ -109,7 +109,7 @@ const META = "__meta";
 
 export function profileKey(name: string) {
   // King's Bible Quest keeps its own progress, separate from Quizy, for the same account.
-  return (IS_KINGS ? "kings-" : "") + (
+  return (IS_KINGS ? "kings-" : IS_SCHOOL ? "school-" : "") + (
     String(name || "Explorer")
       .trim()
       .toLowerCase()
@@ -166,7 +166,7 @@ export async function loadFlags(): Promise<PublicFlags> {
   const { data, error } = await supabase.from("quizy_settings").select("key,value");
   if (error) throw error;
   // King's Bible Quest reads its own switches, stored as "kings.<key>".
-  const prefix = IS_KINGS ? "kings." : "";
+  const prefix = IS_KINGS ? "kings." : IS_SCHOOL ? "school." : "";
   const map = new Map<string, unknown>(
     (data ?? [])
       .filter((row) => String(row.key).startsWith(prefix) && (prefix || !String(row.key).includes(".")))
@@ -617,8 +617,8 @@ export type FeedbackReport = {
   items: { at: string; kind: string; rating: number | null; context: string | null; comment: string | null; name: string | null }[] | null;
 };
 
-export async function loadFeedbackReport() {
-  const { data, error } = await supabase.rpc("quizy_admin_feedback", { p_app: APP_ID });
+export async function loadFeedbackReport(app: string = APP_ID) {
+  const { data, error } = await supabase.rpc("quizy_admin_feedback", { p_app: app });
   if (error) throw new Error(error.message);
   return data as FeedbackReport;
 }
@@ -642,8 +642,30 @@ export function trackVisit() {
   );
 }
 
-export async function loadTraffic() {
-  const { data, error } = await supabase.rpc("quizy_admin_traffic", { p_app: APP_ID });
+export async function loadTraffic(app: string = APP_ID) {
+  const { data, error } = await supabase.rpc("quizy_admin_traffic", { p_app: app });
   if (error) throw new Error(/quizy_admin_traffic|schema cache/i.test(error.message) ? "Visitor counts start once the latest database update is applied." : error.message);
   return data as Traffic;
+}
+
+export type Engagement = {
+  active_today: number;
+  active_7d: number;
+  active_30d: number;
+  visitors_7d: number;
+  minutes_today: number;
+  minutes_7d: number;
+  avg_minutes_7d: number;
+  plays_today: number;
+  plays_7d: number;
+  returning_7d: number;
+  bands_7d: { under_1: number; m1_5: number; m5_15: number; m15_60: number; over_60: number };
+  series: { day: string; visitors: number; active: number; minutes: number }[] | null;
+};
+
+/** Minutes of real use and finished rounds/lessons, per app, for the Command Center. */
+export async function loadEngagement(app: string = APP_ID) {
+  const { data, error } = await supabase.rpc("quizy_admin_engagement", { p_app: app });
+  if (error) throw new Error(/quizy_admin_engagement|schema cache/i.test(error.message) ? "Time-spent counts start once the latest database update is applied." : error.message);
+  return data as Engagement;
 }

@@ -3,8 +3,16 @@
  * The home screen is a house: each window is a subject room, the door is the pronunciation corner
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
-import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Flame, Heart, Mic, RotateCcw, Share2, Star, Ticket, Volume2, X } from "lucide-react";
+import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, CircleHelp, Flame, Heart, MessageCircle, Mic, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Volume2, X } from "lucide-react";
+import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
+import { notePlay, startEngagement } from "@/lib/quiz/engage";
+import { WHATSAPP_LINK } from "@/lib/quiz/contact";
+import { CloudSync } from "@/components/quiz/CloudSync";
+import { CommandCenter } from "@/components/quiz/CommandCenter";
+import { QuickFeedback } from "@/components/quiz/QuickFeedback";
+import { ShareQuizyButton } from "@/components/quiz/ShareQuizy";
+import { Inbox, InstallButton } from "@/components/quiz/QuizApp";
 import { useQuiz } from "@/lib/quiz/store";
 import { sfx } from "@/lib/quiz/sfx";
 import type { SQ } from "@/lib/school/core";
@@ -61,13 +69,80 @@ const greeting = () => {
   return h < 12 ? "Good morning" : h < 16 ? "Good afternoon" : "Good evening";
 };
 
+const OPEN_FLAGS: PublicFlags = {
+  maintenance: false,
+  registrationsEnabled: true,
+  featureBattle: true,
+  featureDaily: true,
+  featureAcademy: true,
+  featureNews: true,
+  featureSports: true,
+  announcement: "",
+  forceUpdate: false,
+  minAppVersion: "",
+};
+
+/**
+ * School progress also lives in the shared Quizy store, so an account (CloudSync) saves it to the
+ * cloud like Quizy and King's do: lesson stars in landStars, the class in `challenge`.
+ */
+function useSchoolCloudMirror() {
+  useEffect(() => {
+    const push = () => {
+      const s = useSchool.getState();
+      const q = useQuiz.getState();
+      const stars = totalStars(s.stars);
+      const same = q.name === s.name && q.challenge === (s.level ?? "") && q.totalStars === stars && JSON.stringify(q.landStars) === JSON.stringify(s.stars);
+      if (!same) useQuiz.setState({ name: s.name, challenge: s.level ?? "", totalStars: stars, landStars: { ...s.stars }, bestStreak: Math.max(q.bestStreak, s.streak) });
+    };
+    const pull = () => {
+      const q = useQuiz.getState();
+      const s = useSchool.getState();
+      let changed = false;
+      const merged = { ...s.stars };
+      for (const [k, v] of Object.entries(q.landStars ?? {})) {
+        if (/^(pn|n1|n2|y[1-5])\./.test(k) && typeof v === "number" && v > (merged[k] ?? 0)) {
+          merged[k] = Math.min(3, v);
+          changed = true;
+        }
+      }
+      const patch: Partial<ReturnType<typeof useSchool.getState>> = {};
+      if (changed) patch.stars = merged;
+      if (!s.level && LEVELS.some((l) => l.id === q.challenge)) patch.level = q.challenge as LevelId;
+      if (!s.name && q.name) patch.name = q.name;
+      if (Object.keys(patch).length) useSchool.setState(patch);
+    };
+    pull();
+    push();
+    const a = useSchool.subscribe(push);
+    const b = useQuiz.subscribe((q, prev) => {
+      if (q.landStars !== prev.landStars || q.challenge !== prev.challenge) pull();
+    });
+    return () => {
+      a();
+      b();
+    };
+  }, []);
+}
+
 export function SchoolApp() {
   const name = useSchool((s) => s.name);
   const level = useSchool((s) => s.level);
   const screen = useQuiz((s) => s.screen);
   const [view, setView] = useState<View>({ k: "home" });
   const [ready, setReady] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [flags, setFlags] = useState<PublicFlags>(OPEN_FLAGS);
+  const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
   useEffect(() => setReady(true), []);
+  useSchoolCloudMirror();
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      trackVisit();
+      startEngagement();
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -75,7 +150,34 @@ export function SchoolApp() {
   }, [view.k]);
 
   if (!ready) return <main className="sh-root" />;
-  if (!level) return <main className="sh-root"><Welcome /></main>;
+  const shell = (body: ReactNode) => (
+    <main className="sh-root">
+      <CloudSync onFlags={onFlags} />
+      {body}
+      {help && <SchoolHelp onClose={() => setHelp(false)} />}
+    </main>
+  );
+  if (flags.maintenance && useQuiz.getState().role !== "owner") {
+    return shell(
+      <div className="sh-page sh-welcome">
+        <h1 className="sh-title">School at Home</h1>
+        <p className="sh-lead">We're making School at Home better. Please come back in a little while.</p>
+      </div>,
+    );
+  }
+  if (screen === "command") {
+    return shell(
+      <div className="app-shell mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-4 sm:px-6">
+        <button type="button" className="sh-back sh-back-game" onClick={() => useQuiz.setState({ screen: "map" })}>
+          <ArrowLeft className="size-5" aria-hidden /> Back to School at Home
+        </button>
+        <div className="mt-3">
+          <CommandCenter />
+        </div>
+      </div>,
+    );
+  }
+  if (!level) return shell(<Welcome />);
 
   if (GAME_IDS.includes(screen)) {
     return (
@@ -98,10 +200,10 @@ export function SchoolApp() {
   }
 
   const go = (v: View) => setView(v);
-  return (
-    <main className="sh-root">
+  return shell(
       <div className="sh-page">
-        {view.k === "home" && <Home name={name} level={level} go={go} />}
+        {flags.announcement && view.k === "home" && <p className="sh-announce">{flags.announcement}</p>}
+        {view.k === "home" && <Home name={name} level={level} go={go} onHelp={() => setHelp(true)} />}
         {view.k === "classes" && <ClassPicker onDone={() => go({ k: "home" })} onBack={() => go({ k: "home" })} />}
         {view.k === "subject" && <SubjectMap level={level} s={view.s} t0={view.t} go={go} />}
         {view.k === "lesson" && <LessonCard level={level} s={view.s} t={view.t} i={view.i} go={go} />}
@@ -110,8 +212,7 @@ export function SchoolApp() {
         {view.k === "sayit" && <SayIt level={level} g0={view.g} go={go} />}
         {view.k === "play" && <PlayYard go={go} />}
         {view.k === "parents" && <Parents level={level} go={go} />}
-      </div>
-    </main>
+      </div>,
   );
 }
 
@@ -256,7 +357,8 @@ function todaysLesson(level: LevelId) {
   return { s, ...allLessons(level, s.id)[0]! };
 }
 
-function Home({ name, level, go }: { name: string; level: LevelId; go: (v: View) => void }) {
+function Home({ name, level, go, onHelp }: { name: string; level: LevelId; go: (v: View) => void; onHelp: () => void }) {
+  const owner = useQuiz((s) => s.role === "owner");
   const streak = useSchool((s) => s.streak);
   const lastDay = useSchool((s) => s.lastDay);
   const stars = useSchool((s) => s.stars);
@@ -266,7 +368,14 @@ function Home({ name, level, go }: { name: string; level: LevelId; go: (v: View)
   const live = lastDay === new Date().toISOString().slice(0, 10) || lastDay === new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   return (
     <>
-      <TopBar />
+      <TopBar title="">
+        <span className="sh-share-slot">
+          <ShareQuizyButton />
+        </span>
+        <button type="button" className="sh-back" onClick={onHelp} aria-label="Help">
+          <CircleHelp className="size-5" aria-hidden />
+        </button>
+      </TopBar>
       <section className="sh-hello">
         <p className="sh-hello-hi">
           {greeting()}, {name || "friend"}!
@@ -338,9 +447,18 @@ function Home({ name, level, go }: { name: string; level: LevelId; go: (v: View)
       </div>
 
       <button type="button" className="sh-parents-link" onClick={() => go({ k: "parents" })}>
-        <span>For parents: see progress and share</span>
+        <span>For parents: progress, sharing and account</span>
         <Share2 className="size-4" aria-hidden />
       </button>
+      <div className="sh-extras">
+        <InstallButton />
+        <Inbox />
+        {owner && (
+          <button type="button" className="sh-ghost sh-wide" onClick={() => useQuiz.setState({ screen: "command" })}>
+            <Shield className="size-4" aria-hidden /> Command Center
+          </button>
+        )}
+      </div>
     </>
   );
 }
@@ -475,6 +593,7 @@ function Quiz({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: Term; i
 
   const finish = (c: number, l: number) => {
     const st = starsFor(c, qs.length, l);
+    notePlay();
     const newStars = st ? record(lessonKey(level, s, t, i), st) : 0;
     const tickets = st ? 1 + newStars : 0;
     if (tickets) useQuiz.setState((x) => ({ tickets: x.tickets + tickets }));
@@ -614,6 +733,7 @@ function Result({ level, s, t, i, correct, total, lives, newStars, tickets, go }
             </button>
           )}
         </div>
+        {st > 0 && <QuickFeedback context={`school:${level}.${s}.${t}.${i}`} />}
       </section>
     </>
   );
@@ -875,12 +995,87 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
             <li>Games cost tickets, and tickets come from lessons, so learning comes first.</li>
             <li>Little ones learn best with a grown-up beside them.</li>
           </ul>
-          <p className="sh-tip-note">Progress is saved on this phone. Each child can use their own phone or browser.</p>
+          <p className="sh-tip-note">Progress is saved on this phone. With a free account it is also saved online, so it follows your child to another phone.</p>
         </div>
+        <Account />
+        <InstallButton />
+        <ShareQuizyButton variant="card" title="Tell other parents" />
+        <QuickFeedback context="school:parents" />
         <button type="button" className="sh-ghost sh-wide" onClick={() => go({ k: "classes" })}>
           Change class
         </button>
       </section>
     </>
+  );
+}
+
+/* ---------------- Account ---------------- */
+
+function Account() {
+  const { user, pending } = useQuizSession();
+  if (pending) return null;
+  return (
+    <div className="sh-account">
+      <UserRound className="size-6" aria-hidden />
+      {user ? (
+        <div>
+          <b>Progress saved online</b>
+          <p>Signed in as {user.email}. Stars and lessons follow this account to any phone.</p>
+          <button type="button" className="sh-link" onClick={() => void signOut()}>
+            Sign out
+          </button>
+        </div>
+      ) : (
+        <div>
+          <b>Save progress online</b>
+          <p>Create a free account so your child's stars and lessons are kept safe, even on another phone.</p>
+          <a className="sh-cta sh-account-btn" href="/login">
+            Sign in or create an account
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Help ---------------- */
+
+const HELP: [string, string][] = [
+  ["How do lessons work?", "Pick a subject from the house, then a term and a week. Read what the lesson is about, then answer 8 questions. You have 3 hearts: a wrong answer loses one. The last lesson of each term is a Term challenge with 12 questions from the whole term."],
+  ["Stars and tickets", "Get almost everything right for 3 stars. Finishing a lesson gives 1 game ticket, plus 1 for every new star. Spend tickets on the games in Play time."],
+  ["Help with reading", "Tap 🔊 Read it to me to hear the question and the answers. You can also tap any single word to hear just that word. For Pre-nursery and Nursery 1, questions are read aloud by themselves."],
+  ["Say it right", "The green door is the pronunciation corner. Hear a word, hear it slowly beat by beat, then say it into the microphone. On some phones the microphone check isn't available; tap I said it! instead."],
+  ["Which class should I choose?", "Choose the class your child is in now. Lessons follow the Nigerian curriculum week by week for First, Second and Third term. You can change class any time from the parents' page."],
+  ["Saving progress", "Progress is kept on this phone. To keep it safe and use it on another phone, create a free account from the parents' page."],
+  ["Install it like an app", "On Android, tap Add School at Home to this device when you see it, or use the browser menu and choose Add to Home screen. On iPhone, tap Share, then Add to Home Screen."],
+];
+
+function SchoolHelp({ onClose }: { onClose: () => void }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="sh-help" role="dialog" aria-modal="true" aria-label="Help">
+      <div className="sh-help-card">
+        <div className="sh-help-top">
+          <h2>How School at Home works</h2>
+          <button type="button" className="sh-back" onClick={onClose} aria-label="Close help">
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        <ul>
+          {HELP.map(([q, a], i) => (
+            <li key={q}>
+              <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+                {q}
+              </button>
+              {open === i && <p>{a}</p>}
+            </li>
+          ))}
+        </ul>
+        <a className="sh-help-wa" href={WHATSAPP_LINK} target="_blank" rel="noreferrer">
+          <MessageCircle className="size-5" aria-hidden /> Parents: chat with us on WhatsApp
+        </a>
+        <QuickFeedback context="school:help" />
+      </div>
+    </div>
   );
 }

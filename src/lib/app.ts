@@ -146,9 +146,15 @@ const CONFIGS: Record<AppId, AppConfig> = {
     academy: false,
     jungle: false,
     shareText: "School at Home – free lessons for every week of the school year, Pre-nursery to Year 5",
-    siteUrl: "",
+    siteUrl: "https://school.promisevisuals.com",
     fontsHref: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap",
-    shareMessages: [],
+    shareMessages: [
+      "🏠📚 Schools are on break, but learning doesn't have to stop! School at Home has free lessons for every week of the term (English, Maths, Basic Science and Social Studies) from Pre-nursery to Year 5. A little learning every day, then play time. 🎈",
+      "🗳️🌙 With the elections, Ramadan, Easter and Sallah, our children will be home for weeks. School at Home keeps them learning: short daily lessons that follow the Nigerian curriculum, week by week. Free, no ads. 💛",
+      "🗣️ Does your child struggle to read or pronounce words? On School at Home every question can be read aloud, any word can be tapped to hear it, and the “Say it right” corner helps them practise. Free for every child. ⭐",
+      "🎟️ My child earns game tickets by finishing lessons on School at Home, so the games come after the learning! Pre-nursery to Year 5, all three terms. Try it with your little ones. 🌟",
+      "👩🏾‍🏫 Parents, here's something useful for the holidays: School at Home. Pick your child's class and follow the lessons week by week, First, Second and Third term. Fifteen minutes a day makes a big difference. 📖",
+    ],
   },
 };
 

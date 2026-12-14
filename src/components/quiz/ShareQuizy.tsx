@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, Heart, MessageCircle, Send, Share2, ThumbsUp, X } from "lucide-react";
-import { APP, IS_KINGS } from "@/lib/app";
+import { APP, IS_KINGS, IS_SCHOOL } from "@/lib/app";
 
 export const QUIZY_URL = APP.siteUrl;
 /** Shared links carry ?ref=share so the Command Center can count visitors who came from a share. */
@@ -43,7 +43,7 @@ export function ShareQuizyButton({ variant = "icon", title, note }: { variant?: 
     setStatus("");
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: IS_KINGS ? APP.name : "Quizy: a free learning adventure for kids", text: next, url: SHARE_URL });
+        await navigator.share({ title: IS_KINGS ? APP.name : IS_SCHOOL ? "School at Home: free lessons for every week of the term" : "Quizy: a free learning adventure for kids", text: next, url: SHARE_URL });
         setStatus(`Thank you for sharing ${APP.name}! 💛`);
         return;
       } catch (error) {
@@ -72,7 +72,7 @@ export function ShareQuizyButton({ variant = "icon", title, note }: { variant?: 
             {title ?? "Share the adventure"}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            {note ?? (IS_KINGS ? "Know someone who'd love a Bible quiz? Send it to family, friends and your Sunday school class. It's free, with no ads." : "Know a little explorer who'd love Quizy? Send it to friends and family. It's free, with no ads.")}
+            {note ?? (IS_KINGS ? "Know someone who'd love a Bible quiz? Send it to family, friends and your Sunday school class. It's free, with no ads." : IS_SCHOOL ? "Know a parent whose children are home from school? Send them School at Home. It's free, with no ads." : "Know a little explorer who'd love Quizy? Send it to friends and family. It's free, with no ads.")}
           </p>
           <button
             type="button"

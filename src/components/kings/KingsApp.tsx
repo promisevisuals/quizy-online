@@ -37,6 +37,7 @@ import { seasonTwoKey, seasonTwoPass, seasonTwoSeconds, useQuiz } from "@/lib/qu
 import { PAINTINGS, paintingUrl, sceneFallback } from "@/lib/kings-art";
 import { ADVANCED_MODES, lands, speak, stopSpeak, todayKey, weekKey, type Age, type Difficulty, type PlayItem } from "@/lib/quiz/logic";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
+import { startEngagement } from "@/lib/quiz/engage";
 import { CloudSync } from "@/components/quiz/CloudSync";
 import { HelpMap } from "@/components/quiz/HelpMap";
 import { ShareQuizyButton } from "@/components/quiz/ShareQuizy";
@@ -183,7 +184,10 @@ export function KingsApp() {
   const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
 
   useEffect(() => {
-    const t = window.setTimeout(trackVisit, 800);
+    const t = window.setTimeout(() => {
+      trackVisit();
+      startEngagement();
+    }, 800);
     return () => window.clearTimeout(t);
   }, []);
 

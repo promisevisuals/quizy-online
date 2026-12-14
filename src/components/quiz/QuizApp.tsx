@@ -33,6 +33,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { ShareQuizyButton } from "@/components/quiz/ShareQuizy";
 import { acknowledgeMessage, listMessages, signOut, trackVisit, useQuizSession, type PublicFlags, type QuizMessage } from "@/lib/quiz/cloud";
+import { startEngagement } from "@/lib/quiz/engage";
 import {
   ADVANCED_MODES,
   BADGES,
@@ -109,7 +110,10 @@ export function QuizApp() {
   const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
 
   useEffect(() => {
-    const t = window.setTimeout(trackVisit, 800);
+    const t = window.setTimeout(() => {
+      trackVisit();
+      startEngagement();
+    }, 800);
     return () => window.clearTimeout(t);
   }, []);
 

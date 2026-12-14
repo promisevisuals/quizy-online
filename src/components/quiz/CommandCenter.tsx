@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Activity, Mail, MessageSquare, Settings2, ShieldCheck, Users } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { commandCall, grantAdmin, listAdmins, listFeedback, revokeAdmin, type AdminList, loadFeedbackReport, loadTraffic, type FeedbackReport, useQuizSession, type CommandSettings, type CommandSummary, type CommandUser, type Traffic } from "@/lib/quiz/cloud";
-import { APP, IS_KINGS } from "@/lib/app";
+import { commandCall, grantAdmin, listAdmins, listFeedback, revokeAdmin, type AdminList, loadEngagement, loadFeedbackReport, loadTraffic, type Engagement, type FeedbackReport, useQuizSession, type CommandSettings, type CommandSummary, type CommandUser, type Traffic } from "@/lib/quiz/cloud";
+import { APP, APP_ID, IS_KINGS, IS_SCHOOL } from "@/lib/app";
 
 const TEMPLATES: Record<string, [string, string]> = {
   praise: [
@@ -136,7 +136,7 @@ export function CommandCenter() {
           </div>
         ))}
       </div>
-      <TrafficPanel />
+      <UsagePanels />
       </>
       )}
       {tab === "team" && <AdminsPanel />}
@@ -193,7 +193,7 @@ export function CommandCenter() {
             subject,
             message: body,
             email_requested: true,
-            sender_name: IS_KINGS ? "King's Bible Quest" : "Quizy Expedition Commander",
+            sender_name: IS_KINGS ? "King's Bible Quest" : IS_SCHOOL ? "School at Home" : "Quizy Expedition Commander",
           })
             .then((result) => {
               setBody("");
@@ -340,14 +340,125 @@ export function CommandCenter() {
   );
 }
 
-function TrafficPanel() {
+const USAGE_APPS = [
+  { id: "quizy", name: "Quizy" },
+  { id: "kings", name: "King's Bible Quest" },
+  { id: "school", name: "School at Home" },
+] as const;
+
+/** Visitors and real use for any of the three apps, switchable from one Command Center. */
+function UsagePanels() {
+  const [app, setApp] = useState<string>(APP_ID);
+  return (
+    <>
+      <div className="cc-card">
+        <h3 className="font-extrabold">Which app?</h3>
+        <div className="mt-2 flex flex-wrap gap-2" role="tablist">
+          {USAGE_APPS.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              role="tab"
+              aria-selected={app === a.id}
+              onClick={() => setApp(a.id)}
+              className={`min-h-10 rounded-2xl border px-3 text-sm font-extrabold ${app === a.id ? "border-primary bg-primary text-primary-fg" : "border-line bg-surface-2"}`}
+            >
+              {a.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <TrafficPanel key={`t-${app}`} app={app} />
+      <EngagementPanel key={`e-${app}`} app={app} />
+    </>
+  );
+}
+
+function EngagementPanel({ app }: { app: string }) {
+  const [e, setE] = useState<Engagement | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    loadEngagement(app)
+      .then(setE)
+      .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : "Time-spent counts are unavailable"));
+  }, [app]);
+  const series = e?.series ?? [];
+  const max = Math.max(1, ...series.map((d) => d.visitors));
+  const justLooked = e ? Math.max(0, e.visitors_7d - e.active_7d) : 0;
+  const lessonWord = app === "school" ? "Lessons finished" : "Rounds and games";
+  return (
+    <div className="cc-card">
+      <h3 className="font-extrabold">Real use: who actually played</h3>
+      <p className="mt-1 text-sm text-muted">
+        “Really used it” means at least 2 minutes of tapping in a day, or finishing at least one {app === "school" ? "lesson" : "round or game"}. Counting started 14 December 2026.
+      </p>
+      {error ? (
+        <p className="mt-2 text-sm text-muted">{error}</p>
+      ) : !e ? (
+        <p className="mt-2 text-sm text-muted">Counting…</p>
+      ) : (
+        <>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {(
+              [
+                ["Really used it today", e.active_today],
+                ["Really used it, 7 days", e.active_7d],
+                ["Only looked, 7 days", justLooked],
+                ["Came back on 2+ days", e.returning_7d],
+                ["Minutes today", e.minutes_today],
+                ["Minutes, 7 days", e.minutes_7d],
+                ["Average minutes a day", e.avg_minutes_7d],
+                [`${lessonWord}, 7 days`, e.plays_7d],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="rounded-2xl border border-line bg-surface-2 p-3">
+                <p className="text-xs font-extrabold uppercase tracking-wide text-muted">{label}</p>
+                <p className="font-display text-2xl font-semibold">{value ?? 0}</p>
+              </div>
+            ))}
+          </div>
+          <h4 className="mt-4 text-sm font-extrabold">Time spent per device, last 7 days</h4>
+          <ul className="mt-2 grid gap-1 text-sm">
+            {(
+              [
+                ["Under 1 minute", e.bands_7d.under_1],
+                ["1 to 5 minutes", e.bands_7d.m1_5],
+                ["5 to 15 minutes", e.bands_7d.m5_15],
+                ["15 to 60 minutes", e.bands_7d.m15_60],
+                ["Over an hour", e.bands_7d.over_60],
+              ] as const
+            ).map(([label, n]) => (
+              <li key={label} className="flex justify-between rounded-xl bg-surface-2 px-3 py-1.5">
+                <span>{label}</span>
+                <b>{n}</b>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex h-32 items-end gap-1" role="img" aria-label="Visitors and real users per day for the last 14 days">
+            {series.map((d) => (
+              <div key={d.day} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end" title={`${d.day}: ${d.visitors} visitors, ${d.active} really used it, ${d.minutes} minutes`}>
+                <span className="text-[10px] font-bold text-muted">{d.active || ""}</span>
+                <span className="relative w-full max-w-7 rounded-t-md bg-line" style={{ height: `${Math.max(3, (d.visitors / max) * 100)}%` }}>
+                  <span className="absolute inset-x-0 bottom-0 rounded-t-md bg-good" style={{ height: `${d.visitors ? (Math.min(d.active, d.visitors) / d.visitors) * 100 : 0}%` }} />
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted">Grey bars are all visitors per day; the green part is those who really used it.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function TrafficPanel({ app = APP_ID }: { app?: string }) {
   const [t, setT] = useState<Traffic | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    loadTraffic()
+    loadTraffic(app)
       .then(setT)
       .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : "Visitor counts are unavailable"));
-  }, []);
+  }, [app]);
   const series = t?.series ?? [];
   const max = Math.max(1, ...series.map((d) => d.visitors));
   return (
