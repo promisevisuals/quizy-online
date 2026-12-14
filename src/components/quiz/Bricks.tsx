@@ -21,7 +21,7 @@ import {
 } from "@/lib/quiz/bricks";
 import { sfx } from "@/lib/quiz/sfx";
 import { useQuiz } from "@/lib/quiz/store";
-import { GameStage } from "@/components/quiz/GameStage";
+import { GameStage, SCHOOL } from "@/components/quiz/GameStage";
 import { LevelChoice, MadeBy, NoTickets, TicketCount, TicketHint, useTicket } from "@/components/quiz/FunGameKit";
 
 const START: Record<ArcadeLevel, { level: number; ghost: boolean; blurb: string }> = {
@@ -184,9 +184,9 @@ export function Bricks() {
     const bw = cell * COLS;
     ctx.clearRect(0, 0, w, h);
     // board
-    ctx.fillStyle = "#1d2a3a";
+    ctx.fillStyle = SCHOOL() ? "#130f45" : "#1d2a3a";
     ctx.fillRect(0, 0, bw, h);
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.strokeStyle = SCHOOL() ? "rgba(150,130,255,0.16)" : "rgba(255,255,255,0.06)";
     ctx.lineWidth = 1;
     for (let x = 1; x < COLS; x++) {
       ctx.beginPath();
@@ -232,16 +232,16 @@ export function Bricks() {
     // side panel
     const px = bw + cell * 0.4;
     const pw = cell * (PANEL - 0.4);
-    ctx.fillStyle = "#fff8ea";
+    ctx.fillStyle = SCHOOL() ? "#2a2190" : "#fff8ea";
     roundRect(ctx, px, 0, pw, h, cell * 0.4);
     ctx.fill();
-    ctx.fillStyle = "#6d5c43";
+    ctx.fillStyle = SCHOOL() ? "#cfc9ff" : "#6d5c43";
     ctx.font = `800 ${Math.round(cell * 0.45)}px Nunito, system-ui, sans-serif`;
     ctx.textAlign = "center";
     const cx = px + pw / 2;
     ctx.fillText("HOLD", cx, cell * 0.75);
     if (g.hold) mini(ctx, g.hold, cx, cell * 1.9, cell * 0.7, g.canHold ? 1 : 0.35);
-    ctx.fillStyle = "#6d5c43";
+    ctx.fillStyle = SCHOOL() ? "#cfc9ff" : "#6d5c43";
     ctx.fillText("NEXT", cx, cell * 3.6);
     g.queue.slice(0, 3).forEach((k, i) => mini(ctx, k, cx, cell * (4.8 + i * 2.1), cell * (i === 0 ? 0.7 : 0.55), 1));
     const rows: [string, string][] = [
@@ -251,10 +251,10 @@ export function Bricks() {
     ];
     rows.forEach(([label, value], i) => {
       const y = cell * (11.6 + i * 2.6);
-      ctx.fillStyle = "#6d5c43";
+      ctx.fillStyle = SCHOOL() ? "#cfc9ff" : "#6d5c43";
       ctx.font = `800 ${Math.round(cell * 0.42)}px Nunito, system-ui, sans-serif`;
       ctx.fillText(label, cx, y);
-      ctx.fillStyle = "#2a2416";
+      ctx.fillStyle = SCHOOL() ? "#ffffff" : "#2a2416";
       ctx.font = `800 ${Math.round(cell * (value.length > 6 ? 0.62 : 0.8))}px Nunito, system-ui, sans-serif`;
       ctx.fillText(value, cx, y + cell * 0.95);
     });

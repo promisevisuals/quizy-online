@@ -2,6 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft } from "lucide-react";
 
+/** True inside School at Home, which gives the games its own dark-purple look. */
+export const SCHOOL = () => typeof document !== "undefined" && document.documentElement.dataset.app === "school";
+
 /**
  * Full-screen frame for the side games: a slim bar on top (back, title, stats)
  * and the game filling the rest of the screen, on phones and laptops alike.
@@ -41,7 +44,7 @@ export function GameStage({
       <div className={full ? "game-stage-bar is-full" : "game-stage-bar"}>
         <button type="button" onClick={onBack} className="game-back" aria-label="Back to the trail">
           <ArrowLeft className="size-4" aria-hidden />
-          <span className={heading ? "hidden sm:inline" : ""}>Trail</span>
+          <span className={heading ? "hidden sm:inline" : ""}>{SCHOOL() ? "Back" : "Trail"}</span>
         </button>
         {heading ?? <h2 className="truncate font-display text-lg font-semibold sm:text-xl">{title}</h2>}
         <div className="ml-auto flex min-w-0 items-center gap-2 text-right text-xs font-extrabold text-muted sm:text-sm">{stats}</div>

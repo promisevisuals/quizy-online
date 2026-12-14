@@ -42,6 +42,7 @@ import { Match3 } from "@/components/quiz/Match3";
 import { MemoryMatch } from "@/components/quiz/MemoryMatch";
 import { WordSnake } from "@/components/quiz/WordSnake";
 import { Whot } from "@/components/quiz/Whot";
+import { LabelLab } from "@/components/quiz/LabelLab";
 
 type View =
   | { k: "home" }
@@ -97,6 +98,7 @@ const GAMES = [
   { id: "memory", name: "Memory Match", art: "/art/games/memory.svg", note: "Find the pairs" },
   { id: "bricks", name: "Brick Drop", art: "/art/games/bricks.svg", note: "Clear the rows" },
   { id: "whot", name: "WHOT!", art: "/art/games/whot.svg", note: "The Naija card game" },
+  { id: "label", name: "Label Lab", art: "/art/games/label.svg", note: "Label the body, plants and more" },
 ] as const;
 type GameId = (typeof GAMES)[number]["id"];
 const GAME_IDS = GAMES.map((g) => g.id) as readonly string[];
@@ -353,6 +355,7 @@ export function SchoolApp() {
             {screen === "memory" && <MemoryMatch />}
             {screen === "bricks" && <Bricks />}
             {screen === "whot" && <Whot />}
+            {screen === "label" && <LabelLab />}
           </div>
         </div>
       </main>

@@ -23,7 +23,7 @@ import {
   type Tile,
 } from "@/lib/quiz/snake";
 import { useQuiz } from "@/lib/quiz/store";
-import { GameStage } from "@/components/quiz/GameStage";
+import { GameStage, SCHOOL } from "@/components/quiz/GameStage";
 
 type Phase = "ready" | "playing" | "oops" | "word" | "over";
 
@@ -127,7 +127,7 @@ export function WordSnake() {
     // board: soft checker grass
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#f3f9e7" : "#e8f3d6";
+        ctx.fillStyle = SCHOOL() ? ((x + y) % 2 === 0 ? "#6cc24f" : "#5fb444") : (x + y) % 2 === 0 ? "#f3f9e7" : "#e8f3d6";
         ctx.fillRect(x * cell, y * cell, cell, cell);
       }
     }

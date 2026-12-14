@@ -3881,3 +3881,53 @@ html[data-app="school"] { --hx-panel: linear-gradient(160deg, rgba(74, 62, 196, 
 @keyframes hx-pop { from { opacity: 0; transform: scale(0.7) translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sh-gate-logo, .sh-gate-girl { animation: none; } }
 .sh-gate .sh-gate-credit, .sh-gate .sh-gate-credit * { color: #d6d2ff; } .sh-gate .sh-gate-credit { background: rgba(255, 255, 255, 0.08); }
+
+/* ===== School at Home: game room look (dark purple frames, bubbly titles) ===== */
+html[data-app="school"] .game-stage {
+  --color-bg: #17125a;
+  --color-surface: #2a2190;
+  --color-surface-2: #352a9e;
+  --color-fg: #ffffff;
+  --color-muted: #cfc9ff;
+  --color-primary: #7b4dff;
+  --color-primary-fg: #ffffff;
+  --color-gold: #ffc83d;
+  --color-gold-fg: #2b1d00;
+  --color-line: rgba(160, 165, 255, 0.45);
+  --color-good: #3fd46a;
+  --color-bad: #ff5d7a;
+  background: radial-gradient(900px 600px at 50% -10%, #3d2db8 0, transparent 65%), linear-gradient(180deg, #221a7a 0, #120e48 100%);
+  color: #fff;
+}
+html[data-app="school"] .game-stage-bar { gap: 0.5rem; }
+html[data-app="school"] .game-stage-bar > h2 {
+  flex: 1; min-width: 0; text-align: center; font-size: clamp(1.45rem, 6vw, 2rem); font-weight: 700; line-height: 1.05; letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #fff6a8 0%, #ffd23a 45%, #ff9a1a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #4b1fa3) drop-shadow(0 -1.5px 0 #4b1fa3) drop-shadow(2px 0 0 #4b1fa3) drop-shadow(-2px 0 0 #4b1fa3) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.4));
+  padding: 0.1rem 0.2rem;
+}
+html[data-app="school"] .game-back { border: 1.5px solid var(--color-line); background: rgba(255, 255, 255, 0.1); color: #fff; border-radius: 999px; min-height: 2.6rem; }
+html[data-app="school"] .game-stage-bar .ml-auto { margin-left: 0; color: #fff; }
+html[data-app="school"] .game-stage-bar .ml-auto > * { border-radius: 999px; }
+html[data-app="school"] .game-stage .snake-card, html[data-app="school"] .game-stage .whot-setup, html[data-app="school"] .game-stage .lab-start {
+  background: linear-gradient(160deg, rgba(74, 62, 196, 0.96), rgba(38, 30, 128, 0.96)); border: 2px solid rgba(170, 175, 255, 0.55); color: #fff; box-shadow: 0 0 0 4px rgba(123, 77, 255, 0.2), 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+html[data-app="school"] .game-stage .arcade-levels { background: rgba(255, 255, 255, 0.08); border-color: var(--color-line); }
+html[data-app="school"] .game-stage .arcade-levels button[aria-pressed="true"], html[data-app="school"] .game-stage .arcade-levels .is-on { background: linear-gradient(90deg, #8f5cff, #5b3fe0); color: #fff; }
+html[data-app="school"] .game-stage .arcade-levels button.is-active { background: linear-gradient(90deg, #8f5cff, #5b3fe0); color: #fff; box-shadow: 0 0 12px rgba(143, 92, 255, 0.55); }
+html[data-app="school"] .game-stage .memory-back { background: radial-gradient(circle at 50% 35%, #8f5cff, #5b2fd0 70%); border: 3px solid #ffc83d; box-shadow: 0 4px 0 #3a1d9a, 0 0 12px rgba(143, 92, 255, 0.45); font-size: 0; }
+html[data-app="school"] .game-stage .memory-back::after { content: "♛"; font-size: clamp(1.8rem, 8vw, 2.6rem); color: #e6d7ff; text-shadow: 0 2px 0 #3a1d9a; }
+html[data-app="school"] .game-stage .memory-face { border: 3px solid #ffc83d; background: linear-gradient(180deg, #fff8e1, #ffe7a8); color: #2a1d00; box-shadow: 0 4px 0 #c98a1a; }
+html[data-app="school"] .game-stage .memory-card.is-matched .memory-face { border-color: #3fd46a; background: linear-gradient(180deg, #eafff0, #bff2cf); }
+html[data-app="school"] .game-stage .bounce-levels button { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: var(--color-line); }
+html[data-app="school"] .game-stage .bounce-levels button.is-active { background: linear-gradient(160deg, #ffd23a, #ff9a1a); color: #2b1d00; border-color: #fff3a0; }
+html[data-app="school"] .game-stage .bounce-levels button.is-boss { background: rgba(255, 93, 122, 0.25); border-color: #ff5d7a; }
+html[data-app="school"] .game-stage .lab-board { background: radial-gradient(120% 90% at 40% 30%, #2f3fb0 0, #1b1870 70%); box-shadow: 0 0 0 2px var(--color-line), 0 10px 26px rgba(0, 0, 0, 0.35); }
+html[data-app="school"] .game-stage .whot-table { box-shadow: 0 0 0 4px #8a5a2b, 0 0 0 7px #5c3a18, 0 14px 30px rgba(0, 0, 0, 0.45); }
+html[data-app="school"] .game-stage .bricks-board, html[data-app="school"] .game-stage .snake-board { box-shadow: 0 0 0 3px #8f5cff, 0 0 22px rgba(143, 92, 255, 0.55); border-radius: 1rem; }
+html[data-app="school"] .game-stage .game-icon-btn, html[data-app="school"] .game-stage .bricks-pad button, html[data-app="school"] .game-stage .bounce-pad button { background: radial-gradient(circle at 50% 35%, #8f5cff, #4b2fc0); color: #fff; border: 2px solid rgba(220, 210, 255, 0.7); box-shadow: 0 4px 0 #2e1a86, 0 0 12px rgba(143, 92, 255, 0.4); }
+html[data-app="school"] .game-stage .match-boosters button { background: radial-gradient(circle at 50% 35%, #8f5cff, #4b2fc0); color: #fff; border: 2px solid rgba(220, 210, 255, 0.7); }
+html[data-app="school"] .game-stage-bar { flex-wrap: wrap; row-gap: 0.25rem; }
+html[data-app="school"] .game-stage-bar > h2 { flex: 1 0 auto; overflow: visible; text-overflow: clip; white-space: nowrap; }
+html[data-app="school"] .game-stage-bar .ml-auto { flex: 0 1 auto; justify-content: flex-end; }
+html[data-app="school"] .game-stage-bar .ml-auto { margin-left: auto; }
