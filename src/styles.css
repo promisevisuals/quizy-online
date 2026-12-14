@@ -3591,3 +3591,10 @@ html[data-app="school"] body {
 .sh-help li p { padding: 0 0.9rem 0.85rem; color: #38425f; }
 .sh-help-wa { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 1rem; font-weight: 700; color: #17713f; }
 html[data-app="school"] .sh-root .rounded-card, html[data-app="school"] .sh-root .rounded-2xl.border { border-radius: 1rem; }
+.sh-install { display: flex; gap: 0.8rem; align-items: flex-start; margin: 0.2rem 0 1rem; padding: 0.9rem; border-radius: 1.2rem; background: var(--sh-paper); border: 3px solid var(--sh-roof); box-shadow: 0 4px 0 var(--sh-roof-dk); }
+.sh-install img { flex: none; border-radius: 0.9rem; }
+.sh-install-text b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; line-height: 1.15; }
+.sh-install-text p { margin-top: 0.2rem; color: #38425f; font-size: 0.95rem; }
+.sh-install-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-top: 0.6rem; }
+.sh-install-actions .sh-cta { min-height: 2.8rem; font-size: 1.05rem; }
+.sh-welcome .sh-install { margin-top: 1rem; }

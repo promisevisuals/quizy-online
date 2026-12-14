@@ -12,7 +12,7 @@ import { CloudSync } from "@/components/quiz/CloudSync";
 import { CommandCenter } from "@/components/quiz/CommandCenter";
 import { QuickFeedback } from "@/components/quiz/QuickFeedback";
 import { ShareQuizyButton } from "@/components/quiz/ShareQuizy";
-import { Inbox, InstallButton } from "@/components/quiz/QuizApp";
+import { Inbox } from "@/components/quiz/QuizApp";
 import { useQuiz } from "@/lib/quiz/store";
 import { sfx } from "@/lib/quiz/sfx";
 import type { SQ } from "@/lib/school/core";
@@ -63,6 +63,89 @@ const GAMES = [
 ] as const;
 type GameId = (typeof GAMES)[number]["id"];
 const GAME_IDS = GAMES.map((g) => g.id) as readonly string[];
+
+/* Install: Chrome fires beforeinstallprompt once, soon after the page loads, so it is caught here at
+   start-up (not when a screen mounts) and offered at the top of the home screen. */
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> };
+let installEvent: InstallEvent | null = null;
+const installListeners = new Set<() => void>();
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installEvent = e as InstallEvent;
+    installListeners.forEach((f) => f());
+  });
+  window.addEventListener("appinstalled", () => {
+    installEvent = null;
+    installListeners.forEach((f) => f());
+  });
+}
+const isStandalone = () =>
+  typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+const isIos = () => typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+function InstallBanner({ always = false }: { always?: boolean }) {
+  const [, setTick] = useState(0);
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return !always && Number(localStorage.getItem("school-install-later") ?? 0) > Date.now();
+    } catch {
+      return false;
+    }
+  });
+  const [iosHelp, setIosHelp] = useState(false);
+  useEffect(() => {
+    const f = () => setTick((t) => t + 1);
+    installListeners.add(f);
+    return () => {
+      installListeners.delete(f);
+    };
+  }, []);
+  if (hidden || isStandalone()) return null;
+  const canPrompt = !!installEvent;
+  if (!canPrompt && !isIos()) return null;
+  const later = () => {
+    try {
+      localStorage.setItem("school-install-later", String(Date.now() + 3 * 864e5));
+    } catch {
+      /* private mode */
+    }
+    setHidden(true);
+  };
+  return (
+    <div className="sh-install" role="region" aria-label="Install School at Home">
+      <img src="/icons/school-192.png" alt="" width={52} height={52} />
+      <div className="sh-install-text">
+        <b>Add School at Home to your phone</b>
+        {iosHelp ? (
+          <p>Tap the Share button <span aria-hidden>⎋</span> at the bottom of Safari, then choose “Add to Home Screen”.</p>
+        ) : (
+          <p>It opens like an app from your home screen, with no app store needed.</p>
+        )}
+        <div className="sh-install-actions">
+          <button
+            type="button"
+            className="sh-cta"
+            onClick={() => {
+              if (installEvent) {
+                void installEvent.prompt();
+                installEvent = null;
+                setTick((t) => t + 1);
+              } else setIosHelp(true);
+            }}
+          >
+            {canPrompt ? "Install" : "Show me how"}
+          </button>
+          {!always && (
+            <button type="button" className="sh-link" onClick={later}>
+              Not now
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -292,6 +375,7 @@ function Welcome() {
         <MiniHouse />
       </div>
       <h1 className="sh-title">School at Home</h1>
+      <InstallBanner />
       <p className="sh-lead">Lessons for every week of the school year, from Pre-nursery to Year 5. A little learning every day, then play time.</p>
       <label className="sh-field">
         <span>What is your first name?</span>
@@ -376,6 +460,7 @@ function Home({ name, level, go, onHelp }: { name: string; level: LevelId; go: (
           <CircleHelp className="size-5" aria-hidden />
         </button>
       </TopBar>
+      <InstallBanner />
       <section className="sh-hello">
         <p className="sh-hello-hi">
           {greeting()}, {name || "friend"}!
@@ -451,7 +536,6 @@ function Home({ name, level, go, onHelp }: { name: string; level: LevelId; go: (
         <Share2 className="size-4" aria-hidden />
       </button>
       <div className="sh-extras">
-        <InstallButton />
         <Inbox />
         {owner && (
           <button type="button" className="sh-ghost sh-wide" onClick={() => useQuiz.setState({ screen: "command" })}>
@@ -998,7 +1082,7 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
           <p className="sh-tip-note">Progress is saved on this phone. With a free account it is also saved online, so it follows your child to another phone.</p>
         </div>
         <Account />
-        <InstallButton />
+        <InstallBanner always />
         <ShareQuizyButton variant="card" title="Tell other parents" />
         <QuickFeedback context="school:parents" />
         <button type="button" className="sh-ghost sh-wide" onClick={() => go({ k: "classes" })}>
