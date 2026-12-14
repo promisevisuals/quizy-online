@@ -4,7 +4,7 @@
  */
 import bibleBlurbs from "@/data/bible-blurbs.json";
 
-export type AppId = "quizy" | "kings";
+export type AppId = "quizy" | "kings" | "school";
 
 function readId(): AppId {
   let raw: unknown;
@@ -13,11 +13,12 @@ function readId(): AppId {
   } catch {
     raw = undefined;
   }
-  return raw === "kings" ? "kings" : "quizy";
+  return raw === "kings" ? "kings" : raw === "school" ? "school" : "quizy";
 }
 
 export const APP_ID: AppId = readId();
 export const IS_KINGS = APP_ID === "kings";
+export const IS_SCHOOL = APP_ID === "school";
 
 type AppConfig = {
   id: AppId;
@@ -122,6 +123,32 @@ const CONFIGS: Record<AppId, AppConfig> = {
       "🎄✝️ Christmas and Easter are here in King's Bible Quest! Play the Christmas Story and the Easter Story, plus Bible Families (who married whom?) and Why, When & Where. Free for the whole family. 🙏",
       "🎮 Learn the Word and play! Score 7 out of 10 in King's Bible Quest to win game tickets for Brick Drop, WHOT!, Dannyland and Bouncy Ball. Daily Manna and a weekly challenge too. 📖",
     ],
+  },
+  school: {
+    id: "school",
+    name: "School at Home",
+    tagline: "A little learning every day",
+    mark: "/icons/school-192.png",
+    icon180: "/icons/school-180.png",
+    icon192: "/icons/school-192.png",
+    themeColor: "#5B5FD6",
+    gateLine: "Welcome home",
+    gateNote: "Opening the door… tap to enter",
+    playerLabel: "First name",
+    playerFallback: "Friend",
+    trailTitle: "Lessons",
+    landWord: "lesson",
+    landsWord: "lessons",
+    banner: "",
+    ages: { young: "Nursery", old: "Primary", youngNote: "Pre-nursery to Nursery 2.", oldNote: "Year 1 to Year 5." },
+    blurbs: QUIZY_BLURBS,
+    learningGames: true,
+    academy: false,
+    jungle: false,
+    shareText: "School at Home – free lessons for every week of the school year, Pre-nursery to Year 5",
+    siteUrl: "",
+    fontsHref: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap",
+    shareMessages: [],
   },
 };
 

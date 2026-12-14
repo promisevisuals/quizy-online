@@ -254,14 +254,15 @@ export function grokExtensionsHeadTags(projectId = readGrokProjectId()) {
   return tags;
 }
 
-/** King's Bible Quest builds (VITE_APP_ID=kings) use their own site card and icons. */
-function isKingsBuild() {
-  return String(process.env?.VITE_APP_ID ?? "") === "kings";
+/** King's Bible Quest (VITE_APP_ID=kings) and School at Home (VITE_APP_ID=school) use their own site card and icons. */
+function appBuildId() {
+  const id = String(process.env?.VITE_APP_ID ?? "");
+  return id === "kings" || id === "school" ? id : "";
 }
 
 export function readOgSite(cwd = process.cwd()) {
   try {
-    const rel = isKingsBuild() ? OG_SITE_REL_PATH.replace(/site\.json$/, "site.kings.json") : OG_SITE_REL_PATH;
+    const rel = appBuildId() ? OG_SITE_REL_PATH.replace(/site\.json$/, `site.${appBuildId()}.json`) : OG_SITE_REL_PATH;
     const raw = readFileSync(join(cwd, rel), "utf8");
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
@@ -272,7 +273,7 @@ export function readOgSite(cwd = process.cwd()) {
 
 /** Public path of an on-disk share card, or "" if neither file exists. */
 export function ogCardPublicPath(cwd = process.cwd()) {
-  if (isKingsBuild() && existsSync(join(cwd, "public/og-kings.jpg"))) return "/og-kings.jpg";
+  if (appBuildId() && existsSync(join(cwd, `public/og-${appBuildId()}.jpg`))) return `/og-${appBuildId()}.jpg`;
   if (existsSync(join(cwd, "public/og.jpg"))) return "/og.jpg";
   if (existsSync(join(cwd, "public/og.png"))) return "/og.png";
   return "";
@@ -296,7 +297,7 @@ export function snapshotOgIdentity(cwd = process.cwd()) {
     if (siteHasCustomCard(site)) delete site.card;
     if (site.image) delete site.image;
   }
-  if (!isKingsBuild() && existsSync(join(cwd, "public/x-banner.jpg"))) {
+  if (!appBuildId() && existsSync(join(cwd, "public/x-banner.jpg"))) {
     site.banner = site.banner || "/x-banner.jpg";
   }
   return { site };

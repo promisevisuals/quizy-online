@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { QuizApp } from "@/components/quiz/QuizApp";
 import { KingsApp } from "@/components/kings/KingsApp";
-import { IS_KINGS } from "@/lib/app";
+import { SchoolApp } from "@/components/school/SchoolApp";
+import { IS_KINGS, IS_SCHOOL } from "@/lib/app";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
-  return IS_KINGS ? <KingsApp /> : <QuizApp />;
+  return IS_SCHOOL ? <SchoolApp /> : IS_KINGS ? <KingsApp /> : <QuizApp />;
 }
