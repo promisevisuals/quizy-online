@@ -4,7 +4,7 @@ import { LEVEL_NAMES, loadLevel, saveLevel, type ArcadeLevel } from "@/lib/quiz/
 import { BIG_R, H, HURT_TIME, LEVELS, WORLDS, WORLD_NAMES, crumbleAt, gateOpen, loadWorld, step, tileAt, type Carry, type Event, type World } from "@/lib/quiz/bounce";
 import { sfx } from "@/lib/quiz/sfx";
 import { useQuiz } from "@/lib/quiz/store";
-import { GameStage } from "@/components/quiz/GameStage";
+import { GameStage, SCHOOL } from "@/components/quiz/GameStage";
 import { LevelChoice, MadeBy, NoTickets, TicketCount, TicketHint, useTicket } from "@/components/quiz/FunGameKit";
 
 const LIVES: Record<ArcadeLevel, number> = { easy: 6, medium: 4, hard: 3, expert: 2 };
@@ -16,6 +16,8 @@ const BLURBS: Record<ArcadeLevel, string> = {
 };
 
 type Theme = { sky: [string, string]; hills: [string, string]; brick: string; mortar: string; top: string; glow?: string };
+/** School at Home's jungle: earthy blocks under a cliff-and-waterfall backdrop. */
+const JUNGLE: Theme = { sky: ["#5fb4f0", "#d9f1ff"], hills: ["#4f9e3c", "#3f8a33"], brick: "#9a6a3c", mortar: "#6b4424", top: "#5cc24a" };
 const THEMES: Record<1 | 2 | 3 | 4 | 5 | 6, Theme> = {
   1: { sky: ["#bfe8f5", "#f4f0d6"], hills: ["#a9d8a0", "#79c07a"], brick: "#b5462e", mortar: "#7d2a18", top: "#4cae4c" },
   2: { sky: ["#241d47", "#4b3f80"], hills: ["#3a3170", "#2b2457"], brick: "#5d6a8c", mortar: "#363f5e", top: "#7fdcef", glow: "#9be8ff" },
@@ -282,7 +284,8 @@ export function Bounce() {
     if (!ctx) return;
     const { w: cw, h: ch, tile } = size.current;
     const world = worldRef.current;
-    const theme = THEMES[world.def.world];
+    const jungle = world.def.world === 1 && SCHOOL();
+    const theme = jungle ? JUNGLE : THEMES[world.def.world];
     const b = world.ball;
     const viewW = cw / tile;
     const viewH = ch / tile;
@@ -328,8 +331,9 @@ export function Bounce() {
         ctx.stroke();
       }
     }
+    if (jungle) jungleBack(ctx, cw, ch, cx * tile, t);
     ctx.fillStyle = theme.hills[0];
-    hills(ctx, cw, ch, cx * tile * 0.2, ch * 0.62, 90, 0.9, world.def.world === 2 || world.def.world === 4);
+    if (!jungle) hills(ctx, cw, ch, cx * tile * 0.2, ch * 0.62, 90, 0.9, world.def.world === 2 || world.def.world === 4);
     ctx.fillStyle = theme.hills[1];
     hills(ctx, cw, ch, cx * tile * 0.45, ch * 0.72, 60, 1.6, world.def.world === 2 || world.def.world === 4);
 
@@ -710,6 +714,87 @@ function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
   ctx.textBaseline = "middle";
   ctx.fillText(text, x, y);
   ctx.textBaseline = "alphabetic";
+}
+
+/** Far cliffs with waterfalls, then a jungle tree line, scrolling slower than the level. */
+function jungleBack(ctx: CanvasRenderingContext2D, w: number, h: number, camX: number, t: number) {
+  const base = h * 0.78;
+  // Cliffs
+  const span = Math.max(260, w * 0.55);
+  const off = camX * 0.12;
+  const first = Math.floor(off / span) - 1;
+  for (let i = first; i <= first + Math.ceil(w / span) + 2; i++) {
+    const r = (n: number) => {
+      const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    const x = i * span - off;
+    const cw = span * (0.42 + r(1) * 0.2);
+    const top = h * (0.18 + r(2) * 0.16);
+    const g = ctx.createLinearGradient(0, top, 0, base);
+    g.addColorStop(0, "#8ea3b8");
+    g.addColorStop(1, "#5f7488");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x, base);
+    ctx.lineTo(x + cw * 0.06, top + h * 0.06);
+    ctx.lineTo(x + cw * 0.18, top + h * 0.015);
+    ctx.lineTo(x + cw * 0.5, top);
+    ctx.lineTo(x + cw * 0.82, top + h * 0.02);
+    ctx.lineTo(x + cw * 0.95, top + h * 0.07);
+    ctx.lineTo(x + cw, base);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fillRect(x + cw * 0.15, top + h * 0.08, cw * 0.06, base - top - h * 0.1);
+    ctx.fillStyle = "#4fae45";
+    for (let k = 0; k < 5; k++) {
+      ctx.beginPath();
+      ctx.ellipse(x + cw * (0.12 + k * 0.19), top + h * 0.02 + (k % 2) * 4, cw * 0.13, h * 0.03, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // A waterfall down every other cliff
+    if (i % 2 === 0) {
+      const fx = x + cw * 0.62;
+      const fw = Math.max(12, cw * 0.11);
+      const ft = top + h * 0.03;
+      const wg = ctx.createLinearGradient(fx, 0, fx + fw, 0);
+      wg.addColorStop(0, "#bfe9ff");
+      wg.addColorStop(0.5, "#ffffff");
+      wg.addColorStop(1, "#9fdcff");
+      ctx.fillStyle = wg;
+      ctx.fillRect(fx, ft, fw, base - ft);
+      ctx.fillStyle = "rgba(90,170,230,0.45)";
+      const len = base - ft;
+      for (let k = 0; k < 6; k++) {
+        const yy = ft + ((t * 140 + k * (len / 6)) % len);
+        ctx.fillRect(fx + fw * (0.15 + (k % 3) * 0.25), yy, 2, Math.min(18, base - yy));
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      for (let k = 0; k < 4; k++) {
+        ctx.beginPath();
+        ctx.arc(fx + fw * (k / 3), base - 4, fw * 0.35 + Math.sin(t * 4 + k) * 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  // Tree line
+  const step = 46;
+  const off2 = camX * 0.3;
+  const j0 = Math.floor(off2 / step) - 2;
+  const line = h * 0.66;
+  for (let layer = 0; layer < 2; layer++) {
+    ctx.fillStyle = layer === 0 ? "#2f7d34" : "#3f9a3e";
+    for (let j = j0; j <= j0 + Math.ceil(w / step) + 4; j++) {
+      const v = Math.sin(j * 91.3 + layer * 17) * 1e4;
+      const rr = v - Math.floor(v);
+      const x = j * step - off2 + layer * 23;
+      ctx.beginPath();
+      ctx.arc(x, line + layer * 18 - rr * 26, 30 + rr * 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillRect(0, line + layer * 18, w, h);
+  }
 }
 
 function hills(ctx: CanvasRenderingContext2D, w: number, h: number, offset: number, base: number, amp: number, freq: number, pointy: boolean) {
@@ -1192,6 +1277,12 @@ function drawBall(ctx: CanvasRenderingContext2D, w: World, px: number, py: numbe
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
+  if (SCHOOL()) {
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.42, y - r * 0.5, r * 0.22, r * 0.13, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.strokeStyle = "rgba(90,10,10,0.35)";
   ctx.lineWidth = Math.max(1.5, r * 0.1);
   ctx.beginPath();
