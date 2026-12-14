@@ -114,8 +114,17 @@ export function publicAppHost(hostHeader) {
  */
 export function resolvePublicHost(hostHeader) {
   return (
-    publicAppHost(process.env?.VITE_PUBLIC_HOSTNAME) || publicAppHost(hostHeader)
+    publicAppHost(process.env?.VITE_PUBLIC_HOSTNAME) || configuredVercelHost() || publicAppHost(hostHeader)
   );
+}
+
+/**
+ * A project may set VITE_PUBLIC_HOSTNAME to its own *.vercel.app address when it has no
+ * custom domain (School at Home). That is an explicit choice, so allow it for share images.
+ */
+function configuredVercelHost() {
+  const host = String(process.env?.VITE_PUBLIC_HOSTNAME ?? "").trim().toLowerCase();
+  return /^[a-z0-9-]+\.vercel\.app$/.test(host) ? host : "";
 }
 
 export function isInstallQuery(url) {
