@@ -347,6 +347,8 @@ const comprehension: Gen = () => {
 
 /** Letters named in a topic: "Letter C" → c; "Letters F and G" → f,g; "Letters Oo to Tt" → o..t. */
 export function lettersIn(topic: string): string[] {
+  const snd = topic.match(/^sounds?\s+((?:[a-z]\s*){2,})$/i);
+  if (snd) return [...new Set(snd[1]!.replace(/\s+/g, "").toLowerCase().split(""))];
   const m = topic.match(/^letters?\s+(.+?)(?:\s+with pictures)?$/i);
   if (!m) return [];
   const body = m[1]!.replace(/\b([A-Za-z])([A-Za-z])\b/g, (x, a: string, b: string) => (a.toLowerCase() === b.toLowerCase() ? a : x));
@@ -426,6 +428,72 @@ const RULES: [RegExp, Gen[]][] = [
   [/writing|composition|sentence|handwriting|paragraph|description|myself|family|school/i, [wordOrder, capitals, spelling]],
   [/\bif\b|\bwhen\b|clause|cause and effect|so\.\.\.that|same as/i, [comparative, wordOrder]],
 ];
+
+const LEARN = new Map<Gen, string>([
+  [firstSound, "Every word starts with a sound. Say the word slowly and listen to the very first sound: b-all starts with “b”, s-un starts with “s”."],
+  [letterPic, "Each letter makes a sound. Look at the picture, say its name, and listen for the first sound. That sound matches a letter."],
+  [capSmall, "Every letter has a capital (big) form and a small form: A a, B b, C c. Names and the start of a sentence use capital letters."],
+  [alphaNext, "The alphabet has 26 letters in order, from A to Z. Singing the alphabet song helps you remember which letter comes next."],
+  [rhyme, "Words rhyme when they end with the same sound: cat, hat and mat all end in “-at”. Rhymes make songs and poems fun to say."],
+  [blend, "In a blend, two consonants sit together and we hear both sounds: bl in black, st in stop, tr in tree. Say each sound quickly, one after the other."],
+  [digraph, "A digraph is two letters that make one new sound: sh in ship, ch in chair, th in thumb, ph in phone. We don't hear the two letters separately."],
+  [silent, "Some words have letters we write but don't say. The k in knife, the b in lamb and the w in write are silent."],
+  [vowelSound, "Vowel sounds can be short (cat, pen) or long (rain, tree, boat). Different spellings can make the same sound: ee in tree and ea in sea."],
+  [syllables, "A syllable is a beat in a word. Clap as you say it: ta-ble has 2 beats, ba-na-na has 3. Every syllable has a vowel sound."],
+  [stress, "In longer words one beat is said louder and longer: TA-ble, ba-NA-na, com-PU-ter. Saying the right beat louder helps people understand you."],
+  [animalSounds, "Animals and things make different sounds: a cow says moo, a dog says woof, a bee goes buzz. Listening carefully to sounds helps us learn to read."],
+  [partOfSpeech, "Words have jobs. A noun names a person, place or thing (teacher, Lagos). A verb is a doing word (run). An adjective describes (tall). An adverb tells how (quickly)."],
+  [plural, "Plural means more than one. Most words add -s (book → books). Words ending in s, x, ch or sh add -es (box → boxes). Some change completely: child → children, man → men."],
+  [article, "Use “an” before a vowel sound (an apple, an egg, an hour) and “a” before a consonant sound (a ball, a house, a uniform)."],
+  [pronoun, "Pronouns stand in for nouns so we don't repeat names: Ada → she, Musa → he, the boys → they, the dog → it. Mine, his and hers show who owns something."],
+  [pastTense, "The past tense tells what already happened. Many verbs add -ed (play → played), but some change: go → went, eat → ate, see → saw."],
+  [presentCont, "The present continuous tells what is happening now: am/is/are + -ing. She is dancing. We are reading. Double the last letter in words like run → running."],
+  [futureT, "To talk about the future, use will + verb: Tomorrow we will visit Grandma. The short form of will not is won't."],
+  [negFuture, "To say something will not happen, use will not (won't): I won't be late tomorrow."],
+  [perfect, "The present perfect uses have/has + past participle: I have eaten. She has written a letter. The past perfect uses had: We had finished before Dad came."],
+  [sinceFor, "Use “since” with a point in time (since 2019, since Monday) and “for” with a length of time (for two hours, for three days)."],
+  [pastCont, "The past continuous tells what was going on in the past: was/were + -ing. I was reading when the light went off."],
+  [modal, "Modal verbs add meaning: can (ability), could (past ability), may (permission), must (it is necessary), should (good advice), shall (offers and suggestions)."],
+  [auxiliary, "Helping (auxiliary) verbs go with other verbs: am, is, are, was, were, do, does, have, has. I am happy. Does he play? She has eaten."],
+  [capitals, "A sentence starts with a capital letter and ends with a full stop, question mark or exclamation mark. Names of people and places also start with capitals."],
+  [questionMark, "A question asks something and ends with a question mark (?): Where are you going? Questions often start with who, what, where, when, why or how."],
+  [apostrophe, "An apostrophe shows ownership: the girl's bag (one girl). For plural words ending in s, put it after the s: the boys' ball. Children's has 's because children doesn't end in s."],
+  [comparative, "To compare two things add -er or use more: big → bigger, beautiful → more beautiful. For the most of all, add -est or use most: biggest, most beautiful. Good → better → best."],
+  [advComp, "Adverbs compare too: fast → faster, carefully → more carefully, well → better."],
+  [homophone, "Homophones sound the same but have different spellings and meanings: see and sea, two and too, their and there. Read the whole sentence to choose the right one."],
+  [homograph, "Homographs are spelt the same but have different meanings: a bat (animal) and a cricket bat; bark of a dog and bark of a tree."],
+  [opposite, "Antonyms are words with opposite meanings: big and small, hot and cold, early and late."],
+  [synonym, "Synonyms are words with the same or nearly the same meaning: big and large, happy and glad, begin and start."],
+  [spelling, "Say the word slowly, break it into sounds or syllables, and picture it. Watch out for tricky parts like the “ie” in friend and the silent “d” in Wednesday."],
+  [alphaOrder, "Dictionaries list words in alphabetical order. Look at the first letter; if it's the same, look at the second letter, and so on."],
+  [wordOrder, "A sentence needs its words in the right order: who or what (subject), then the action (verb), then the rest. Emeka has two sisters."],
+  [greetings, "Good manners make people feel respected: say good morning, please, thank you, sorry and excuse me at the right time."],
+  [letters, "A formal letter (to a principal or company) has two addresses and ends “Yours faithfully”. An informal letter (to a friend) has one address and ends warmly, like “Your loving friend”."],
+  [speech, "Direct speech uses the speaker's exact words in quotation marks. Reported (indirect) speech tells what they said without quotation marks, and the tense moves back: “I am tired” → she said that she was tired."],
+  [passive, "In an active sentence the doer comes first: The boy kicked the ball. In the passive, the thing acted on comes first: The ball was kicked by the boy."],
+  [questionTag, "A question tag is a short question at the end of a sentence. A positive sentence takes a negative tag: You are coming, aren't you? A negative sentence takes a positive tag: He isn't here, is he?"],
+  [figurative, "A simile compares using like or as: as busy as a bee. A metaphor says something is something else: The classroom was a zoo (very noisy)."],
+  [intonation, "Our voice goes up and down. Questions often rise at the end, commands are firm, and statements fall at the end."],
+  [comprehension, "Read the passage carefully, then read the question. Find the sentence in the passage that answers it. The answer is usually right there in the text."],
+]);
+
+/** "This week's letters" for nursery letter lessons, made from the picture words. */
+function letterLearn(letters: string[]): string[] {
+  return letters.slice(0, 3).map((l) => {
+    const words = PIC.filter((p) => p[0][0] === l).slice(0, 3);
+    const list = words.map(([w, e]) => `${e} ${w}`).join(", ");
+    return words.length
+      ? `${l.toUpperCase()}${l}: this letter says its sound at the start of ${list}. Say the sound, then each word.`
+      : `${l.toUpperCase()}${l}: look at its shape, trace it with your finger, and find it in words around you.`;
+  });
+}
+
+/** Explanation and two worked examples for an English lesson. */
+export function englishLesson(g: number, topic: string) {
+  const ls = lettersIn(topic);
+  const learn = ls.length ? letterLearn(ls) : [...new Set(gensFor(g, topic).map((x) => LEARN.get(x)).filter((x): x is string => !!x))].slice(0, 2);
+  return { learn, examples: englishQuestions(g, [topic], 2) };
+}
 
 function gensFor(g: number, topic: string): Gen[] {
   const ls = lettersIn(topic);

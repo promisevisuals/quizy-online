@@ -25,6 +25,7 @@ import {
   allLessons,
   buildQuiz,
   isNursery,
+  lessonContent,
   lessonKey,
   levelOf,
   starsFor,
@@ -607,9 +608,11 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
   const w = weeksOf(level, s, t)[i]!;
   const nursery = isNursery(level) || level === "n2";
   const best = useSchool((st) => st.stars[lessonKey(level, s, t, i)] ?? 0);
-  const intro = w.b
+  const content = useMemo(() => lessonContent(level, s, t, i), [level, s, t, i]);
+  const termTopics = w.b ? weeksOf(level, s, t).filter((x) => !x.b).map((x) => x.t) : [];
+  const readAll = w.b
     ? `Term challenge! Twelve questions from everything you learnt in the ${TERM_NAMES[t].toLowerCase()}. You have three hearts.`
-    : `${w.t}. ${w.c.length ? "In this lesson you will: " + w.c.join(". ") + "." : ""} Then answer eight questions. You have three hearts.`;
+    : [w.t, content.note ?? "", ...content.learn, ...content.examples.map((e) => `Example: ${e.q} The answer is ${e.opts[e.a]}. ${e.exp ?? ""}`), ...content.facts.map((f) => `${f.q} ${f.a}.`)].join(" ");
   return (
     <>
       <TopBar title={sub.name} onBack={() => go({ k: "subject", s, t })} />
@@ -620,18 +623,83 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
         <h1 className="sh-lesson-title">
           <TapWords text={w.b ? `${TERM_NAMES[t]} challenge` : w.t} />
         </h1>
-        {w.c.length > 0 && !w.b && (
+        <div className="sh-lesson-actions sh-lesson-top">
+          <Speak text={readAll} label="Read the lesson to me" />
+        </div>
+
+        {w.b ? (
           <>
-            <p className="sh-lesson-sub">In this lesson you will:</p>
+            <p className="sh-lesson-sub">This challenge mixes questions from:</p>
             <ul className="sh-lesson-list">
-              {w.c.map((c) => (
-                <li key={c}>
-                  <TapWords text={c} />
-                </li>
+              {termTopics.map((x) => (
+                <li key={x}>{x}</li>
               ))}
             </ul>
           </>
+        ) : (
+          <>
+            {(content.note || content.learn.length > 0) && (
+              <section className="sh-learn">
+                <h2>Let's learn</h2>
+                {content.note && (
+                  <p>
+                    <TapWords text={content.note} />
+                  </p>
+                )}
+                {content.learn.map((x) => (
+                  <p key={x}>
+                    <TapWords text={x} />
+                  </p>
+                ))}
+              </section>
+            )}
+            {content.examples.length > 0 && (
+              <section className="sh-examples">
+                <h2>Examples</h2>
+                {content.examples.map((e, k) => (
+                  <div key={k} className="sh-example">
+                    {e.show && <p className={`sh-example-show${e.show.length > 60 ? " is-passage" : ""}`}>{e.show}</p>}
+                    <p className="sh-example-q">
+                      <TapWords text={e.q} />
+                    </p>
+                    <p className="sh-example-a">
+                      Answer: <b>{e.opts[e.a]}</b>
+                    </p>
+                    {e.exp && <p className="sh-example-why">{e.exp}</p>}
+                  </div>
+                ))}
+              </section>
+            )}
+            {content.facts.length > 0 && (
+              <section className="sh-examples">
+                <h2>Remember</h2>
+                {content.facts.map((f) => (
+                  <div key={f.q} className="sh-example">
+                    <p className="sh-example-q">
+                      <TapWords text={f.q} />
+                    </p>
+                    <p className="sh-example-a">
+                      <b>{f.a}</b>
+                    </p>
+                  </div>
+                ))}
+              </section>
+            )}
+            {w.c.length > 0 && (
+              <>
+                <p className="sh-lesson-sub">By the end you should be able to:</p>
+                <ul className="sh-lesson-list">
+                  {w.c.map((c) => (
+                    <li key={c}>
+                      <TapWords text={c} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
         )}
+
         <p className="sh-lesson-rule">
           <Heart className="size-4" aria-hidden /> {w.b ? "12" : "8"} questions · 3 hearts · up to 3 stars
         </p>
@@ -641,12 +709,11 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
           </p>
         )}
         <div className="sh-lesson-actions">
-          <Speak text={intro} />
           <button type="button" className="sh-cta" onClick={() => go({ k: "quiz", s, t, i, run: Date.now() })}>
-            {best ? "Play again" : "Start"}
+            {best ? "Play again" : "Start the questions"}
           </button>
         </div>
-        {nursery && <p className="sh-grownup">Grown-ups: sit with your child, tap 🔊 to hear each question, and let them choose.</p>}
+        {nursery && <p className="sh-grownup">Grown-ups: read the lesson together first (or tap 🔊), then let your child answer.</p>}
       </article>
     </>
   );

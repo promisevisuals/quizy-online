@@ -407,6 +407,42 @@ const RULES: [RegExp, Gen[]][] = [
   [/whole number|numbers?|count/i, [count, numWords, placeValue]],
 ];
 
+/** A short, child-friendly explanation for each skill, shown on the lesson card before the questions. */
+const LEARN = new Map<Gen, string>([
+  [count, "We count by saying numbers in order: 1, 2, 3, 4, 5… The number after another is one more; the number before is one less. Touch each thing once as you count so you don't miss any."],
+  [numWords, "Every number has a name we can write in words. 14 is fourteen, 40 is forty and 345 is three hundred and forty-five. In British English we say “and” after the hundreds."],
+  [placeValue, "Each digit's value depends on its place. In 4,725 the 4 is worth 4 thousands, the 7 is 7 hundreds, the 2 is 2 tens and the 5 is 5 units (ones)."],
+  [order, "To put numbers in order, compare the biggest place first. Numbers with more digits are bigger. If the digits match, look at the next place along."],
+  [rounding, "To round to the nearest 10, look at the units digit: 5 or more rounds up, 4 or less rounds down. 47 → 50, 43 → 40. Do the same with the tens digit for the nearest 100."],
+  [add, "Adding puts groups together to find the total. Line up units under units and tens under tens. If a column makes 10 or more, carry the ten to the next column."],
+  [sub, "Subtracting takes away, or finds the difference. Line up the places. If the top digit is smaller, borrow 1 ten from the next column to make 10 more units."],
+  [missing, "A box or a letter stands for a missing number. Use the opposite operation to find it: if ☐ + 5 = 12, then ☐ = 12 − 5 = 7."],
+  [times, "Multiplying is quick adding of equal groups. 4 × 3 means 4 groups of 3: 3 + 3 + 3 + 3 = 12. Knowing your times tables makes this fast."],
+  [divide, "Dividing shares a number into equal groups. 12 ÷ 3 = 4 because 3 groups of 4 make 12. Division is the opposite of multiplication."],
+  [oddEven, "Even numbers end in 0, 2, 4, 6 or 8 and can be shared into two equal groups. Odd numbers end in 1, 3, 5, 7 or 9. In a pattern, find what is added each time."],
+  [factors, "A factor divides a number exactly with nothing left over: 3 is a factor of 12. A multiple is in a number's times table: 15 is a multiple of 5."],
+  [money, "Nigeria's money is the naira (₦). 100 kobo make ₦1. To find change, take the price away from the money you paid."],
+  [measure, "We measure length in centimetres (cm), metres (m) and kilometres (km); mass in grams (g) and kilograms (kg); and capacity in millilitres (ml) and litres (l). 100 cm = 1 m and 1,000 g = 1 kg."],
+  [time, "A clock's short hand shows the hour and the long hand shows the minutes. There are 60 minutes in an hour, 24 hours in a day, 7 days in a week and 12 months in a year."],
+  [shapes, "Flat (2-D) shapes have sides and corners: a triangle has 3 sides, a square and a rectangle have 4, a pentagon 5 and a hexagon 6. Solid (3-D) shapes include the cube, cuboid, sphere, cylinder and cone."],
+  [fractions, "A fraction is part of a whole. In ¾ the bottom number (denominator) says how many equal parts there are, and the top number (numerator) says how many we take. Half of 10 is 5."],
+  [decimals, "A decimal point separates whole numbers from parts. 0.3 means 3 tenths (3/10) and 0.25 means 25 hundredths. Line up the points when you add."],
+  [percent, "Per cent means “out of 100”. 50% is a half, 25% is a quarter and 10% is a tenth. To find 10% of a number, divide it by 10."],
+  [ratio, "A ratio compares amounts. 2:3 means for every 2 of one thing there are 3 of another. Simplify a ratio by dividing both sides by the same number."],
+  [perimeterArea, "Perimeter is the distance all round a shape: add all the sides. Area is the space inside: for a rectangle, length × width. Volume of a box is length × width × height."],
+  [angles, "An angle measures a turn, in degrees (°). A right angle is 90°. Acute angles are smaller than 90°, obtuse angles are between 90° and 180°. The angles in a triangle add up to 180°."],
+  [stats, "The mean is the average: add all the numbers and divide by how many there are. The median is the middle number in order. The mode is the most common. The range is biggest minus smallest."],
+  [data, "Data is information we collect, like how many pupils like each fruit. Tables and charts help us read it quickly: find the biggest, the smallest, and the differences."],
+  [orderOps, "Follow BODMAS: Brackets, Orders (powers), Division and Multiplication, then Addition and Subtraction. So 2 + 3 × 4 = 2 + 12 = 14. 3² means 3 × 3."],
+  [ordinals, "Ordinal numbers tell the position of things in order: first (1st), second (2nd), third (3rd), fourth (4th), fifth (5th)."],
+]);
+
+/** Explanation and two worked examples for a maths lesson. */
+export function mathsLesson(g: number, topic: string) {
+  const learn = [...new Set(gensFor(g, topic).map((x) => LEARN.get(x)).filter((x): x is string => !!x))].slice(0, 2);
+  return { learn, examples: mathsQuestions(g, [topic], 2) };
+}
+
 function gensFor(g: number, topic: string): Gen[] {
   const out: Gen[] = [];
   for (const [re, gs] of RULES) if (re.test(topic)) out.push(...gs);

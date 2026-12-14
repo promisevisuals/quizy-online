@@ -1,14 +1,14 @@
 /** Classes, subjects and lessons for School at Home, plus the question builder. */
 import raw from "@/data/school.json";
 import type { SQ } from "./core";
-import { englishQuestions } from "./english";
-import { factQuestions } from "./facts";
-import { mathsQuestions } from "./maths";
+import { englishLesson, englishQuestions } from "./english";
+import { factLesson, factQuestions } from "./facts";
+import { mathsLesson, mathsQuestions } from "./maths";
 
 export type LevelId = "pn" | "n1" | "n2" | "y1" | "y2" | "y3" | "y4" | "y5";
 export type SubjectId = "english" | "maths" | "science" | "social";
 export type Term = "1" | "2" | "3";
-export type Week = { t: string; c: string[]; b?: 1 };
+export type Week = { t: string; c: string[]; b?: 1; n?: string };
 
 export const LEVELS: { id: LevelId; name: string; g: number; note: string }[] = [
   { id: "pn", name: "Pre-nursery", g: -1, note: "Letters, counting and good habits" },
@@ -75,4 +75,17 @@ export function starsFor(correct: number, total: number, livesLeft: number) {
   if (livesLeft <= 0) return 0;
   const r = correct / Math.max(1, total);
   return r >= 0.95 ? 3 : r >= 0.75 ? 2 : 1;
+}
+
+export type LessonContent = { note?: string; learn: string[]; examples: SQ[]; facts: { q: string; a: string }[] };
+
+/** What a child reads before the questions: the teacher's note where there is one, a short explanation, and examples. */
+export function lessonContent(lv: LevelId, s: SubjectId, t: Term, i: number): LessonContent {
+  const g = levelOf(lv)!.g;
+  const w = weeksOf(lv, s, t)[i];
+  if (!w || w.b) return { learn: [], examples: [], facts: [] };
+  if (s === "maths") return { note: w.n, ...mathsLesson(g, w.t), facts: [] };
+  if (s === "english") return { note: w.n, ...englishLesson(g, w.t), facts: [] };
+  const f = factLesson(s, g, w.t);
+  return { note: w.n, learn: f.learn, examples: [], facts: f.facts };
 }
