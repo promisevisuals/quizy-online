@@ -69,6 +69,7 @@ async function answer(question: string, detail: boolean, audience: string, app: 
   };
   let text = "";
   const sources: { title: string; url: string }[] = [];
+  const kinds = (data.output ?? []).map((o) => o.type);
   for (const item of data.output ?? []) {
     if (item.type !== "message") continue;
     for (const c of item.content ?? []) {
@@ -82,7 +83,7 @@ async function answer(question: string, detail: boolean, audience: string, app: 
   // Strip inline citation links the model may add; sources are listed separately.
   text = text.replace(/\s*\(\[[^\]]*\]\([^)]*\)\)/g, "").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1").trim();
   if (!text) return { error: "empty" as const };
-  return { answer: text, sources: sources.slice(0, 4) };
+  return { answer: text, sources: sources.slice(0, 4), kinds };
 }
 
 export const Route = createFileRoute("/api/ask")({
@@ -123,7 +124,7 @@ export const Route = createFileRoute("/api/ask")({
             const noCredit = /credit|quota|billing/.test(r.error);
             return Response.json({ error: noCredit ? "not_ready" : "upstream" }, { status: noCredit ? 503 : 502 });
           }
-          return Response.json(r);
+          return Response.json({ answer: r.answer, sources: r.sources });
         } catch {
           return Response.json({ error: "upstream" }, { status: 502 });
         }
