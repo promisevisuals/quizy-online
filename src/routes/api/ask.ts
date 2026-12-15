@@ -37,7 +37,8 @@ function rules(app: string, audience: string, detail: boolean) {
     "You are Curiosity Corner, a friendly helper that checks facts for learners.",
     who,
     bible,
-    "Search the web to check facts, and only state what reliable sources support. If sources disagree or the answer is uncertain, say so plainly. Never make up facts, numbers or quotes.",
+    "Always search the web first, and only state what reliable sources support. Prefer official, educational and well-known reference sources. If sources disagree or the answer is uncertain, say so plainly. Never make up facts, numbers or quotes.",
+    "Answer exactly what was asked. Do not add extra facts or filler beyond what the question needs.",
     length,
     "Do not include links or source lists in your text; sources are shown separately.",
     "If a question is unsafe, unkind, or not suitable for children, do not answer it; kindly suggest asking a trusted grown-up instead.",
@@ -54,6 +55,8 @@ async function answer(question: string, detail: boolean, audience: string, app: 
       instructions: rules(app, audience, detail),
       input: question,
       tools: [{ type: "web_search_preview", search_context_size: "low" }],
+      // Always check the web before answering, so every answer comes with sources.
+      tool_choice: { type: "web_search_preview" },
       max_output_tokens: detail ? 700 : 260,
     }),
   });
