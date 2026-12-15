@@ -77,7 +77,7 @@ async function answer(question: string, detail: boolean, audience: string, app: 
       text += c.text;
       for (const a of c.annotations ?? []) {
         const url = a.url?.replace(/[?&]utm_source=openai/, "").replace(/\?(#|$)/, "$1");
-        if (a.type === "url_citation" && url && !sources.some((s) => s.url === url)) sources.push({ title: a.title || url, url });
+        if (a.type === "url_citation" && url && !sources.some((s) => s.url === url)) sources.push({ title: (a.title || "").replace(/^Microsoft (Word|PowerPoint) - /i, "").replace(/\.(docx?|pptx?|pdf)$/i, "").trim() || new URL(url).hostname, url });
       }
     }
   }
