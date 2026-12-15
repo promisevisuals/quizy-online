@@ -124,11 +124,19 @@ export function WordSnake() {
     const cell = canvas.width / cols;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // board: soft checker grass
+    // board: lush checker grass with subtle turf highlights and depth
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        ctx.fillStyle = SCHOOL() ? ((x + y) % 2 === 0 ? "#6cc24f" : "#5fb444") : (x + y) % 2 === 0 ? "#f3f9e7" : "#e8f3d6";
-        ctx.fillRect(x * cell, y * cell, cell, cell);
+        const px = x * cell;
+        const py = y * cell;
+        ctx.fillStyle = SCHOOL() ? ((x + y) % 2 === 0 ? "#69c94e" : "#55b83f") : (x + y) % 2 === 0 ? "#f3f9e7" : "#e8f3d6";
+        ctx.fillRect(px, py, cell, cell);
+        if ((x * 3 + y * 5) % 11 === 0) {
+          ctx.fillStyle = SCHOOL() ? "rgba(255,255,255,0.08)" : "rgba(95,140,63,0.06)";
+          ctx.beginPath();
+          ctx.ellipse(px + cell * 0.32, py + cell * 0.68, cell * 0.06, cell * 0.15, -0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
@@ -142,7 +150,10 @@ export function WordSnake() {
       ctx.fillStyle = "rgba(120, 84, 20, 0.18)";
       roundRect(ctx, px + pad, py + pad + cell * 0.06, cell - pad * 2, cell - pad * 2, cell * 0.22);
       ctx.fill();
-      ctx.fillStyle = "#fff8ea";
+      const tileGrad = ctx.createLinearGradient(px, py + pad, px, py + cell - pad);
+      tileGrad.addColorStop(0, "#fffef6");
+      tileGrad.addColorStop(1, "#ffe8a8");
+      ctx.fillStyle = tileGrad;
       ctx.strokeStyle = "#d4920b";
       ctx.lineWidth = Math.max(1.5, cell * 0.06);
       roundRect(ctx, px + pad, py + pad, cell - pad * 2, cell - pad * 2, cell * 0.22);
@@ -163,15 +174,25 @@ export function WordSnake() {
       ctx.stroke();
     }
 
-    // snake body, tail first so the head sits on top
+    // Snake body, tail first so the expressive head sits on top.
+    const crashed = phaseRef.current === "oops";
     for (let i = g.snake.length - 1; i >= 0; i--) {
       const c = g.snake[i];
       if (!c) continue;
       const t = i / Math.max(1, g.snake.length - 1);
       const inset = cell * (i === 0 ? 0.04 : 0.1 + t * 0.06);
-      ctx.fillStyle = i === 0 ? "#1c7a4a" : i % 2 === 0 ? "#2f9a5f" : "#3aa86b";
+      const bodyGrad = ctx.createLinearGradient(c.x * cell, c.y * cell, c.x * cell + cell, c.y * cell + cell);
+      bodyGrad.addColorStop(0, i === 0 ? (crashed ? "#ffc0a5" : "#75f39a") : i % 2 === 0 ? "#58d985" : "#43c978");
+      bodyGrad.addColorStop(1, i === 0 ? (crashed ? "#d33f45" : "#178a4c") : i % 2 === 0 ? "#238a55" : "#167c4b");
+      ctx.fillStyle = bodyGrad;
+      ctx.shadowColor = "rgba(12,66,35,0.32)";
+      ctx.shadowBlur = cell * 0.11;
+      ctx.shadowOffsetY = cell * 0.06;
       roundRect(ctx, c.x * cell + inset, c.y * cell + inset, cell - inset * 2, cell - inset * 2, cell * 0.36);
       ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
     }
 
     // head: eyes look where the snake is going
@@ -192,6 +213,27 @@ export function WordSnake() {
         ctx.beginPath();
         ctx.arc(ex + look[0] * cell * 0.04, ey + look[1] * cell * 0.04, cell * 0.06, 0, Math.PI * 2);
         ctx.fill();
+      }
+      if (crashed) {
+        ctx.fillStyle = "#772038";
+        ctx.beginPath();
+        ctx.ellipse(cx + look[0] * cell * 0.36, cy + look[1] * cell * 0.36, cell * 0.12, cell * 0.09, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Tiny forked tongue flicks out as the snake takes a letter.
+      if (g.flash?.good && performance.now() - g.flash.at < 240) {
+        ctx.strokeStyle = "#ff6385";
+        ctx.lineWidth = Math.max(1.5, cell * 0.055);
+        ctx.lineCap = "round";
+        const tx = cx + look[0] * cell * 0.43;
+        const ty = cy + look[1] * cell * 0.43;
+        ctx.beginPath();
+        ctx.moveTo(cx + look[0] * cell * 0.3, cy + look[1] * cell * 0.3);
+        ctx.lineTo(tx, ty);
+        ctx.lineTo(tx + side[0] * cell * 0.09, ty + side[1] * cell * 0.09);
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - side[0] * cell * 0.09, ty - side[1] * cell * 0.09);
+        ctx.stroke();
       }
     }
   }, []);

@@ -4,7 +4,7 @@
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
 import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Gamepad2, GraduationCap, House, Lock, Menu, Play, Settings as Cog, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Calculator, Check, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
@@ -92,7 +92,7 @@ function useStickers(level: LevelId | null) {
 }
 
 const GAMES = [
-  { id: "bounce", name: "Bouncy Ball", art: "/art/games/bounce.svg", note: "Bounce through 41 levels" },
+  { id: "bounce", name: "Bouncy Ball", art: "/art/games/bounce.svg", note: "Explore six worlds and unlock new balls" },
   { id: "match", name: "Dannyland", art: "/art/danny/icon.webp", note: "Match the babies" },
   { id: "snake", name: "Word Snake", art: "/art/games/snake.svg", note: "Spell words as you slither" },
   { id: "memory", name: "Memory Match", art: "/art/games/memory.svg", note: "Find the pairs" },
@@ -381,7 +381,7 @@ export function SchoolApp() {
         {view.k === "children" && <Children go={go} />}
         {view.k === "stickers" && (
           <>
-            <TopBar title="My stickers" onBack={() => go({ k: "home" })} />
+            <TopBar title="My Achievements" onBack={() => go({ k: "home" })} />
             <StickerBook level={level} />
           </>
         )}
@@ -554,7 +554,12 @@ function todaysLesson(level: LevelId) {
   return { s, ...allLessons(level, s.id)[0]! };
 }
 
-const DOOR_ICONS = ["📖", "🧮", "🧪", "🌍"];
+const ROOM_ICONS = {
+  english: BookOpen,
+  maths: Calculator,
+  science: FlaskConical,
+  social: Globe,
+} as const;
 
 /** The menu: a side bar on wide screens, a slide-out drawer on phones. */
 function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View) => void; open: boolean; onClose: () => void; onHelp: () => void }) {
@@ -564,9 +569,9 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
     { k: "home", label: "Home", icon: <House aria-hidden />, to: { k: "home" } },
     ...(today ? [{ k: "subject", label: "Lessons", icon: <BookOpen aria-hidden />, to: { k: "subject", s: today.s.id } as View }] : []),
     { k: "sayit", label: "Say it right", icon: <Mic aria-hidden />, to: { k: "sayit" } },
-    { k: "play", label: "Play time", icon: <Gamepad2 aria-hidden />, to: { k: "play" } },
-    { k: "stickers", label: "My stickers", icon: <Trophy aria-hidden />, to: { k: "stickers" } },
-    { k: "parents", label: "Parent zone", icon: <Users aria-hidden />, to: { k: "parents" } },
+    { k: "play", label: "Play Yard", icon: <Gamepad2 aria-hidden />, to: { k: "play" } },
+    { k: "stickers", label: "Achievements", icon: <Trophy aria-hidden />, to: { k: "stickers" } },
+    { k: "parents", label: "My Progress", icon: <TrendingUp aria-hidden />, to: { k: "parents" } },
     { k: "settings", label: "Settings", icon: <Cog aria-hidden />, to: { k: "settings" } },
   ];
   return (
@@ -642,6 +647,8 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
     { t: "Practise Say it right", ok: isToday(saidDay) },
     { t: `Finish ${DAILY_GOAL} lessons`, ok: done >= DAILY_GOAL },
   ];
+  const goalsDone = goals.filter((g) => g.ok).length;
+  const TodayRoomIcon = ROOM_ICONS[today.s.id];
   const openToday = () => go({ k: "lesson", s: today.s.id, t: today.t, i: today.i });
   return (
     <div className="hx">
@@ -692,7 +699,8 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           <img className="hx-girl" src="/art/school/girl.webp" alt="" width={300} height={380} />
           <div className="hx-goals">
             <h2>
-              <span aria-hidden>🎯</span> Today's Goals
+              <Target aria-hidden /> Today's Learning Plan
+              <span className="hx-plan-count">{goalsDone} of {goals.length} done</span>
             </h2>
             <ul>
               {goals.map((g) => (
@@ -710,15 +718,16 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
             <div className="hx-roof" aria-hidden>
               <span className="hx-roof-win" />
             </div>
-            <p className="hx-sign">{name ? `${name}'s Learning House` : "My Learning House"}</p>
+            <p className="hx-sign">My Learning House</p>
             <div className="hx-doors" role="navigation" aria-label="Subjects">
               {subs.map((s, i) => {
                 const all = allLessons(level, s.id);
                 const got = all.filter((l) => stars[l.key]).length;
+                const RoomIcon = ROOM_ICONS[s.id];
                 return (
                   <button key={s.id} type="button" className={`hx-door hx-door-${i}`} onClick={() => go({ k: "subject", s: s.id })}>
                     <span className="hx-door-ico" aria-hidden>
-                      {isNursery(level) ? s.icon : DOOR_ICONS[i]}
+                      <RoomIcon />
                     </span>
                     <b>{s.name}</b>
                     <span className="hx-door-bar" aria-label={`${got} of ${all.length} lessons done`}>
@@ -738,7 +747,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           </button>
           <button type="button" className="hx-cont-card" onClick={openToday}>
             <span className={`hx-thumb hx-door-${subs.findIndex((x) => x.id === today.s.id)}`} aria-hidden>
-              {isNursery(level) ? today.s.icon : DOOR_ICONS[subs.findIndex((x) => x.id === today.s.id)]}
+              <TodayRoomIcon />
             </span>
             <span className="hx-cont-main">
               <span className="hx-chip">{today.s.name}</span>
@@ -813,33 +822,33 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
 
       <nav className="hx-tiles" aria-label="More">
         <button type="button" className="hx-tile hx-tile-0" onClick={() => go({ k: "sayit" })}>
-          <span aria-hidden>🗣️</span>
+          <span aria-hidden><Mic /></span>
           <b>Say it right</b>
           <small>Hear and say words</small>
         </button>
         <button type="button" className="hx-tile hx-tile-1" onClick={openToday}>
-          <span aria-hidden>🎯</span>
+          <span aria-hidden><Target /></span>
           <b>Practise</b>
           <small>Today's lesson</small>
         </button>
         <button type="button" className="hx-tile hx-tile-2" onClick={() => go({ k: "play" })}>
-          <span aria-hidden>🎮</span>
+          <span aria-hidden><Gamepad2 /></span>
           {tickets < 1 && <Lock className="hx-tile-lock" aria-hidden />}
-          <b>Play & Learn</b>
+          <b>Play Yard</b>
           <small>{tickets < 1 ? "Earn tickets in lessons" : `${tickets} ticket${tickets === 1 ? "" : "s"} to play`}</small>
         </button>
         <button type="button" className="hx-tile hx-tile-3" onClick={() => go({ k: "stickers" })}>
-          <span aria-hidden>🏅</span>
-          <b>My Stickers</b>
+          <span aria-hidden><Trophy /></span>
+          <b>Achievements</b>
           <small>Badges and rewards</small>
         </button>
         <button type="button" className="hx-tile hx-tile-4" onClick={() => go({ k: "parents" })}>
-          <span aria-hidden>👨‍👩‍👧</span>
-          <b>Parent Zone</b>
-          <small>Progress and sharing</small>
+          <span aria-hidden><TrendingUp /></span>
+          <b>My Progress</b>
+          <small>See what you have learned</small>
         </button>
         <button type="button" className="hx-tile hx-tile-5" onClick={onHelp}>
-          <span aria-hidden>💡</span>
+          <span aria-hidden><CircleHelp /></span>
           <b>How it works</b>
           <small>A quick guide</small>
         </button>
@@ -1263,7 +1272,7 @@ function Result({ level, s, t, i, correct, total, lives, newStars, tickets, miss
           </button>
           {tickets > 0 && (
             <button type="button" className="sh-ghost" onClick={() => go({ k: "play" })}>
-              🛝 Play time
+              🛝 Play Yard
             </button>
           )}
         </div>
@@ -1450,7 +1459,7 @@ function PlayYard({ go }: { go: (v: View) => void }) {
   const open = (id: GameId) => useQuiz.setState({ screen: id as never });
   return (
     <>
-      <TopBar title="Play time" onBack={() => go({ k: "home" })} />
+      <TopBar title="Play Yard" onBack={() => go({ k: "home" })} />
       <section className="sh-yard-head">
         <p className="sh-yard-count">
           <Ticket className="size-6" aria-hidden /> {tickets} ticket{tickets === 1 ? "" : "s"}
@@ -1501,10 +1510,10 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
   };
   return (
     <>
-      <TopBar title="For parents" onBack={() => go({ k: "home" })} />
+      <TopBar title="My Progress" onBack={() => go({ k: "home" })} />
       <section className="sh-parents">
         <h1 className="sh-h2">
-          {name || "Your child"} · {lv.name}
+          {name || "Learner"} · {lv.name}
         </h1>
         <dl className="sh-stats">
           <div>
@@ -1563,7 +1572,7 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
         <Settings go={go} />
         <Account />
         <InstallBanner always />
-        <ShareQuizyButton variant="card" title="Tell other parents" />
+        <ShareQuizyButton variant="card" title="Share School at Home" />
         <QuickFeedback context="school:parents" />
         <button type="button" className="sh-ghost sh-wide" onClick={() => go({ k: "classes" })}>
           Change class
@@ -1606,11 +1615,11 @@ function Account() {
 
 const HELP: [string, string][] = [
   ["How do lessons work?", "Pick a subject from the house, then a term and a week. Read what the lesson is about, then answer 8 questions. You have 3 hearts: a wrong answer loses one. The last lesson of each term is a Term challenge with 12 questions from the whole term."],
-  ["Stars and tickets", "Get almost everything right for 3 stars. Finishing a lesson gives 1 game ticket, plus 1 for every new star. Spend tickets on the games in Play time."],
+  ["Stars and tickets", "Get almost everything right for 3 stars. Finishing a lesson gives 1 game ticket, plus 1 for every new star. Spend tickets on the games in the Play Yard."],
   ["Help with reading", "Tap 🔊 Read it to me to hear the question and the answers. You can also tap any single word to hear just that word. For Pre-nursery and Nursery 1, questions are read aloud by themselves."],
   ["Say it right", "The green door is the pronunciation corner. Hear a word, hear it slowly beat by beat, then say it into the microphone. On some phones the microphone check isn't available; tap I said it! instead."],
-  ["Which class should I choose?", "Choose the class your child is in now. Lessons follow the Nigerian curriculum week by week for First, Second and Third term. You can change class any time from the parents' page."],
-  ["Saving progress", "Progress is kept on this phone. To keep it safe and use it on another phone, create a free account from the parents' page."],
+  ["Which class should I choose?", "Choose the class the learner is in now. Lessons follow the Nigerian curriculum week by week for First, Second and Third term. You can change class any time from My Progress."],
+  ["Saving progress", "Progress is kept on this phone. To keep it safe and use it on another phone, you can create a free account from My Progress."],
   ["Install it like an app", "On Android, tap Add School at Home to this device when you see it, or use the browser menu and choose Add to Home screen. On iPhone, tap Share, then Add to Home Screen."],
 ];
 
@@ -1636,7 +1645,7 @@ function SchoolHelp({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
         <a className="sh-help-wa" href={WHATSAPP_LINK} target="_blank" rel="noreferrer">
-          <MessageCircle className="size-5" aria-hidden /> Parents: chat with us on WhatsApp
+          <MessageCircle className="size-5" aria-hidden /> Need help? Chat with us on WhatsApp
         </a>
         <QuickFeedback context="school:help" />
       </div>

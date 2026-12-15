@@ -48,6 +48,8 @@ import { Bricks } from "@/components/quiz/Bricks";
 import { Whot } from "@/components/quiz/Whot";
 import { Match3 } from "@/components/quiz/Match3";
 import { Bounce } from "@/components/quiz/Bounce";
+import { WordSnake } from "@/components/quiz/WordSnake";
+import { LabelLab } from "@/components/quiz/LabelLab";
 import { QuickFeedback } from "@/components/quiz/QuickFeedback";
 import { Certificate, Duel, Inbox, InstallButton } from "@/components/quiz/QuizApp";
 import { FUN_GAMES, gameAccess, passMark, passedLands } from "@/lib/quiz/unlocks";
@@ -257,7 +259,9 @@ export function KingsApp() {
           {screen === "whot" && <KqGame><Whot /></KqGame>}
           {screen === "match" && <KqGame><Match3 /></KqGame>}
           {screen === "bounce" && <KqGame><Bounce /></KqGame>}
-          {["snake", "memory", "label"].includes(screen) && <KqHome tab="games" flags={flags} onTab={setTab} />}
+          {screen === "snake" && <KqGame><WordSnake /></KqGame>}
+          {screen === "label" && <KqGame><LabelLab /></KqGame>}
+          {screen === "memory" && <KqHome tab="games" flags={flags} onTab={setTab} />}
         </div>
         {!immersive && <KqFooter />}
       </div>
@@ -947,7 +951,7 @@ function KqGames() {
         </span>
       </div>
       <p className="kq-sub">
-        Score {passMark(10)}/10 or more in a section to win 3 tickets. Every new section you pass opens another game.
+        Score {passMark(10)}/10 or more in a section to win 3 tickets and open more ticket games.
       </p>
       <div className="kq-games">
         {FUN_GAMES.map((game, i) => {
@@ -982,6 +986,19 @@ function KqGames() {
             </button>
           );
         })}
+      </div>
+      <p className="kq-sub mt-4">Free learning games</p>
+      <div className="kq-games">
+        {[
+          { id: "snake" as const, name: "Word Snake", art: "/art/games/snake.svg", note: "Spell words as you slither" },
+          { id: "label" as const, name: "Label Lab", art: "/art/games/label.svg", note: "Explore body, plants and nature" },
+        ].map((game, i) => (
+          <button key={game.id} type="button" className={cx("kq-game-card", i === 0 ? "is-sea" : "is-dawn")} onClick={() => go(game.id)}>
+            <span className="kq-game-art"><img src={game.art} alt="" /></span>
+            <b>{game.name}</b>
+            <small>{game.note}</small>
+          </button>
+        ))}
       </div>
       {note && (
         <p className="kq-scroll kq-done-note" role="status">

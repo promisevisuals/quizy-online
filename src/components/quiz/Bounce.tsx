@@ -14,6 +14,14 @@ const BLURBS: Record<ArcadeLevel, string> = {
   hard: "3 lives to start",
   expert: "Only 2 lives",
 };
+const BALL_SKINS = [
+  { id: "ruby", name: "Ruby", unlock: 0, colors: ["#ffb199", "#d8322a"], bonus: {} as Carry, perk: "Your classic ball" },
+  { id: "ember", name: "Ember", unlock: 5, colors: ["#ffe08a", "#f06b24"], bonus: { fire: true } as Carry, perk: "Starts with fire" },
+  { id: "guardian", name: "Guardian", unlock: 10, colors: ["#b7f6ff", "#2879d8"], bonus: { shield: true } as Carry, perk: "Starts with a shield" },
+  { id: "winged", name: "Winged", unlock: 18, colors: ["#f6f5ff", "#8b67da"], bonus: { wings: true } as Carry, perk: "Starts with wings" },
+  { id: "comet", name: "Comet", unlock: 30, colors: ["#fff3ad", "#ec5db8"], bonus: { star: 4 } as Carry, perk: "Starts with a star boost" },
+] as const;
+const BALL_SKIN_KEY = "quizy-bounce-ball-skin:v1";
 
 type Theme = { sky: [string, string]; hills: [string, string]; brick: string; mortar: string; top: string; glow?: string };
 /** School at Home's jungle: earthy blocks under a cliff-and-waterfall backdrop. */
@@ -39,6 +47,9 @@ export function Bounce() {
   const ticket = useTicket();
   const [diff, setDiff] = useState<ArcadeLevel>(() => loadLevel("bounce", age));
   const [startAt, setStartAt] = useState(0);
+  const [ballSkin, setBallSkin] = useState<string>(() => {
+    try { return window.localStorage.getItem(BALL_SKIN_KEY) ?? "ruby"; } catch { return "ruby"; }
+  });
   const [levelIndex, setLevelIndex] = useState(0);
   const [phase, setPhaseState] = useState<Phase>("ready");
   const phaseRef = useRef<Phase>("ready");
@@ -58,6 +69,14 @@ export function Bounce() {
   levelIndexRef.current = levelIndex;
   const diffRef = useRef(diff);
   diffRef.current = diff;
+  const skinRef = useRef(ballSkin);
+  skinRef.current = ballSkin;
+  const clearedLevels = Math.max(0, reached - 1);
+  const selectedBall = BALL_SKINS.find((skin) => skin.id === ballSkin) ?? BALL_SKINS[0];
+  function chooseBall(id: string) {
+    setBallSkin(id);
+    try { window.localStorage.setItem(BALL_SKIN_KEY, id); } catch { /* private browsing can disable storage */ }
+  }
 
   const setPhase = useCallback((p: Phase) => {
     phaseRef.current = p;
@@ -106,14 +125,14 @@ export function Bounce() {
     setNoTicket(false);
     totalScore.current = 0;
     setRunCoins(0);
-    openLevel(startAt, LIVES[diff]);
+    openLevel(startAt, LIVES[diff], selectedBall.bonus);
     sfx.start();
     setPhase("playing");
   }
 
   function nextLevel() {
     const w = worldRef.current;
-    openLevel(levelIndex + 1, w.lives, { shield: w.ball.shield, fire: w.ball.fire, wings: w.ball.wings, gems: w.gems });
+    openLevel(levelIndex + 1, w.lives, { ...selectedBall.bonus, shield: w.ball.shield || selectedBall.bonus.shield, fire: w.ball.fire || selectedBall.bonus.fire, wings: w.ball.wings || selectedBall.bonus.wings, gems: w.gems });
     sfx.start();
     setPhase("playing");
   }
@@ -432,7 +451,7 @@ export function Bounce() {
 
     if (world.boss && !world.boss.dead) drawBoss(ctx, world.boss, sx(world.boss.x), sy(world.boss.y), tile, t);
     for (const f of world.fires) fireball(ctx, sx(f.x), sy(f.y), tile * 0.2, t);
-    if (!world.dead) drawBall(ctx, world, sx(b.x), sy(b.y), tile, t);
+    if (!world.dead) drawBall(ctx, world, sx(b.x), sy(b.y), tile, t, skinRef.current);
 
     for (const p of pops.current) {
       ctx.globalAlpha = Math.max(0, 1 - p.t / 0.8);
@@ -620,7 +639,7 @@ export function Bounce() {
               )}
               {phase === "allDone" && (
                 <>
-                  <p className="font-display text-3xl font-semibold">You beat all three worlds! 🏆</p>
+                  <p className="font-display text-3xl font-semibold">You beat all six worlds! 🏆</p>
                   <p className="mt-1 font-extrabold">
                     {totalScore.current.toLocaleString()} points · {runCoins} coins
                   </p>
@@ -669,6 +688,18 @@ export function Bounce() {
                   <p className="mt-1 text-xs text-muted">
                     <b>{LEVELS[startAt]!.name}:</b> {LEVELS[startAt]!.hint}
                   </p>
+                  <div className="bounce-ball-picker" role="radiogroup" aria-label="Choose your ball">
+                    <p>Choose your ball <small>{clearedLevels} stages cleared</small></p>
+                    <div>
+                      {BALL_SKINS.map((skin) => {
+                        const locked = clearedLevels < skin.unlock;
+                        return <button key={skin.id} type="button" role="radio" aria-checked={ballSkin === skin.id} disabled={locked} className={ballSkin === skin.id ? "is-active" : ""} onClick={() => chooseBall(skin.id)} title={locked ? `Clear ${skin.unlock} stages to unlock` : skin.perk}>
+                          <i style={{ background: `radial-gradient(circle at 30% 25%, ${skin.colors[0]}, ${skin.colors[1]})` }} />
+                          <b>{locked ? "🔒" : skin.name}</b><small>{locked ? `${skin.unlock} stages` : skin.perk}</small>
+                        </button>;
+                      })}
+                    </div>
+                  </div>
                   <div className="mt-3">
                     <LevelChoice level={diff} onChange={chooseDiff} blurb={BLURBS[diff]} />
                   </div>
@@ -1239,12 +1270,22 @@ function drawBoss(ctx: CanvasRenderingContext2D, k: NonNullable<World["boss"]>, 
   ctx.restore();
 }
 
-function drawBall(ctx: CanvasRenderingContext2D, w: World, px: number, py: number, tile: number, t: number) {
+function drawBall(ctx: CanvasRenderingContext2D, w: World, px: number, py: number, tile: number, t: number, skinId = "ruby") {
   const b = w.ball;
   if (b.hurt > 0 && Math.floor(t * 14) % 2 === 0) return;
   const r = b.r * tile;
   const x = px + (b.hurt > HURT_TIME - 0.6 ? Math.sin(t * 60) * r * 0.15 : 0);
   const y = py;
+  if (skinId === "comet") {
+    for (let i = 3; i >= 1; i--) {
+      ctx.globalAlpha = 0.1 + (4 - i) * 0.06;
+      ctx.fillStyle = "#ff9ed7";
+      ctx.beginPath();
+      ctx.arc(x - b.face * r * (0.55 + i * 0.28), y + r * 0.12, r * (0.82 - i * 0.12), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
   if (b.wings) {
     ctx.fillStyle = "#fff";
     ctx.strokeStyle = "#8fb7d9";
@@ -1266,9 +1307,18 @@ function drawBall(ctx: CanvasRenderingContext2D, w: World, px: number, py: numbe
     const hue = (t * 400) % 360;
     grad.addColorStop(0, `hsl(${hue} 100% 85%)`);
     grad.addColorStop(1, `hsl(${(hue + 60) % 360} 90% 50%)`);
-  } else if (b.fire) {
+  } else if (b.fire || skinId === "ember") {
     grad.addColorStop(0, "#ffd08a");
     grad.addColorStop(1, "#e2560f");
+  } else if (skinId === "guardian") {
+    grad.addColorStop(0, "#c3fbff");
+    grad.addColorStop(1, "#2879d8");
+  } else if (skinId === "winged") {
+    grad.addColorStop(0, "#fff8ff");
+    grad.addColorStop(1, "#8b67da");
+  } else if (skinId === "comet") {
+    grad.addColorStop(0, "#fff3ad");
+    grad.addColorStop(1, "#e950b2");
   } else {
     grad.addColorStop(0, "#ff8f7a");
     grad.addColorStop(1, b.r >= BIG_R ? "#b8241c" : "#d8322a");

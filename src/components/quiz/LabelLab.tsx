@@ -260,10 +260,11 @@ export function LabelLab() {
           <div className="lab-topics mt-1">
             {topics.map((t) => (
               <button key={t.id} type="button" onClick={() => pickTopic(t.id)} className={choice === t.id ? "is-active" : ""} aria-pressed={choice === t.id}>
-                <span className="text-2xl" aria-hidden>
-                  {t.emoji}
-                </span>
-                {t.title}
+                {t.id === "mixed" ? <span className="lab-topic-emoji" aria-hidden>{t.emoji}</span> : (() => {
+                  const art = topicById(t.id)?.stages[0]?.art;
+                  return art ? <span className="lab-topic-art" aria-hidden><svg viewBox="0 0 480 480" focusable="false"><g dangerouslySetInnerHTML={{ __html: art }} /></svg></span> : <span className="lab-topic-emoji" aria-hidden>{t.emoji}</span>;
+                })()}
+                <b>{t.title}</b>
                 <small>{t.stages ? `${reached[t.id] ?? 1}/${t.stages} open` : "stage by stage"}</small>
               </button>
             ))}

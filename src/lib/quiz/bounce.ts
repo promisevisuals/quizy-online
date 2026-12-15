@@ -1,5 +1,5 @@
 /**
- * Bouncy Ball: a rolling, jumping ball platformer in three worlds, each ending with a boss.
+ * Bouncy Ball: a rolling, jumping ball platformer across six worlds, each ending with a boss.
  * Rules, physics and levels only (no drawing), so it can be tested.
  *
  * Tiles: # ground · R rubber (bounces you high) · ^ spikes · v ceiling spikes · ~ water · = lava
@@ -209,6 +209,19 @@ export const LEVELS: LevelDef[] = [
     b.at(92, 1, "o");
     b.gate(96);
   }, { powers: ["U"] }),
+  level("Firefly canopy", "Cross swinging platforms above the roots. Falling stones and a moving thorn guard the last gap.", 116, 1, (b) => {
+    b.ground(0, 9).pit(10, 15).ground(16, 35).pit(36, 45).ground(46, 115);
+    b.at(2, 1, "S").row(4, 7, 1, "g").at(8, 1, "o");
+    b.at(12, 2, "m").at(11, 2, "|").at(15, 2, "|").at(13, 5, "o");
+    b.block(18, 21, 3, 3).at(20, 4, "D").at(19, 4, "o");
+    b.block(25, 26, 1, 2).at(27, 1, "*");
+    b.at(31, 3, "n").at(31, 8, "|").at(31, -1, "|").at(32, 6, "g");
+    b.block(38, 39, 2, 2).at(41, 4, "o");
+    b.at(48, 1, "*").at(53, 1, "P");
+    b.block(58, 59, 1, 1).block(70, 71, 1, 1).at(64, 1, "x").at(64, 4, "o");
+    b.at(78, 3, "m").at(76, 3, "|").at(91, 3, "|").at(84, 6, "o");
+    b.at(96, 1, "^").at(97, 1, "^").at(103, 1, "L").at(109, 1, "o").gate(110);
+  }, { powers: ["U"] }),
   level("Boss: Thorn King", "The Thorn King blocks the way! Jump on his head three times. Don't touch his sides.", 56, 1, (b) => {
     b.ground(0, 55);
     b.at(2, 1, "S").row(4, 7, 1, "g");
@@ -313,6 +326,19 @@ export const LEVELS: LevelDef[] = [
     b.at(104, 1, "^").at(105, 1, "^").at(108, 1, "x").at(107, 1, "|").at(112, 1, "|");
     b.gate(114);
   }),
+  level("Shardfall maze", "Crumbling crystal paths, a moving thorn and falling stones make this the longest cave crossing yet.", 128, 2, (b) => {
+    b.ground(0, 12).pit(13, 24).ground(25, 49).pit(50, 63).ground(64, 127);
+    b.at(2, 1, "S").at(7, 1, "o");
+    b.row(14, 23, 1, "c").at(18, 3, "o").row(15, 22, 2, "g", 3);
+    b.block(28, 30, 2, 2).at(29, 3, "D").at(32, 1, "*");
+    b.block(36, 37, 1, 3).at(38, 4, "o").at(40, 3, "y").at(40, 8, "|").at(40, -1, "|");
+    b.at(45, 1, "P").at(48, 1, "o");
+    b.at(53, 2, "m").at(51, 2, "|").at(62, 2, "|").at(57, 5, "g");
+    b.block(68, 72, 4, 4).at(70, 5, "D").at(74, 1, "*");
+    b.at(79, 1, "^").at(80, 1, "^").block(86, 87, 1, 2).at(89, 3, "o");
+    b.at(95, 4, "n").at(95, 9, "|").at(95, -1, "|").at(96, 6, "g");
+    b.block(103, 104, 1, 1).block(114, 116, 3, 3).at(115, 4, "o").at(121, 1, "L").gate(122);
+  }, { powers: ["U"] }),
   level("Boss: Crystal Crusher", "The Crystal Crusher spits thorn balls. Jump over them, then bounce on its head five times!", 56, 2, (b) => {
     b.ground(0, 55);
     b.at(2, 1, "S").row(4, 6, 1, "g");
@@ -398,6 +424,19 @@ export const LEVELS: LevelDef[] = [
     b.block(125, 125, 1, 1, "C");
     b.gate(130);
   }, { powers: ["U", "F"] }),
+  level("Ashfall sprint", "Keep moving beneath the ash clouds. Cross two lava cuts while cannons and falling rocks close in.", 144, 3, (b) => {
+    b.ground(0, 10).lava(11, 24).ground(25, 57).lava(58, 72).ground(73, 143);
+    b.at(2, 1, "S").at(6, 4, "P").at(8, 1, "o");
+    b.pillar(14, 15, 2).pillar(19, 20, 4).at(20, 5, "o").at(22, 7, "y").at(22, 10, "|").at(22, -1, "|");
+    b.at(27, 1, "*").block(32, 33, 1, 2).at(33, 3, "C").at(36, 1, "x").at(39, 4, "o");
+    b.block(44, 48, 6, 6).at(46, 5, "D").row(44, 48, 1, "g", 2);
+    b.at(52, 1, "P").at(55, 1, "o");
+    b.at(61, 2, "n").at(61, 8, "|").at(61, -1, "|").at(66, 4, "o");
+    b.block(76, 78, 1, 2).at(79, 1, "^").at(80, 1, "^").at(84, 1, "*");
+    b.block(89, 89, 1, 1).block(103, 103, 1, 1).at(95, 1, "b").at(98, 1, "C").at(96, 4, "o");
+    b.at(108, 1, "D").at(112, 1, "P").at(116, 1, "o").at(122, 4, "y").at(122, 9, "|").at(122, -1, "|");
+    b.at(131, 1, "L").at(136, 1, "^").at(137, 1, "^").gate(138);
+  }, { powers: ["U", "F", "T"] }),
   level("Boss: Volcano Queen", "The final boss! Her spikes come and go: only jump on her head when they're down. Seven hits!", 56, 3, (b) => {
     b.ground(0, 55);
     b.at(2, 1, "S").row(4, 6, 1, "g");
@@ -489,6 +528,18 @@ export const LEVELS: LevelDef[] = [
     b.at(116, 4, "P");
     b.gate(124);
   }, { powers: ["U", "W"] }),
+  level("Whiteout switchback", "The blizzard hides the ledges. Brake on the ice, dodge the falling stones and follow the moving floes.", 136, 4, (b) => {
+    b.ground(0, 8).pit(9, 17).ground(18, 47).pit(48, 58).ground(59, 135).ice(20, 45).ice(61, 100);
+    b.at(2, 1, "S").at(6, 1, "o").at(11, 3, "m").at(10, 3, "|").at(17, 3, "|");
+    b.block(22, 24, 2, 2, "I").at(24, 3, "D").at(26, 4, "o");
+    b.block(31, 31, 1, 1, "R").block(35, 38, 4, 4, "I").at(36, 5, "x").at(39, 5, "|").at(34, 5, "|");
+    b.at(42, 1, "*").at(45, 1, "P");
+    b.at(51, 2, "n").at(51, 8, "|").at(51, -1, "|").at(54, 4, "g").at(57, 3, "o");
+    b.block(63, 65, 1, 2, "I").at(70, 1, "^").at(71, 1, "^").at(75, 4, "o");
+    b.block(81, 87, 5, 5, "I").at(84, 4, "D").row(82, 86, 1, "g", 2);
+    b.block(93, 94, 1, 3, "I").at(98, 1, "*").at(104, 2, "m").at(102, 2, "|").at(119, 2, "|");
+    b.at(111, 4, "o").at(124, 1, "L").at(129, 1, "^").gate(130);
+  }, { powers: ["U"] }),
   level("Boss: Frost Giant", "The Frost Giant slides across the ice and throws snowballs. Six hits on his head!", 56, 4, (b) => {
     b.ground(0, 55).ice(14, 46);
     b.at(2, 1, "S").row(4, 6, 1, "g");
@@ -580,6 +631,18 @@ export const LEVELS: LevelDef[] = [
     b.block(118, 118, 1, 1, "C");
     b.gate(125);
   }, { powers: ["U", "F"] }),
+  level("Pearl-current run", "Ride the tide through narrow sea caves. Grow to float across the deep channel, then shrink for the coral gate.", 140, 5, (b) => {
+    b.ground(0, 12).pit(13, 27).ground(28, 56).pit(57, 73).ground(74, 139);
+    b.at(2, 1, "S").at(7, 1, "o").at(10, 1, "+");
+    b.fill(14, 26, GY, H - 2, "~").fill(14, 26, H - 1, H - 1, "^").row(15, 25, 2, "g", 3).at(20, 1, "o");
+    b.block(31, 33, 1, 2).at(35, 1, "*").at(38, 4, "y").at(38, 9, "|").at(38, -1, "|").at(42, 1, "P");
+    b.block(47, 47, 1, 1).block(53, 53, 1, 1).at(50, 1, "b").at(50, 4, "o");
+    b.at(61, 2, "m").at(60, 2, "|").at(72, 2, "|").at(67, 5, "g");
+    b.fill(78, 91, GY, H - 2, "~").fill(78, 91, H - 1, H - 1, "^").at(82, 1, "+").at(86, 1, "o").at(90, 1, "-");
+    b.block(96, 98, 2, 4).at(99, 5, "o").at(103, 1, "C").at(106, 1, "*");
+    b.at(111, 5, "n").at(111, 9, "|").at(111, -1, "|").at(116, 7, "o");
+    b.block(120, 122, 1, 1).at(126, 1, "^").at(127, 1, "^").at(131, 1, "L").gate(134);
+  }, { powers: ["U", "W"] }),
   level("Boss: Coral Kraken", "The Coral Kraken spits ink balls and leaps high. Seven hits to free the reef!", 56, 5, (b) => {
     b.ground(0, 55);
     b.at(2, 1, "S").row(4, 6, 1, "g");
@@ -674,6 +737,19 @@ export const LEVELS: LevelDef[] = [
     b.block(130, 130, 1, 1, "C");
     b.gate(135);
   }, { powers: ["U", "F"] }),
+  level("Starfall relay", "A final relay through cloud bridges, falling boulders and cannon towers. Every power helps here.", 148, 6, (b) => {
+    b.ground(0, 10).pit(11, 21).ground(22, 50).pit(51, 68).ground(69, 147);
+    b.at(2, 1, "S").at(6, 4, "P").at(8, 1, "o");
+    b.row(12, 20, 1, "c").at(16, 4, "o").row(13, 19, 2, "g", 3);
+    b.at(25, 2, "m").at(24, 2, "|").at(39, 2, "|").at(31, 5, "o");
+    b.block(43, 45, 1, 2).at(47, 1, "C").at(49, 1, "*");
+    b.at(54, 2, "n").at(54, 9, "|").at(54, -1, "|").at(62, 4, "o");
+    b.block(73, 78, 6, 6).at(75, 5, "D").at(77, 5, "D").row(74, 78, 1, "g", 2);
+    b.block(83, 84, 1, 3).at(87, 4, "x").at(85, 4, "|").at(91, 4, "|").at(89, 5, "o");
+    b.at(97, 1, "*").at(101, 1, "P").at(105, 1, "C");
+    b.at(109, 1, "^").at(110, 1, "^").at(114, 2, "m").at(112, 2, "|").at(130, 2, "|").at(121, 5, "o");
+    b.block(134, 135, 2, 3).at(137, 1, "L").at(141, 1, "o").gate(144);
+  }, { powers: ["U", "F", "W"] }),
   level("Boss: Storm King", "The Storm King rules the sky! He leaps, throws lightning balls and grows spikes. Nine hits to win!", 56, 6, (b) => {
     b.ground(0, 55);
     b.at(2, 1, "S").row(4, 6, 1, "g");
@@ -750,6 +826,8 @@ export type World = {
   w: number;
   tiles: string[][];
   ball: Ball;
+  /** Starter perks return at the checkpoint after a lost life. */
+  ballBonus: Pick<Carry, "shield" | "fire" | "wings" | "star">;
   items: Item[];
   enemies: Enemy[];
   cannons: Cannon[];
@@ -825,7 +903,7 @@ function freshBall(x: number, y: number): Ball {
   };
 }
 
-export type Carry = { shield?: boolean; fire?: boolean; wings?: boolean; gems?: number };
+export type Carry = { shield?: boolean; fire?: boolean; wings?: boolean; star?: number; gems?: number };
 
 export function loadWorld(def: LevelDef, lives = 3, carry: Carry = {}, rng: () => number = Math.random): World {
   const w = Math.max(...def.rows.map((r) => r.length));
@@ -891,11 +969,14 @@ export function loadWorld(def: LevelDef, lives = 3, carry: Carry = {}, rng: () =
   ball.shield = !!carry.shield;
   ball.fire = !!carry.fire;
   ball.wings = !!carry.wings;
+  ball.star = Math.max(0, carry.star ?? 0);
+  const ballBonus = { shield: !!carry.shield, fire: !!carry.fire, wings: !!carry.wings, star: Math.max(0, carry.star ?? 0) };
   return {
     def,
     w,
     tiles,
     ball,
+    ballBonus,
     items,
     enemies,
     cannons,
@@ -1049,6 +1130,7 @@ function addGem(w: World, events: Event[]) {
 
 function respawn(w: World) {
   Object.assign(w.ball, freshBall(w.checkpoint.x, w.checkpoint.y));
+  Object.assign(w.ball, w.ballBonus);
   // an angry boss calms down when you come back
   if (w.boss && !w.boss.dead) {
     w.boss.jumpT = 2.5;
