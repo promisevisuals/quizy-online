@@ -115,7 +115,11 @@ export const Route = createFileRoute("/api/ask")({
 
         try {
           const r = await answer(question, detail, audience, app, key);
-          if ("error" in r) return Response.json({ error: "upstream" }, { status: 502 });
+          if ("error" in r) {
+            // No credit on the AI account: show "getting ready" rather than blaming the person's internet.
+            const noCredit = /credit|quota|billing/.test(r.error);
+            return Response.json({ error: noCredit ? "not_ready" : "upstream" }, { status: noCredit ? 503 : 502 });
+          }
           return Response.json(r);
         } catch {
           return Response.json({ error: "upstream" }, { status: 502 });
