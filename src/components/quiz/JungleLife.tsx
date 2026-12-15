@@ -223,7 +223,6 @@ export function JungleIntro() {
       <span className="jl-intro-title">
         <small>a product of</small>
         <strong>PROMISEVISUALS</strong>
-        <em><span className="pv-flag"><i /><i /><i /></span> Made in Nigeria</em>
       </span>
     </span>
   );

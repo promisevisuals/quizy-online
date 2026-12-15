@@ -299,9 +299,6 @@ export function PvCredit({ className = "" }: { className?: string }) {
     <span className={cn("pv-credit", className)}>
       <span>A product of</span>
       <strong>PROMISEVISUALS</strong>
-      <span aria-hidden="true">·</span>
-      <span className="pv-flag" aria-label="Nigeria"><i /><i /><i /></span>
-      <span>Made in Nigeria</span>
     </span>
   );
 }

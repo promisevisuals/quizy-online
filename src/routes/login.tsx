@@ -286,9 +286,6 @@ function Login() {
         <p className="pv-credit mt-4">
           <span>A product of</span>
           <strong>PROMISEVISUALS</strong>
-          <span aria-hidden="true">·</span>
-          <span className="pv-flag" aria-label="Nigeria"><i /><i /><i /></span>
-          <span>Made in Nigeria</span>
         </p>
         </div>
       </div>

@@ -308,7 +308,7 @@ function KqGate({ onEnter, leaving }: { onEnter: () => void; leaving: boolean })
         </span>
         <span className="kq-gate-tap">Tap to begin</span>
       </span>
-      <span className="kq-gate-credit">A PromiseVisuals app · Made in Nigeria · Painting: Aivazovsky, “Chaos”, 1841</span>
+      <span className="kq-gate-credit">A PromiseVisuals app · Painting: Aivazovsky, “Chaos”, 1841</span>
     </button>
   );
 }
@@ -370,7 +370,7 @@ function KqHeader({ onHelp }: { onHelp: () => void }) {
 function KqFooter() {
   return (
     <p className="kq-footer">
-      A <b>PromiseVisuals</b> app · Made in Nigeria · Scripture quotes from the King James Version
+      A <b>PromiseVisuals</b> app · Scripture quotes from the King James Version
     </p>
   );
 }
