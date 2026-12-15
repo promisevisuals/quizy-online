@@ -3708,7 +3708,7 @@ html[data-app="school"] { --hx-panel: linear-gradient(160deg, rgba(74, 62, 196, 
 .hx-nav.is-open { transform: none; box-shadow: 0 0 60px rgba(0, 0, 0, 0.5); }
 .hx-scrim { position: fixed; inset: 0; z-index: 55; background: rgba(8, 6, 30, 0.55); }
 .hx-brand { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.3rem 0 1.1rem; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-.hx-brand img { width: 5.4rem; height: auto; }
+.hx-brand img { width: 4.6rem; height: 4.6rem; object-fit: contain; border-radius: 1rem; box-shadow: 0 5px 18px rgba(22, 131, 255, 0.28); }
 .hx-brand b { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.1; margin-top: 0.2rem; }
 .hx-brand b span { color: var(--hx-gold); }
 .hx-brand small { color: #d6d2ff; font-weight: 600; font-size: 0.9rem; }
@@ -3870,17 +3870,35 @@ html[data-app="school"] { --hx-panel: linear-gradient(160deg, rgba(74, 62, 196, 
 .sh-welcome .sh-title::before { content: ""; }
 .sh-welcome .sh-lead, .sh-welcome .sh-field > span, .sh-welcome .sh-h2 { color: #e6e2ff; }
 .sh-welcome .sh-welcome-art { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
-.sh-gate { background: radial-gradient(700px 500px at 50% 30%, #3f2fb5 0, transparent 70%), linear-gradient(180deg, #241b80, #120e48); color: #fff; }
-.sh-gate-sun { display: none; }
-.sh-gate-logo { width: 6.5rem; height: auto; animation: hx-pop 0.6s 0.1s both cubic-bezier(0.3, 1.5, 0.5, 1); }
-.sh-gate-name { color: #fff !important; }
-.sh-gate-name em { font-style: normal; color: #ffc83d; }
-.sh-gate-tag { color: #d6d2ff !important; }
-.sh-gate-girl { width: min(52vw, 13rem); height: auto; margin: 0.6rem 0 0.4rem; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35)); animation: hx-pop 0.7s 0.45s both cubic-bezier(0.3, 1.4, 0.5, 1); }
-.sh-gate-tap { background: linear-gradient(90deg, #8f5cff, #5b3fe0) !important; color: #fff !important; box-shadow: 0 0 18px rgba(143, 92, 255, 0.55) !important; }
-@keyframes hx-pop { from { opacity: 0; transform: scale(0.7) translateY(12px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .sh-gate-logo, .sh-gate-girl { animation: none; } }
-.sh-gate .sh-gate-credit, .sh-gate .sh-gate-credit * { color: #d6d2ff; } .sh-gate .sh-gate-credit { background: rgba(255, 255, 255, 0.08); }
+.sh-gate {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; overflow: hidden;
+  padding: 0; border: 0; border-radius: 0; background: #080d42; color: #fff;
+  appearance: none; -webkit-appearance: none; cursor: pointer; transition: opacity 0.38s ease;
+}
+.sh-gate.is-leaving { opacity: 0; pointer-events: none; }
+.sh-gate-art {
+  position: relative; display: block; width: min(100vw, calc(100dvh * 0.597222)); max-height: 100dvh; aspect-ratio: 430 / 720;
+}
+.sh-gate-art > img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.sh-gate-progress-track {
+  position: absolute; top: 75.5%; left: 16.5%; width: 67%; height: 2.8%; min-height: 8px; max-height: 20px;
+  overflow: hidden; border-radius: 999px; background: rgba(22, 39, 96, 0.96); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+.sh-logo { object-fit: contain; padding: 0.12rem; }
+.sh-gate-progress-fill {
+  position: absolute; inset: 0 auto 0 0; width: 28%; border-radius: inherit;
+  background: linear-gradient(90deg, #32f4ff 0%, #1b9dff 32%, #684cff 68%, #d94cff 100%);
+  box-shadow: 0 0 12px #36cfff, 0 0 24px rgba(109, 74, 255, 0.8);
+  animation: sh-gate-sweep 1.45s cubic-bezier(0.55, 0.08, 0.4, 0.92) infinite;
+  transition: width 0.42s ease;
+}
+.sh-gate.is-ready .sh-gate-progress-fill { width: 100%; animation: none; }
+@keyframes sh-gate-sweep { from { transform: translateX(-100%); opacity: 0.65; } 10% { opacity: 1; } 90% { opacity: 1; } to { transform: translateX(360%); opacity: 0.65; } }
+@media (prefers-reduced-motion: reduce) {
+  .sh-gate-progress-fill { width: 68%; animation: none; }
+  .sh-gate.is-ready .sh-gate-progress-fill { width: 100%; }
+  .sh-gate, .sh-gate-progress-fill { transition-duration: 0.01ms; }
+}
 
 /* ===== School at Home: game room look (dark purple frames, bubbly titles) ===== */
 html[data-app="school"] .game-stage {

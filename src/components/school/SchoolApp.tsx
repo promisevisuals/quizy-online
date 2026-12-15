@@ -156,7 +156,7 @@ function InstallBanner({ always = false }: { always?: boolean }) {
   };
   return (
     <div className="sh-install" role="region" aria-label="Install School at Home">
-      <img src="/icons/school-192.png" alt="" width={52} height={52} />
+      <img src="/icons/school-brand-v2-192.png" alt="" width={52} height={52} />
       <div className="sh-install-text">
         <b>Add School at Home to your phone</b>
         {iosHelp ? (
@@ -264,6 +264,7 @@ export function SchoolApp() {
   const [help, setHelp] = useState(false);
   const [menu, setMenu] = useState(false);
   const [gate, setGate] = useState(true);
+  const enterSchool = useCallback(() => setGate(false), []);
   const [flags, setFlags] = useState<PublicFlags>(OPEN_FLAGS);
   const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
   useEffect(() => setReady(true), []);
@@ -313,13 +314,13 @@ export function SchoolApp() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  if (!ready) return <main className="sh-root" />;
+  if (!ready) return <main className="sh-root"><SchoolGate ready={false} onEnter={enterSchool} /></main>;
   const shell = (body: ReactNode) => (
     <main className="sh-root">
       <CloudSync onFlags={onFlags} />
       {body}
       {help && <SchoolHelp onClose={() => setHelp(false)} />}
-      {gate && <SchoolGate onEnter={() => setGate(false)} />}
+      {gate && <SchoolGate ready={ready} onEnter={enterSchool} />}
     </main>
   );
   if (flags.maintenance && useQuiz.getState().role !== "owner") {
@@ -421,9 +422,7 @@ function TopBar({ title, onBack, children }: { title?: string; onBack?: () => vo
           <ArrowLeft className="size-5" aria-hidden />
         </button>
       ) : (
-        <span className="sh-logo" aria-hidden>
-          🏠
-        </span>
+        <img className="sh-logo" src="/icons/school-brand-v2-192.png" alt="" width={192} height={192} />
       )}
       <p className="sh-top-title">{title ?? "School at Home"}</p>
       {children}
@@ -500,7 +499,7 @@ function Welcome() {
       </div>
       <h1 className="sh-title">School at Home</h1>
       <InstallBanner />
-      <p className="sh-lead">Lessons for every week of the school year, from Pre-nursery to Year 5. A little learning every day, then play time.</p>
+      <p className="sh-lead">Lessons for every week of the school year, from Pre-nursery to Year 5.</p>
       <label className="sh-field">
         <span>{others.length ? "What is this child's first name?" : "What is your first name?"}</span>
         <input value={n} onChange={(e: ChangeEvent<HTMLInputElement>) => setN(e.target.value)} placeholder="e.g. Amina" maxLength={24} autoComplete="given-name" />
@@ -615,11 +614,10 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
       {open && <button type="button" className="hx-scrim" aria-label="Close menu" onClick={onClose} />}
       <nav className={`hx-nav${open ? " is-open" : ""}`} aria-label="Menu">
         <div className="hx-brand">
-          <img src="/art/school/logo.webp" alt="" width={130} height={97} />
+          <img src="/icons/school-brand-v2-192.png" alt="" width={192} height={192} />
           <b>
             School at <span>Home</span>
           </b>
-          <small>Learn · Practise · Grow</small>
         </div>
         <ul>
           {items.map((it) => (
@@ -1730,33 +1728,42 @@ function SchoolHelp({ onClose }: { onClose: () => void }) {
 
 /* ---------------- Opening screen ---------------- */
 
-/** The house lights up window by window, then the door opens. Tap (or wait) to enter. */
-function SchoolGate({ onEnter }: { onEnter: () => void }) {
+/** Show the approved School splash while the app hydrates, then finish the bar and enter. */
+function SchoolGate({ ready, onEnter }: { ready: boolean; onEnter: () => void }) {
   const [leaving, setLeaving] = useState(false);
+  const [complete, setComplete] = useState(false);
+  const leaveStarted = useRef(false);
+  const mountedAt = useRef(Date.now());
   const leave = useCallback(() => {
+    if (!ready || leaveStarted.current) return;
+    leaveStarted.current = true;
     setLeaving(true);
-    window.setTimeout(onEnter, 420);
-  }, [onEnter]);
+    window.setTimeout(onEnter, 380);
+  }, [onEnter, ready]);
   useEffect(() => {
-    const t = window.setTimeout(leave, 4200);
-    const onKey = (e: KeyboardEvent) => (e.key === "Enter" || e.key === " ") && leave();
+    if (!ready) return;
+    const wait = Math.max(0, 1050 - (Date.now() - (mountedAt.current ?? Date.now())));
+    let leaveTimer: number | undefined;
+    const completeTimer = window.setTimeout(() => {
+      setComplete(true);
+      leaveTimer = window.setTimeout(leave, 420);
+    }, wait);
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key === "Enter" || e.key === " ") && ready) leave();
+    };
     window.addEventListener("keydown", onKey);
     return () => {
-      window.clearTimeout(t);
+      window.clearTimeout(completeTimer);
+      if (leaveTimer !== undefined) window.clearTimeout(leaveTimer);
       window.removeEventListener("keydown", onKey);
     };
-  }, [leave]);
+  }, [leave, ready]);
   return (
-    <button type="button" className={`sh-gate${leaving ? " is-leaving" : ""}`} onClick={leave} aria-label="School at Home is opening. Tap to enter">
-      <span className="sh-gate-sun" aria-hidden />
-      <img className="sh-gate-logo" src="/art/school/logo.webp" alt="" width={130} height={97} />
-      <span className="sh-gate-name">
-        School at <em>Home</em>
+    <button type="button" className={`sh-gate${complete ? " is-ready" : ""}${leaving ? " is-leaving" : ""}`} onClick={leave} aria-label={ready ? "School at Home is ready. Tap to enter" : "School at Home is loading"}>
+      <span className="sh-gate-art" aria-hidden="true">
+        <img src="/art/school/school-splash-v2.gif" alt="" width={430} height={720} />
+        <span className="sh-gate-progress-track"><span className="sh-gate-progress-fill" /></span>
       </span>
-      <span className="sh-gate-tag">Learn · Practise · Grow</span>
-      <img className="sh-gate-girl" src="/art/school/girl.webp" alt="" width={300} height={380} />
-      <span className="sh-gate-tap">Tap to come in</span>
-      <PvCredit className="sh-gate-credit" />
     </button>
   );
 }
