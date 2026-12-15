@@ -32,7 +32,7 @@ function rules(app: string, audience: string, detail: boolean) {
       : "This is a learning app for children in Nigeria. Prefer examples that make sense to a Nigerian child when it helps.";
   const length = detail
     ? "Give a fuller explanation: up to about 180 words, in short paragraphs or a few bullet points. Keep it easy to read."
-    : "Give a short answer: one to three short sentences only. Start with a clear yes or no when the question asks whether something is true.";
+    : "Give a short answer: one to three short sentences only. Only begin with Yes or No if the question itself is a yes-or-no question.";
   return [
     "You are Curiosity Corner, a friendly helper that checks facts for learners.",
     who,
@@ -76,7 +76,8 @@ async function answer(question: string, detail: boolean, audience: string, app: 
       if (c.type !== "output_text" || !c.text) continue;
       text += c.text;
       for (const a of c.annotations ?? []) {
-        if (a.type === "url_citation" && a.url && !sources.some((s) => s.url === a.url)) sources.push({ title: a.title || a.url, url: a.url });
+        const url = a.url?.replace(/[?&]utm_source=openai/, "").replace(/\?(#|$)/, "$1");
+        if (a.type === "url_citation" && url && !sources.some((s) => s.url === url)) sources.push({ title: a.title || url, url });
       }
     }
   }
