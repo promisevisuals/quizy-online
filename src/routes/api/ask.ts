@@ -45,9 +45,52 @@ function rules(app: string, audience: string, detail: boolean) {
   ].join(" ");
 }
 
+async function answer(question: string, detail: boolean, audience: string, app: string, key: string) {
+  const res = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+      instructions: rules(app, audience, detail),
+      input: question,
+      tools: [{ type: "web_search_preview", search_context_size: "low" }],
+      max_output_tokens: detail ? 700 : 260,
+    }),
+  });
+  if (!res.ok) return { error: `upstream_${res.status}` as const };
+  const data = (await res.json()) as {
+    output?: { type: string; content?: { type: string; text?: string; annotations?: { type: string; url?: string; title?: string }[] }[] }[];
+  };
+  let text = "";
+  const sources: { title: string; url: string }[] = [];
+  for (const item of data.output ?? []) {
+    if (item.type !== "message") continue;
+    for (const c of item.content ?? []) {
+      if (c.type !== "output_text" || !c.text) continue;
+      text += c.text;
+      for (const a of c.annotations ?? []) {
+        if (a.type === "url_citation" && a.url && !sources.some((s) => s.url === a.url)) sources.push({ title: a.title || a.url, url: a.url });
+      }
+    }
+  }
+  // Strip inline citation links the model may add; sources are listed separately.
+  text = text.replace(/\s*\(\[[^\]]*\]\([^)]*\)\)/g, "").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1").trim();
+  if (!text) return { error: "empty" as const };
+  return { answer: text, sources: sources.slice(0, 4) };
+}
+
 export const Route = createFileRoute("/api/ask")({
   server: {
     handlers: {
+      // Health check. With the private CC_CHECK_TOKEN it also runs one real test question.
+      GET: async ({ request }) => {
+        const key = process.env.OPENAI_API_KEY;
+        const token = new URL(request.url).searchParams.get("check");
+        if (!key) return Response.json({ ready: false });
+        if (!token || !process.env.CC_CHECK_TOKEN || token !== process.env.CC_CHECK_TOKEN) return Response.json({ ready: true });
+        const r = await answer("How many states are in Nigeria?", false, "kids", "school", key);
+        return Response.json({ ready: true, test: r });
+      },
       POST: async ({ request }) => {
         const key = process.env.OPENAI_API_KEY;
         if (!key) return Response.json({ error: "not_ready" }, { status: 503 });
@@ -68,37 +111,9 @@ export const Route = createFileRoute("/api/ask")({
         if (limited(ip)) return Response.json({ error: "slow_down" }, { status: 429 });
 
         try {
-          const res = await fetch("https://api.openai.com/v1/responses", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-            body: JSON.stringify({
-              model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-              instructions: rules(app, audience, detail),
-              input: question,
-              tools: [{ type: "web_search_preview", search_context_size: "low" }],
-              max_output_tokens: detail ? 700 : 260,
-            }),
-          });
-          if (!res.ok) return Response.json({ error: "upstream" }, { status: 502 });
-          const data = (await res.json()) as {
-            output?: { type: string; content?: { type: string; text?: string; annotations?: { type: string; url?: string; title?: string }[] }[] }[];
-          };
-          let answer = "";
-          const sources: { title: string; url: string }[] = [];
-          for (const item of data.output ?? []) {
-            if (item.type !== "message") continue;
-            for (const c of item.content ?? []) {
-              if (c.type !== "output_text" || !c.text) continue;
-              answer += c.text;
-              for (const a of c.annotations ?? []) {
-                if (a.type === "url_citation" && a.url && !sources.some((s) => s.url === a.url)) sources.push({ title: a.title || a.url, url: a.url });
-              }
-            }
-          }
-          // Strip inline citation links the model may add; sources are listed separately.
-          answer = answer.replace(/\s*\(\[[^\]]*\]\([^)]*\)\)/g, "").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1").trim();
-          if (!answer) return Response.json({ error: "empty" }, { status: 502 });
-          return Response.json({ answer, sources: sources.slice(0, 4) });
+          const r = await answer(question, detail, audience, app, key);
+          if ("error" in r) return Response.json({ error: "upstream" }, { status: 502 });
+          return Response.json(r);
         } catch {
           return Response.json({ error: "upstream" }, { status: 502 });
         }
