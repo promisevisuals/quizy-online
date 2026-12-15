@@ -3,7 +3,7 @@
  * Type a question → a short, checked answer with sources → "Tell me more" for detail.
  * Opens from the floating button, or from anywhere with: window.dispatchEvent(new CustomEvent("curiosity:ask", { detail: "question" })).
  */
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type PointerEvent as RPointerEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink, Loader2, Search, Send, Sparkles, Volume2, X } from "lucide-react";
 import { APP, APP_ID } from "@/lib/app";
@@ -58,6 +58,55 @@ export function CuriosityCorner() {
   const [ans, setAns] = useState<Answer | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [mounted, setMounted] = useState(false);
+  // The Ask button can be dragged anywhere so it never hides a question. Its spot is remembered.
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const drag = useRef({ on: false, moved: false, dx: 0, dy: 0, sx: 0, sy: 0 });
+  const POS_KEY = `cc-fab-pos-${APP_ID}`;
+  function clampPos(x: number, y: number, el?: HTMLElement | null) {
+    const w = el?.offsetWidth ?? 96;
+    const h = el?.offsetHeight ?? 52;
+    return { x: Math.min(Math.max(6, x), window.innerWidth - w - 6), y: Math.min(Math.max(6, y), window.innerHeight - h - 6) };
+  }
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(POS_KEY) || "null") as { x: number; y: number } | null;
+      if (saved && typeof saved.x === "number") setPos(clampPos(saved.x, saved.y));
+    } catch {
+      /* ignore */
+    }
+    const onResize = () => setPos((p) => (p ? clampPos(p.x, p.y) : p));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  function dragStart(e: RPointerEvent<HTMLButtonElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    drag.current = { on: true, moved: false, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function dragMove(e: RPointerEvent<HTMLButtonElement>) {
+    const d = drag.current;
+    if (!d.on) return;
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 8) return;
+    d.moved = true;
+    setPos(clampPos(e.clientX - d.dx, e.clientY - d.dy, e.currentTarget));
+  }
+  function dragEnd(e: RPointerEvent<HTMLButtonElement>) {
+    const d = drag.current;
+    if (!d.on) return;
+    d.on = false;
+    if (d.moved) {
+      const p = clampPos(e.clientX - d.dx, e.clientY - d.dy, e.currentTarget);
+      setPos(p);
+      try {
+        localStorage.setItem(POS_KEY, JSON.stringify(p));
+      } catch {
+        /* ignore */
+      }
+      // Let the click that follows a drag be ignored, then reset.
+      window.setTimeout(() => (drag.current.moved = false), 0);
+    }
+  }
   const input = useRef<HTMLTextAreaElement>(null);
   const audience = APP_ID === "kings" && age === "old" ? "adults" : "kids";
 
@@ -169,7 +218,20 @@ export function CuriosityCorner() {
   return createPortal(
     <>
       {!busy && !open && (
-        <button type="button" className="cc-fab" onClick={() => setOpen(true)} aria-label="Open Curiosity Corner: ask and check anything">
+        <button
+          type="button"
+          className={`cc-fab${pos ? " is-placed" : ""}`}
+          style={pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined}
+          onPointerDown={dragStart}
+          onPointerMove={dragMove}
+          onPointerUp={dragEnd}
+          onPointerCancel={dragEnd}
+          onClick={() => {
+            if (drag.current.moved) return;
+            setOpen(true);
+          }}
+          aria-label="Open Curiosity Corner: ask and check anything. You can drag this button to move it."
+        >
           <Sparkles aria-hidden />
           <span>Ask</span>
         </button>

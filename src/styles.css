@@ -4195,3 +4195,8 @@ html[data-app="school"] .cc-fab { bottom: calc(env(safe-area-inset-bottom) + 1re
 .sh-gate-credit-tiny { position: absolute; left: 0; right: 0; bottom: 2.2%; text-align: center; font-size: 2.9cqw; font-weight: 600; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.72); pointer-events: none; }
 @keyframes sh-motto-in { from { opacity: 0; transform: translateY(1.5cqw); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sh-gate-motto b, .sh-gate-motto small { animation: none; } }
+
+/* Draggable Ask button */
+.cc-fab { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.cc-fab:active { cursor: grabbing; }
+.cc-fab.is-placed { animation: none; }
