@@ -57,7 +57,10 @@ async function answer(question: string, detail: boolean, audience: string, app: 
       max_output_tokens: detail ? 700 : 260,
     }),
   });
-  if (!res.ok) return { error: `upstream_${res.status}` as const };
+  if (!res.ok) {
+    const why = (await res.json().catch(() => ({}))) as { error?: { code?: string; type?: string } };
+    return { error: `upstream_${res.status}_${why.error?.code || why.error?.type || "unknown"}` };
+  }
   const data = (await res.json()) as {
     output?: { type: string; content?: { type: string; text?: string; annotations?: { type: string; url?: string; title?: string }[] }[] }[];
   };
