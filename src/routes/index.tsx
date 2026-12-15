@@ -4,6 +4,7 @@ import { KingsApp } from "@/components/kings/KingsApp";
 import { SchoolApp } from "@/components/school/SchoolApp";
 import { IS_KINGS, IS_SCHOOL } from "@/lib/app";
 import { WonderLink } from "@/components/quiz/WonderWorld";
+import { CuriosityCorner } from "@/components/quiz/CuriosityCorner";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -12,6 +13,7 @@ function Home() {
     <>
       {IS_SCHOOL ? <SchoolApp /> : IS_KINGS ? <KingsApp /> : <QuizApp />}
       <WonderLink />
+      <CuriosityCorner />
     </>
   );
 }

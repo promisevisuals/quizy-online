@@ -5,7 +5,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, Shuffle, Star, Volume2, Share2, LayoutGrid } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Search, Shuffle, Star, Volume2, Share2, LayoutGrid } from "lucide-react";
+import { askCuriosity } from "@/components/quiz/CuriosityCorner";
 import { BIBLE_ADULTS, BIBLE_KIDS, WORLD_PACKS, countFacts, type Fact, type Pack } from "@/lib/quiz/wonders";
 import { APP, IS_KINGS } from "@/lib/app";
 
@@ -344,6 +345,10 @@ export function WonderWorld({
             <button type="button" className={`ww-tool${wows[fact.id] ? " is-on" : ""}`} onClick={toggleWow} aria-pressed={!!wows[fact.id]}>
               <Star aria-hidden />
               <span>Wow!</span>
+            </button>
+            <button type="button" className="ww-tool" onClick={() => askCuriosity(`Is this true? "${fact.t}"${fact.r ? ` (${fact.r})` : ""}`)}>
+              <Search aria-hidden />
+              <span>Check</span>
             </button>
             <button type="button" className="ww-tool" onClick={() => void share()}>
               <Share2 aria-hidden />

@@ -1098,6 +1098,13 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
 /* ---------------- Quiz ---------------- */
 
 function Quiz({ level, s, t, i, go, backTick }: { level: LevelId; s: SubjectId; t: Term; i: number; go: (v: View) => void; backTick: number }) {
+  // Curiosity Corner stays hidden while a lesson's questions are being answered.
+  useEffect(() => {
+    document.documentElement.dataset.busy = "1";
+    return () => {
+      delete document.documentElement.dataset.busy;
+    };
+  }, []);
   const [missed, setMissed] = useState<Missed[]>([]);
   const [confirm, setConfirm] = useState(false);
   const firstTick = useRef(backTick);
