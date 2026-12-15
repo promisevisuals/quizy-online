@@ -1742,11 +1742,11 @@ function SchoolGate({ ready, onEnter }: { ready: boolean; onEnter: () => void })
   }, [onEnter, ready]);
   useEffect(() => {
     if (!ready) return;
-    const wait = Math.max(0, 1050 - (Date.now() - (mountedAt.current ?? Date.now())));
+    const wait = Math.max(0, 3550 - (Date.now() - (mountedAt.current ?? Date.now())));
     let leaveTimer: number | undefined;
     const completeTimer = window.setTimeout(() => {
       setComplete(true);
-      leaveTimer = window.setTimeout(leave, 420);
+      leaveTimer = window.setTimeout(leave, 250);
     }, wait);
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === "Enter" || e.key === " ") && ready) leave();
