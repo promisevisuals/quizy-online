@@ -812,7 +812,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           <span className="ww-door-orb" aria-hidden>💡</span>
           <span>
             <b>Did you know? Wonder World</b>
-            <small>Over 300 amazing facts: rare animals, space, food, inventions, Africa and more.</small>
+            <small>Over 900 amazing facts: rare animals, space, food, inventions, Africa and more.</small>
           </span>
         </button>
   <nav className="hx-tiles" aria-label="More">

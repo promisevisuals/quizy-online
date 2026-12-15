@@ -599,7 +599,7 @@ function KqJourney() {
         <span className="ww-door-orb" aria-hidden>📜</span>
         <span>
           <b>Did you know? Bible Wonders</b>
-          <small>Short, solid facts about the Bible, with a corner for children and one for grown-ups.</small>
+          <small>Nearly 500 short, solid Bible facts, with a corner for children and one for grown-ups.</small>
         </span>
       </button>
 

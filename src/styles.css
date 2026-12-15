@@ -4112,3 +4112,6 @@ details[open] > summary .sh-fold-arrow { transform: rotate(180deg); }
 .hx-goals-t { flex: 1 1 7rem; }
 .hx-journey > summary h2 { flex: 1 1 8rem; }
 .hx-journey > summary .hx-sum-note { order: 3; }
+.ww-card { padding-bottom: 2.2rem; }
+.ww-card-brand { position: absolute; right: 1rem; bottom: 0.7rem; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em; color: color-mix(in srgb, var(--a) 60%, #5a5470); opacity: 0.85; }
+.ww-brand-line { margin: 0 0 0.7rem; font-size: 0.72rem; font-weight: 700; color: #b3acdf; opacity: 0.85; }

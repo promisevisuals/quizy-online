@@ -1128,7 +1128,7 @@ function WeeklyPanel({ flags }: { flags: PublicFlags }) {
         <span className="ww-door-orb" aria-hidden>💡</span>
         <span>
           <b>Did you know? Wonder World</b>
-          <small>Over 300 amazing facts: rare animals, space, wonders of the world and more.</small>
+          <small>Over 900 amazing facts: rare animals, space, wonders of the world and more.</small>
         </span>
       </button>
       <div className="jr-tiles mt-4">

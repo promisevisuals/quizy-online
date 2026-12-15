@@ -6,7 +6,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ChevronLeft, ChevronRight, Shuffle, Star, Volume2, Share2, LayoutGrid } from "lucide-react";
-import { countFacts, type Fact, type Pack } from "@/lib/quiz/wonders";
+import { BIBLE_ADULTS, BIBLE_KIDS, WORLD_PACKS, countFacts, type Fact, type Pack } from "@/lib/quiz/wonders";
+import { APP, IS_KINGS } from "@/lib/app";
 
 type Audience = { id: string; label: string; packs: Pack[] };
 type Deck = { title: string; tone: string; emoji: string; facts: (Fact & { pack: Pack })[] };
@@ -25,6 +26,65 @@ const save = (key: string, v: Record<string, 1>) => {
     /* private browsing can block storage */
   }
 };
+
+const HOST = APP.siteUrl.replace(/^https?:\/\//, "");
+
+/** Warm messages to send with a shared fact. A different one is picked each time. */
+function shareMessage(f: Fact, link: string) {
+  const fact = f.t;
+  const ref = f.r ? ` (${f.r})` : "";
+  const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]!;
+  if (IS_KINGS)
+    return pick([
+      `📜 Did you know? ${fact}${ref}\n\nI found this on King's Bible Quest: short, solid Bible facts for children and grown-ups. Come and see 👉 ${link}`,
+      `✨ A little Bible treasure for you today: ${fact}${ref}\n\nThere are hundreds more Bible Wonders waiting, free, on King's Bible Quest 👉 ${link}`,
+      `🙏 This blessed me today: ${fact}${ref}\n\nDiscover more Bible Wonders with your family on King's Bible Quest 👉 ${link}`,
+      `📖 Bible fact of the day: ${fact}${ref}\n\nFrom King's Bible Quest, where children and grown-ups learn the Bible together 👉 ${link}`,
+    ]);
+  if (APP.name === "School at Home")
+    return pick([
+      `🏠📚 Did you know? ${fact}\n\nMy child learned this today on School at Home: free weekly lessons, plus a Wonder World of 900+ amazing facts 👉 ${link}`,
+      `✨ Today's wow fact: ${fact}\n\nShared from School at Home's Wonder World. Free for every child, on any phone 👉 ${link}`,
+      `🤯 Did you know this? ${fact}\n\nThere are hundreds more amazing facts for curious minds on School at Home 👉 ${link}`,
+      `🌍 Something to share at dinner tonight: ${fact}\n\nFound on School at Home, where learning feels like an adventure 👉 ${link}`,
+    ]);
+  return pick([
+    `🤯 Did you know? ${fact}\n\nI just discovered this in Quizy's Wonder World. Hundreds more amazing facts for curious kids, free 👉 ${link}`,
+    `✨ Fun fact for you: ${fact}\n\nFound it on Quizy, the free learning adventure for kids. Come and explore 👉 ${link}`,
+    `🧠 Bet you didn't know this! ${fact}\n\n900+ more wonders are waiting for you on Quizy 👉 ${link}`,
+    `🌟 Wow of the day: ${fact}\n\nShared from Quizy's Wonder World: animals, space, inventions and more 👉 ${link}`,
+  ]);
+}
+
+/** Wonder World set up for whichever app this is. */
+export function wonderSetup() {
+  if (IS_KINGS)
+    return {
+      title: "Bible Wonders",
+      tagline: "Short, solid facts about the Bible: its people, places, words and how it came to us.",
+      audiences: [
+        { id: "kids", label: "Children", packs: BIBLE_KIDS },
+        { id: "adults", label: "Grown-ups", packs: BIBLE_ADULTS },
+      ],
+      storageKey: "kings-wonders",
+    };
+  return {
+    title: "Wonder World",
+    tagline: "Did you know? Hundreds of amazing facts about animals, space, food, inventions, Africa and more.",
+    audiences: [{ id: "all", label: "All", packs: WORLD_PACKS }],
+    storageKey: APP.name === "School at Home" ? "school-wonders" : "quizy-wonders",
+  };
+}
+
+/** Opens Wonder World on its own when someone arrives from a shared fact link. */
+export function WonderLink() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("wonder")) setOpen(true);
+  }, []);
+  if (!open) return null;
+  return <WonderWorld {...wonderSetup()} onBack={() => setOpen(false)} />;
+}
 
 function shuffled<T>(arr: T[]): T[] {
   const a = arr.slice();
@@ -48,12 +108,38 @@ export function WonderWorld({
   storageKey: string;
   onBack: () => void;
 }) {
-  const [aud, setAud] = useState(audiences[0]!.id);
+  // A shared link (?wonder=<fact id>) opens straight on that fact.
+  const [linked] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const id = new URLSearchParams(window.location.search).get("wonder");
+    if (!id) return null;
+    for (const a of audiences)
+      for (const p of a.packs) {
+        const at = p.facts.findIndex((f) => f.id === id);
+        if (at >= 0) return { aud: a.id, pack: p, at };
+      }
+    return null;
+  });
+  const [aud, setAud] = useState(linked?.aud ?? audiences[0]!.id);
   const packs = (audiences.find((a) => a.id === aud) ?? audiences[0]!).packs;
   const [seen, setSeen] = useState<Record<string, 1>>(() => (typeof window === "undefined" ? {} : load(`${storageKey}:seen`)));
   const [wows, setWows] = useState<Record<string, 1>>(() => (typeof window === "undefined" ? {} : load(`${storageKey}:wows`)));
-  const [deck, setDeck] = useState<Deck | null>(null);
-  const [i, setI] = useState(0);
+  const [deck, setDeck] = useState<Deck | null>(() =>
+    linked ? { title: linked.pack.name, tone: linked.pack.tone, emoji: linked.pack.emoji, facts: linked.pack.facts.map((f) => ({ ...f, pack: linked.pack })) } : null,
+  );
+  const [i, setI] = useState(linked?.at ?? 0);
+  useEffect(() => {
+    // Tidy the address bar once a shared fact has been opened.
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("wonder")) {
+        url.searchParams.delete("wonder");
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
   const [toast, setToast] = useState("");
   const total = useMemo(() => countFacts(packs), [packs]);
   const seenHere = useMemo(() => packs.reduce((n, p) => n + p.facts.filter((f) => seen[f.id]).length, 0), [packs, seen]);
@@ -141,11 +227,12 @@ export function WonderWorld({
   }
   async function share() {
     if (!fact) return;
-    const text = `Did you know? ${fact.t}${fact.r ? ` (${fact.r})` : ""}`;
+    const link = `${APP.siteUrl}/?wonder=${encodeURIComponent(fact.id)}`;
+    const text = shareMessage(fact, link);
     try {
-      if (navigator.share) await navigator.share({ text, url: window.location.origin });
+      if (navigator.share) await navigator.share({ title: `Did you know? · ${APP.name}`, text });
       else {
-        await navigator.clipboard.writeText(`${text} ${window.location.origin}`);
+        await navigator.clipboard.writeText(text);
         flash("Copied. Paste it anywhere to share.");
       }
     } catch {
@@ -193,6 +280,9 @@ export function WonderWorld({
               <Star aria-hidden /> My wows <b>{wowList.length}</b>
             </button>
           </div>
+          <p className="ww-brand-line">
+            {APP.name} · {HOST}
+          </p>
           <div className="ww-grid">
             {packs.map((p) => {
               const got = p.facts.filter((f) => seen[f.id]).length;
@@ -235,6 +325,9 @@ export function WonderWorld({
             <p className="ww-card-dyk">Did you know?</p>
             <p className="ww-card-text">{fact.t}</p>
             {fact.r && <p className="ww-card-ref">{fact.r}</p>}
+            <span className="ww-card-brand" aria-hidden>
+              {APP.name} · {HOST}
+            </span>
           </article>
           <p className="ww-pos">
             {i + 1} of {deck.facts.length}
