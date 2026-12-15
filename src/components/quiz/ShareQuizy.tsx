@@ -9,11 +9,11 @@ const SHARE_URL = `${QUIZY_URL}/?ref=share`;
 
 /** A few warm invitations; one is picked each time so repeat shares don't feel copy-pasted. */
 const MESSAGES = [
-  "🗺️ Come play Quizy with me! It's a free learning adventure for kids aged 5 to 10. Follow the journey map through 13 lands, from the Animal Kingdom and Africa to the Ocean Deep and Space, and collect stars at every stop. ⭐",
-  "⏱️ Think you're quick? Finish all 13 lands on Quizy and Season 2 opens: harder questions, a clock on every question, and you need 8 out of 10 to pass. Can you clear it? 🏆",
-  "🎡 On Quizy, learning wins you game tickets! Score 7 out of 10 in any land to unlock the Fun Fair: Brick Drop, WHOT!, Dannyland and Bouncy Ball, with 41 levels across six worlds from the Jungle to the Sky Castle. 🎈",
-  "🧠 Screen time that actually teaches! Quizy is a free quiz game for kids with 13 colourful lands, a daily challenge, a weekly score card to share, and an explanation after every answer. No ads. Come and beat my score! 🌟",
-  "🦁 My child is learning about animals, maths, science, Africa and the world on Quizy, and loving it. It's free, built in Nigeria, and the questions match their age. Try it with your little ones! 💛",
+  "🗺️ Come explore Quizy with me! A free learning adventure for kids aged 5 to 10: 13 colourful lands, a daily challenge, and games you unlock by learning. No ads, no download. 🌟",
+  "🤯 Did you know an octopus has three hearts? Quizy's new Wonder World has 900+ amazing facts: rare animals, space, the human body, inventions, Africa and more. Kids can't stop tapping 'next'! ✨",
+  "🔎 New on Quizy: Curiosity Corner! Kids type any question and get a short answer checked on the internet, with the sources shown. Want more? One tap explains it in detail. 🧠",
+  "🎡 On Quizy, learning wins game tickets! Score 7 out of 10 to play Bouncy Ball (47 levels, 5 balls to unlock), Word Snake, Brick Drop, WHOT!, Dannyland and more. 🎮",
+  "🧠 Screen time that actually teaches: quizzes, spelling, Wonder World facts and a question corner that checks answers online. Free for every child on any phone. 📱",
 ];
 
 function pickMessage() {
