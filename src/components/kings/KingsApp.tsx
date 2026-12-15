@@ -49,6 +49,8 @@ import { Whot } from "@/components/quiz/Whot";
 import { Match3 } from "@/components/quiz/Match3";
 import { Bounce } from "@/components/quiz/Bounce";
 import { WordSnake } from "@/components/quiz/WordSnake";
+import { WonderWorld } from "@/components/quiz/WonderWorld";
+import { BIBLE_ADULTS, BIBLE_KIDS } from "@/lib/quiz/wonders";
 import { LabelLab } from "@/components/quiz/LabelLab";
 import { QuickFeedback } from "@/components/quiz/QuickFeedback";
 import { Certificate, Duel, Inbox, InstallButton } from "@/components/quiz/QuizApp";
@@ -259,6 +261,7 @@ export function KingsApp() {
           {screen === "whot" && <KqGame><Whot /></KqGame>}
           {screen === "match" && <KqGame><Match3 /></KqGame>}
           {screen === "bounce" && <KqGame><Bounce /></KqGame>}
+          {screen === "wonders" && <KqWonders />}
           {screen === "snake" && <KqGame><WordSnake /></KqGame>}
           {screen === "label" && <KqGame><LabelLab /></KqGame>}
           {screen === "memory" && <KqHome tab="games" flags={flags} onTab={setTab} />}
@@ -592,6 +595,14 @@ function KqJourney() {
         <KqMedals compact />
       </div>
 
+      <button type="button" className="ww-door kq-ww-door" onClick={() => go("wonders")}>
+        <span className="ww-door-orb" aria-hidden>📜</span>
+        <span>
+          <b>Did you know? Bible Wonders</b>
+          <small>Short, solid facts about the Bible, with a corner for children and one for grown-ups.</small>
+        </span>
+      </button>
+
       {deepOpen ? (
         <div className="kq-seasons" role="tablist" aria-label="Season">
           <button type="button" role="tab" aria-selected={!deep} className={cx("kq-season", !deep && "is-on")} onClick={() => setSeason(1)}>
@@ -898,6 +909,9 @@ function KqMore({ onTab, onHelp }: { onTab: (t: HomeTab) => void; onHelp?: () =>
         </button>
         <button type="button" className="kq-row" onClick={() => park("camp")}>
           <Users className="size-5" aria-hidden /> <span>Change name, path or lamp</span>
+        </button>
+        <button type="button" className="kq-row" onClick={() => go("wonders")}>
+          <Sparkles className="size-5" aria-hidden /> <span>Did you know? Bible Wonders</span>
         </button>
         <button type="button" className="kq-row" onClick={() => onTab("games")}>
           <Gamepad2 className="size-5" aria-hidden /> <span>Game Courtyard</span>
@@ -1612,4 +1626,21 @@ function KqLegacy({ title, back, children }: { title?: string; back?: boolean; c
 
 function KqGame({ children }: { children: ReactNode }) {
   return <div className="kq-game">{children}</div>;
+}
+
+/** "Did you know?" Bible facts, opening on the side that matches the player's path. */
+function KqWonders() {
+  const age = useQuiz((s) => s.age);
+  const go = useQuiz((s) => s.go);
+  const kids = { id: "kids", label: "Children", packs: BIBLE_KIDS };
+  const adults = { id: "adults", label: "Grown-ups", packs: BIBLE_ADULTS };
+  return (
+    <WonderWorld
+      title="Bible Wonders"
+      tagline="Short, solid facts about the Bible: its people, places, words and how it came to us."
+      audiences={age === "old" ? [adults, kids] : [kids, adults]}
+      storageKey="kings-wonders"
+      onBack={() => go("map")}
+    />
+  );
 }

@@ -55,6 +55,8 @@ import { CommandCenter } from "@/components/quiz/CommandCenter";
 import { HelpMap } from "@/components/quiz/HelpMap";
 import { LabelLab } from "@/components/quiz/LabelLab";
 import { MemoryMatch } from "@/components/quiz/MemoryMatch";
+import { WonderWorld } from "@/components/quiz/WonderWorld";
+import { WORLD_PACKS } from "@/lib/quiz/wonders";
 import { WordSnake } from "@/components/quiz/WordSnake";
 import { Bricks } from "@/components/quiz/Bricks";
 import { Whot } from "@/components/quiz/Whot";
@@ -196,6 +198,7 @@ export function QuizApp() {
             {screen === "whot" && <Whot />}
             {screen === "match" && <Match3 />}
             {screen === "bounce" && <Bounce />}
+            {screen === "wonders" && <WonderWorld audiences={[{ id: "all", label: "All", packs: WORLD_PACKS }]} storageKey="quizy-wonders" onBack={() => useQuiz.getState().go("map")} />}
           </div>
           {screen !== "play" && <PvCredit className="app-footer-credit" />}
         </div>
@@ -798,6 +801,10 @@ function Trail({ flags, onHelp }: { flags: PublicFlags; onHelp: () => void }) {
             {item.label}
           </button>
         ))}
+        <button type="button" onClick={() => useQuiz.getState().go("wonders")} className="jr-tab jr-tab-wonder">
+          <Sparkles aria-hidden />
+          Wonders
+        </button>
       </nav>
     </div>
   );
@@ -1117,6 +1124,13 @@ function WeeklyPanel({ flags }: { flags: PublicFlags }) {
       <h2 className="jr-title">This week</h2>
       <p className="jr-lede">One challenge for every explorer, new every week. Score it, share it, dare a friend.</p>
       <WeeklyBanner />
+      <button type="button" className="ww-door mt-4" onClick={() => go("wonders")}>
+        <span className="ww-door-orb" aria-hidden>💡</span>
+        <span>
+          <b>Did you know? Wonder World</b>
+          <small>Over 300 amazing facts: rare animals, space, wonders of the world and more.</small>
+        </span>
+      </button>
       <div className="jr-tiles mt-4">
         {flags.featureDaily && (
           <button type="button" className="jr-tile" onClick={() => go("daily")}>

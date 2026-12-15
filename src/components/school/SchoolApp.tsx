@@ -4,7 +4,7 @@
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
 import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Calculator, Check, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Sparkles, BookOpen, Calculator, Check, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
@@ -40,6 +40,8 @@ import { Bounce } from "@/components/quiz/Bounce";
 import { Bricks } from "@/components/quiz/Bricks";
 import { Match3 } from "@/components/quiz/Match3";
 import { MemoryMatch } from "@/components/quiz/MemoryMatch";
+import { WonderWorld } from "@/components/quiz/WonderWorld";
+import { WORLD_PACKS } from "@/lib/quiz/wonders";
 import { WordSnake } from "@/components/quiz/WordSnake";
 import { Whot } from "@/components/quiz/Whot";
 import { LabelLab } from "@/components/quiz/LabelLab";
@@ -56,6 +58,7 @@ type View =
   | { k: "play" }
   | { k: "parents" }
   | { k: "stickers" }
+  | { k: "wonders" }
   | { k: "settings" };
 
 const NO_WORDS: Record<string, 1> = {};
@@ -379,6 +382,15 @@ export function SchoolApp() {
         {view.k === "play" && <PlayYard go={go} />}
         {view.k === "parents" && <Parents level={level} go={go} />}
         {view.k === "children" && <Children go={go} />}
+        {view.k === "wonders" && (
+          <WonderWorld
+            title="Wonder World"
+            tagline="Did you know? Hundreds of amazing facts about animals, space, food, inventions, Africa and more."
+            audiences={[{ id: "all", label: "All", packs: WORLD_PACKS }]}
+            storageKey="school-wonders"
+            onBack={() => go({ k: "home" })}
+          />
+        )}
         {view.k === "stickers" && (
           <>
             <TopBar title="My Achievements" onBack={() => go({ k: "home" })} />
@@ -561,6 +573,29 @@ const ROOM_ICONS = {
   social: Globe,
 } as const;
 
+/** A heading with an arrow that opens to show what's inside, so screens stay short. */
+function Fold({ title, icon, note, open = false, className = "", children }: { title: string; icon?: ReactNode; note?: ReactNode; open?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <details className={`sh-fold ${className}`} open={open}>
+      <summary>
+        {icon && (
+          <span className="sh-fold-ico" aria-hidden>
+            {icon}
+          </span>
+        )}
+        <span className="sh-fold-t">
+          {title}
+          {note != null && <small>{note}</small>}
+        </span>
+        <ChevronDown className="sh-fold-arrow" aria-hidden />
+      </summary>
+      <div className="sh-fold-body">{children}</div>
+    </details>
+  );
+}
+
+const isWide = () => typeof window !== "undefined" && window.matchMedia?.("(min-width: 1100px)").matches;
+
 /** The menu: a side bar on wide screens, a slide-out drawer on phones. */
 function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View) => void; open: boolean; onClose: () => void; onHelp: () => void }) {
   const level = useSchool((s) => s.level);
@@ -568,6 +603,7 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
   const items: { k: string; label: string; icon: ReactNode; to: View }[] = [
     { k: "home", label: "Home", icon: <House aria-hidden />, to: { k: "home" } },
     ...(today ? [{ k: "subject", label: "Lessons", icon: <BookOpen aria-hidden />, to: { k: "subject", s: today.s.id } as View }] : []),
+    { k: "wonders", label: "Did you know?", icon: <Sparkles aria-hidden />, to: { k: "wonders" } },
     { k: "sayit", label: "Say it right", icon: <Mic aria-hidden />, to: { k: "sayit" } },
     { k: "play", label: "Play Yard", icon: <Gamepad2 aria-hidden />, to: { k: "play" } },
     { k: "stickers", label: "Achievements", icon: <Trophy aria-hidden />, to: { k: "stickers" } },
@@ -648,6 +684,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
     { t: `Finish ${DAILY_GOAL} lessons`, ok: done >= DAILY_GOAL },
   ];
   const goalsDone = goals.filter((g) => g.ok).length;
+  const wide = isWide();
   const TodayRoomIcon = ROOM_ICONS[today.s.id];
   const openToday = () => go({ k: "lesson", s: today.s.id, t: today.t, i: today.i });
   return (
@@ -697,11 +734,14 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
             </button>
           </div>
           <img className="hx-girl" src="/art/school/girl.webp" alt="" width={300} height={380} />
-          <div className="hx-goals">
-            <h2>
-              <Target aria-hidden /> Today's Learning Plan
-              <span className="hx-plan-count">{goalsDone} of {goals.length} done</span>
-            </h2>
+          <details className="hx-goals" open={wide}>
+            <summary>
+              <Target aria-hidden /> <span className="hx-goals-t">Today's Learning Plan</span>
+              <span className="hx-plan-count">
+                {goalsDone} of {goals.length} done
+              </span>
+              <ChevronDown className="sh-fold-arrow" aria-hidden />
+            </summary>
             <ul>
               {goals.map((g) => (
                 <li key={g.t} className={g.ok ? "is-ok" : ""}>
@@ -713,7 +753,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
           <div className="hx-house">
             <div className="hx-roof" aria-hidden>
               <span className="hx-roof-win" />
@@ -768,13 +808,57 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           </button>
         </section>
 
-        <section className="hx-panel hx-progress">
-          <button type="button" className="hx-panel-head" onClick={() => go({ k: "parents" })}>
+        <button type="button" className="ww-door hx-ww" onClick={() => go({ k: "wonders" })}>
+          <span className="ww-door-orb" aria-hidden>💡</span>
+          <span>
+            <b>Did you know? Wonder World</b>
+            <small>Over 300 amazing facts: rare animals, space, food, inventions, Africa and more.</small>
+          </span>
+        </button>
+  <nav className="hx-tiles" aria-label="More">
+          <button type="button" className="hx-tile hx-tile-0" onClick={() => go({ k: "sayit" })}>
+            <span aria-hidden><Mic /></span>
+            <b>Say it right</b>
+            <small>Hear and say words</small>
+          </button>
+          <button type="button" className="hx-tile hx-tile-1" onClick={openToday}>
+            <span aria-hidden><Target /></span>
+            <b>Practise</b>
+            <small>Today's lesson</small>
+          </button>
+          <button type="button" className="hx-tile hx-tile-2" onClick={() => go({ k: "play" })}>
+            <span aria-hidden><Gamepad2 /></span>
+            {tickets < 1 && <Lock className="hx-tile-lock" aria-hidden />}
+            <b>Play Yard</b>
+            <small>{tickets < 1 ? "Earn tickets in lessons" : `${tickets} ticket${tickets === 1 ? "" : "s"} to play`}</small>
+          </button>
+          <button type="button" className="hx-tile hx-tile-3" onClick={() => go({ k: "stickers" })}>
+            <span aria-hidden><Trophy /></span>
+            <b>Achievements</b>
+            <small>Badges and rewards</small>
+          </button>
+          <button type="button" className="hx-tile hx-tile-4" onClick={() => go({ k: "parents" })}>
+            <span aria-hidden><TrendingUp /></span>
+            <b>My Progress</b>
+            <small>See what you have learned</small>
+          </button>
+          <button type="button" className="hx-tile hx-tile-5" onClick={onHelp}>
+            <span aria-hidden><CircleHelp /></span>
+            <b>How it works</b>
+            <small>A quick guide</small>
+          </button>
+        </nav>
+
+        <details className="hx-panel hx-progress" open={wide}>
+          <summary className="hx-panel-head">
             <h2>
               <TrendingUp aria-hidden /> My Progress
             </h2>
-            <ChevronRight aria-hidden />
-          </button>
+            <span className="hx-sum-note">
+              ⭐ {totalStars(stars)} · 🔥 {live ? streak : 0}
+            </span>
+            <ChevronDown className="sh-fold-arrow" aria-hidden />
+          </summary>
           <dl className="hx-stats">
             <div className="hx-stat-0">
               <span aria-hidden>⭐</span>
@@ -797,11 +881,20 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
               <dd>{live ? streak : 0}</dd>
             </div>
           </dl>
-        </section>
+          <button type="button" className="hx-more-link" onClick={() => go({ k: "parents" })}>
+            See all my progress <ChevronRight aria-hidden />
+          </button>
+        </details>
 
-        <section className="hx-panel hx-journey">
+        <details className="hx-panel hx-journey" open={wide}>
+          <summary className="hx-panel-head">
+            <h2>My Learning Journey</h2>
+            <span className="hx-sum-note">
+              Level {jl + 1}: {JOURNEY[jl]!.name}
+            </span>
+            <ChevronDown className="sh-fold-arrow" aria-hidden />
+          </summary>
           <div className="hx-peak" aria-hidden />
-          <h2>My Learning Journey</h2>
           <ol>
             {JOURNEY.map((j, i) => (
               <li key={j.name} className={i < jl ? "is-done" : i === jl ? "is-now" : "is-locked"}>
@@ -817,42 +910,10 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
               </li>
             ))}
           </ol>
-        </section>
+        </details>
       </div>
 
-      <nav className="hx-tiles" aria-label="More">
-        <button type="button" className="hx-tile hx-tile-0" onClick={() => go({ k: "sayit" })}>
-          <span aria-hidden><Mic /></span>
-          <b>Say it right</b>
-          <small>Hear and say words</small>
-        </button>
-        <button type="button" className="hx-tile hx-tile-1" onClick={openToday}>
-          <span aria-hidden><Target /></span>
-          <b>Practise</b>
-          <small>Today's lesson</small>
-        </button>
-        <button type="button" className="hx-tile hx-tile-2" onClick={() => go({ k: "play" })}>
-          <span aria-hidden><Gamepad2 /></span>
-          {tickets < 1 && <Lock className="hx-tile-lock" aria-hidden />}
-          <b>Play Yard</b>
-          <small>{tickets < 1 ? "Earn tickets in lessons" : `${tickets} ticket${tickets === 1 ? "" : "s"} to play`}</small>
-        </button>
-        <button type="button" className="hx-tile hx-tile-3" onClick={() => go({ k: "stickers" })}>
-          <span aria-hidden><Trophy /></span>
-          <b>Achievements</b>
-          <small>Badges and rewards</small>
-        </button>
-        <button type="button" className="hx-tile hx-tile-4" onClick={() => go({ k: "parents" })}>
-          <span aria-hidden><TrendingUp /></span>
-          <b>My Progress</b>
-          <small>See what you have learned</small>
-        </button>
-        <button type="button" className="hx-tile hx-tile-5" onClick={onHelp}>
-          <span aria-hidden><CircleHelp /></span>
-          <b>How it works</b>
-          <small>A quick guide</small>
-        </button>
-      </nav>
+
 
       <div className="sh-extras">
         <Inbox />
@@ -958,8 +1019,7 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
         ) : (
           <>
             {(content.note || content.learn.length > 0) && (
-              <section className="sh-learn">
-                <h2>Let's learn</h2>
+              <Fold className="sh-learn" title="Let's learn" icon="📘" note="Read this first">
                 {content.note && (
                   <p>
                     <TapWords text={content.note} />
@@ -970,11 +1030,10 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
                     <TapWords text={x} />
                   </p>
                 ))}
-              </section>
+              </Fold>
             )}
             {content.examples.length > 0 && (
-              <section className="sh-examples">
-                <h2>Examples</h2>
+              <Fold className="sh-examples" title="Examples" icon="✏️" note={`${content.examples.length} worked example${content.examples.length === 1 ? "" : "s"}`}>
                 {content.examples.map((e, k) => (
                   <div key={k} className="sh-example">
                     {e.show && <p className={`sh-example-show${e.show.length > 60 ? " is-passage" : ""}`}>{e.show}</p>}
@@ -987,11 +1046,10 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
                     {e.exp && <p className="sh-example-why">{e.exp}</p>}
                   </div>
                 ))}
-              </section>
+              </Fold>
             )}
             {content.facts.length > 0 && (
-              <section className="sh-examples">
-                <h2>Remember</h2>
+              <Fold className="sh-examples" title="Remember" icon="💡" note={`${content.facts.length} key fact${content.facts.length === 1 ? "" : "s"}`}>
                 {content.facts.map((f) => (
                   <div key={f.q} className="sh-example">
                     <p className="sh-example-q">
@@ -1002,11 +1060,10 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
                     </p>
                   </div>
                 ))}
-              </section>
+              </Fold>
             )}
             {w.c.length > 0 && (
-              <>
-                <p className="sh-lesson-sub">By the end you should be able to:</p>
+              <Fold className="sh-objectives" title="What you will learn" icon="🎯" note={`${w.c.length} goal${w.c.length === 1 ? "" : "s"} for this week`}>
                 <ul className="sh-lesson-list">
                   {w.c.map((c) => (
                     <li key={c}>
@@ -1014,7 +1071,7 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
                     </li>
                   ))}
                 </ul>
-              </>
+              </Fold>
             )}
           </>
         )}
@@ -1533,6 +1590,7 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
             <dd>{said}</dd>
           </div>
         </dl>
+        <Fold title="Subjects" icon="📚" note="Lessons done in each subject">
         <ul className="sh-subj-progress">
           {subjectsFor(level).map((s) => {
             const all = allLessons(level, s.id);
@@ -1555,8 +1613,9 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
         <button type="button" className="sh-cta sh-wide" onClick={share}>
           <Share2 className="size-5" aria-hidden /> Share progress on WhatsApp
         </button>
+        </Fold>
+        <Fold title="Tips for grown-ups" icon="💬" note="Getting the best from School at Home">
         <div className="sh-tips">
-          <h2>Getting the best from School at Home</h2>
           <ul>
             <li>Fifteen minutes a day works better than two hours once a week.</li>
             <li>Lessons follow the Nigerian curriculum, week by week, for all three terms.</li>
@@ -1566,14 +1625,23 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
           </ul>
           <p className="sh-tip-note">Progress is saved on this phone. With a free account it is also saved online, so it follows your child to another phone.</p>
         </div>
-        <h2 className="sh-h2">Stickers</h2>
-        <StickerBook level={level} />
-        <h2 className="sh-h2">Settings</h2>
-        <Settings go={go} />
-        <Account />
-        <InstallBanner always />
-        <ShareQuizyButton variant="card" title="Share School at Home" />
-        <QuickFeedback context="school:parents" />
+        </Fold>
+        <Fold title="Achievements" icon="🏅" note="Stickers collected">
+          <StickerBook level={level} />
+        </Fold>
+        <Fold title="Settings" icon="⚙️" note="Sound, reading voice and children">
+          <Settings go={go} />
+        </Fold>
+        <Fold title="Save progress online" icon="☁️" note="Free account">
+          <Account />
+        </Fold>
+        <Fold title="Install and share" icon="📲" note="Add to your phone, tell a friend">
+          <InstallBanner always />
+          <ShareQuizyButton variant="card" title="Share School at Home" />
+        </Fold>
+        <Fold title="Send us feedback" icon="✉️">
+          <QuickFeedback context="school:parents" />
+        </Fold>
         <button type="button" className="sh-ghost sh-wide" onClick={() => go({ k: "classes" })}>
           Change class
         </button>

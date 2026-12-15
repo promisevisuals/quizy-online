@@ -45,7 +45,8 @@ export type Screen =
   | "bricks"
   | "whot"
   | "match"
-  | "bounce";
+  | "bounce"
+  | "wonders";
 
 export type RoundMode = "land" | "daily" | "weekly" | "academy" | "battle";
 
