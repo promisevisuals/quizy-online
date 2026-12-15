@@ -1761,7 +1761,12 @@ function SchoolGate({ ready, onEnter }: { ready: boolean; onEnter: () => void })
   return (
     <button type="button" className={`sh-gate${complete ? " is-ready" : ""}${leaving ? " is-leaving" : ""}`} onClick={leave} aria-label={ready ? "School at Home is ready. Tap to enter" : "School at Home is loading"}>
       <span className="sh-gate-art" aria-hidden="true">
-        <img src="/art/school/school-splash-v2.gif" alt="" width={430} height={720} />
+        <img src="/art/school/school-splash-v3.gif" alt="" width={430} height={720} />
+        <span className="sh-gate-motto">
+          <b>Education is power</b>
+          <small>Learn today, shine tomorrow</small>
+        </span>
+        <span className="sh-gate-credit-tiny">A product of Promise Visuals</span>
         <span className="sh-gate-progress-track"><span className="sh-gate-progress-fill" /></span>
       </span>
     </button>

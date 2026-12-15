@@ -4186,3 +4186,12 @@ html[data-app="school"] .cc-fab { bottom: calc(env(safe-area-inset-bottom) + 1re
 .ww-controls { gap: 0.35rem; }
 .ww-tool { min-width: 3.15rem; padding: 0.45rem 0.3rem; }
 @media (max-width: 400px) { .ww-round.is-big { width: 3.1rem; height: 3.1rem; } }
+
+/* Splash motto (replaces the large credit line baked into v2) */
+.sh-gate-art { container-type: inline-size; }
+.sh-gate-motto { position: absolute; left: 0; right: 0; top: 61.4%; height: 10.6%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6cqw; text-align: center; pointer-events: none; }
+.sh-gate-motto b { font-family: var(--font-display); font-weight: 700; font-size: 9.4cqw; line-height: 1; color: #ffc93a; text-shadow: 0 0 3cqw rgba(255, 170, 40, 0.55), 0 0.5cqw 0 rgba(10, 12, 60, 0.6); animation: sh-motto-in 0.7s 0.15s ease-out both; }
+.sh-gate-motto small { font-family: var(--font-display); font-weight: 600; font-size: 4.9cqw; color: #fff; opacity: 0.92; animation: sh-motto-in 0.7s 0.45s ease-out both; }
+.sh-gate-credit-tiny { position: absolute; left: 0; right: 0; bottom: 2.2%; text-align: center; font-size: 2.9cqw; font-weight: 600; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.72); pointer-events: none; }
+@keyframes sh-motto-in { from { opacity: 0; transform: translateY(1.5cqw); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sh-gate-motto b, .sh-gate-motto small { animation: none; } }
