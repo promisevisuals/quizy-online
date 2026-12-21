@@ -4563,3 +4563,12 @@ html[data-tool="1"] .sh-quiz { padding-bottom: 23rem; }
 .cc-limit { min-width: 0; }
 .cc-limit input { width: 100%; min-width: 0; height: 2.6rem; padding: 0 0.7rem; border: 2px solid var(--color-line); border-radius: 12px; background: var(--color-surface-2); font-weight: 800; color: var(--color-fg); }
 .cc-limit small { color: var(--color-muted, #777); font-weight: 700; }
+.lm-box { margin-top: 1rem; padding: 1rem; border-radius: 1.2rem; background: #f3f0ff; color: var(--sh-ink); }
+.lm-box h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.lm-box ul { display: grid; gap: 0.5rem; }
+.lm-box a, .lm-box button { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.6rem; width: 100%; padding: 0.65rem 0.8rem; border-radius: 0.9rem; background: #fff; color: var(--sh-ink); text-align: left; box-shadow: 0 3px 0 #ddd6f7; }
+.lm-box a > span, .lm-box button > span { grid-row: span 2; font-size: 1.4rem; }
+.lm-box b { font-weight: 800; }
+.lm-box small { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 700; font-size: 0.8rem; color: #6b6680; }
+.lm-box small svg { width: 0.8rem; height: 0.8rem; }
+.lm-note { margin-top: 0.5rem; font-size: 0.8rem; font-weight: 700; color: #6b6680; }

@@ -1,0 +1,84 @@
+/**
+ * "Learn more" links for lessons: free worksheets, videos and pictures on other websites.
+ *
+ * Rules for every link (checked before adding):
+ * - free, with no sign-up or sign-in to see or print it;
+ * - opens the right page directly (no hunting through menus);
+ * - from a well-known education site, and suitable for children.
+ * Nothing is copied into the app; we only link to it.
+ */
+import type { LevelId, SubjectId } from "./lessons";
+import { levelOf } from "./lessons";
+
+export type LinkKind = "sheet" | "video" | "pic" | "app";
+export type LearnLink = { kind: LinkKind; title: string; url: string; site: string };
+
+const md = (title: string, page: string): LearnLink => ({ kind: "sheet", title, url: `https://math-drills.com/${page}.php`, site: "Math-Drills (free)" });
+const kr = (title: string, path: string): LearnLink => ({ kind: "sheet", title, url: `https://www.k12reader.com/${path}/`, site: "K12reader (free)" });
+const app = (title: string, url: string): LearnLink => ({ kind: "app", title, url, site: "School at Home" });
+
+type Rule = { s: SubjectId; re: RegExp; min?: number; max?: number; links: LearnLink[] };
+
+const RULES: Rule[] = [
+  /* ---------- Maths: Math-Drills (all free, no sign-up) ---------- */
+  { s: "maths", re: /pre-writing/i, links: [app("Practise in Handwriting", "#trace")] },
+  { s: "maths", re: /shape|figure|geometr|polygon|angle|area|perimeter|mensuration|dimensional/i, links: [md("Geometry worksheets", "geometry")] },
+  { s: "maths", re: /subtract/i, links: [md("Subtraction worksheets", "subtraction")] },
+  { s: "maths", re: /add|sum/i, links: [md("Addition worksheets", "addition")] },
+  { s: "maths", re: /basic operation/i, links: [md("Mixed operations worksheets", "multiop")] },
+  { s: "maths", re: /multiplication tables/i, links: [app("Practise in Times tables", "#tables"), md("Multiplication facts worksheets", "multiplication")] },
+  { s: "maths", re: /multipl/i, links: [md("Multiplication worksheets", "multiplication"), app("Practise in Times tables", "#tables")] },
+  { s: "maths", re: /divis/i, links: [md("Division worksheets", "division")] },
+  { s: "maths", re: /fraction/i, links: [md("Fractions worksheets", "fractions")] },
+  { s: "maths", re: /decimal/i, links: [md("Decimals worksheets", "decimal")] },
+  { s: "maths", re: /percent/i, links: [md("Percentages worksheets", "percentsworksheets")] },
+  { s: "maths", re: /money|shopping/i, links: [md("Money worksheets", "money")] },
+  { s: "maths", re: /time|calendar/i, links: [md("Time worksheets", "timeworksheets")] },
+  { s: "maths", re: /length|mass|weight|capacity|volume|height|measure/i, links: [md("Measurement worksheets", "measurement")] },
+  { s: "maths", re: /data|graph|statistic|central tendency|demography/i, links: [md("Statistics and graphs worksheets", "statistics")] },
+  { s: "maths", re: /algebra|open sentence/i, links: [md("Algebra worksheets", "algebra")] },
+  { s: "maths", re: /order of operations|indices/i, links: [md("Order of operations worksheets", "orderofoperations")] },
+  { s: "maths", re: /problem|quantitative|\bratios?\b|proportion/i, min: 2, links: [md("Word problems worksheets", "mathwordproblems")] },
+  { s: "maths", re: /pattern/i, links: [md("Patterning worksheets", "patterning")] },
+  { s: "maths", re: /number line/i, links: [md("Number line worksheets", "numberlineworksheets")] },
+  { s: "maths", re: /place value|up to 999|up to 500|101-200|whole numbers? (i|ii|\()|numeration|estimat|rounding/i, min: 2, links: [md("Place value worksheets", "placevalueworksheets")] },
+  { s: "maths", re: /count|number|ordinal|before and after|missing|more and less|whole number|factor|multiple/i, links: [md("Number sense worksheets", "numbersense")] },
+
+  /* ---------- English: K12reader (all free, no sign-up) ---------- */
+  { s: "english", re: /^Letters? [A-Z]\b|^Letters [A-Z][a-z] |alphabet|[Cc]apital and small|[Mm]atching (capital|letters)|alphabetical/, links: [kr("Alphabet worksheets", "subject/vocabulary/alphabet-worksheets")] },
+  { s: "english", re: /tracing|handwriting|copying|writing simple words/i, links: [app("Practise in Handwriting", "#trace")] },
+  { s: "english", re: /sound|phonic|phonemic|phonolog|cluster|blend|digraph|pronounc|aural|vowel|consonant/i, links: [kr("Phonics worksheets", "subject/vocabulary/phonetics")] },
+  { s: "english", re: /homophone/i, links: [kr("Homophones worksheets", "subject/vocabulary/homophone-worksheets")] },
+  { s: "english", re: /homograph/i, links: [kr("Homographs worksheets", "subject/vocabulary/homograph-worksheets")] },
+  { s: "english", re: /\bpronouns?\b/i, links: [kr("Pronoun worksheets", "subject/grammar/parts-of-speech/pronouns")] },
+  { s: "english", re: /\bnouns?\b|plural|naming|ownership|possessive/i, links: [kr("Noun worksheets", "subject/grammar/parts-of-speech/noun-worksheets")] },
+  { s: "english", re: /tense|\bverbs?\b|actions|auxiliar|modal|commands/i, links: [kr("Verb worksheets", "subject/grammar/parts-of-speech/verb-worksheets")] },
+  { s: "english", re: /adjective|comparing with/i, links: [kr("Adjective worksheets", "subject/grammar/parts-of-speech/adjective-worksheets")] },
+  { s: "english", re: /adverb/i, links: [kr("Adverb worksheets", "subject/grammar/parts-of-speech/adverbs")] },
+  { s: "english", re: /article|introducing self/i, links: [kr("Parts of speech worksheets", "subject/grammar/parts-of-speech")] },
+  { s: "english", re: /capital letter|full stop|punctuation|apostrophe|direct and indirect|question tag/i, links: [kr("Punctuation worksheets", "subject/grammar/punctuation"), kr("Capital letters and mechanics worksheets", "subject/grammar/mechanics")] },
+  { s: "english", re: /editing|proofread/i, links: [kr("Editing and proofreading worksheets", "subject/composition/editing-and-proofing")] },
+  { s: "english", re: /sentence|active and passive|clause|cause and effect with/i, links: [kr("Sentence structure worksheets", "subject/grammar/sentence-structure")] },
+  { s: "english", re: /synonym|antonym|word formation/i, links: [kr("Synonyms and antonyms worksheets", "subject/vocabulary/synonyms-antonyms")] },
+  { s: "english", re: /dictionary/i, links: [kr("Dictionary skills worksheets", "subject/vocabulary/dictionary-skills")] },
+  { s: "english", re: /prefix|suffix/i, links: [kr("Prefix worksheets", "subject/vocabulary/prefix-worksheets"), kr("Suffix worksheets", "subject/vocabulary/suffix-worksheets")] },
+  { s: "english", re: /vocabulary|context clue/i, links: [kr("Vocabulary worksheets", "subject/vocabulary")] },
+  { s: "english", re: /comprehension|reading for information|main idea|inference|facts? (from|vs)|author/i, min: 2, links: [kr("Reading comprehension worksheets", "subject/reading-skills/reading-comprehension")] },
+  { s: "english", re: /paragraph/i, links: [kr("Topic sentence worksheets", "subject/composition/topic-sentences"), kr("Transition words worksheets", "subject/composition/transition-words")] },
+  { s: "english", re: /narrative|story|composition|writing|biograph|description|descriptive/i, min: 2, links: [kr("Writing prompts", "subject/composition/prompts")] },
+  { s: "english", re: /spell/i, links: [kr("Spelling worksheets", "spelling-worksheets")] },
+];
+
+/** Links for one lesson topic (at most one per kind, at most three in all). */
+export function linksFor(level: LevelId, s: SubjectId, topic: string): LearnLink[] {
+  const g = levelOf(level)?.g ?? 0;
+  const out: LearnLink[] = [];
+  for (const r of RULES) {
+    if (r.s !== s || !r.re.test(topic)) continue;
+    if (r.max !== undefined && g > r.max) continue;
+    if (r.min !== undefined && g < r.min) continue;
+    for (const l of r.links) if (!out.some((o) => o.url === l.url) && out.length < 3) out.push(l);
+    if (out.length >= 2) break;
+  }
+  return out;
+}

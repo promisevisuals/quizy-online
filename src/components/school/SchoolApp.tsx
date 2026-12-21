@@ -9,6 +9,7 @@ import { DateChip, SchoolTools, calcHelps, openTool, useTools } from "./Tools";
 import { BedtimeStories, Certificates, Handwriting, OfflineNote, TimesTables, WeeklyReport } from "./Extras";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
+import { LearnMore } from "@/components/school/LearnMore";
 import { GetMoreTime, LearningTimeCard, TimeLeftNote, TimeUp, useLearningTime, useTimeState } from "@/components/school/Plan";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
 import { CloudSync } from "@/components/quiz/CloudSync";
@@ -1088,6 +1089,7 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
           </button>
         </div>
         {nursery && <p className="sh-grownup">Grown-ups: read the lesson together first (or tap 🔊), then let your child answer.</p>}
+        {!w.b && <LearnMore level={level} s={s} topic={w.t} onApp={(to) => go({ k: to })} />}
       </article>
     </>
   );
@@ -1371,6 +1373,7 @@ function Result({ level, s, t, i, correct, total, lives, newStars, tickets, miss
             ))}
           </section>
         )}
+        {weeks[i] && !weeks[i]!.b && <LearnMore level={level} s={s} topic={weeks[i]!.t} onApp={(to) => go({ k: to })} />}
         {st > 0 && <QuickFeedback context={`school:${level}.${s}.${t}.${i}`} />}
       </section>
     </>
