@@ -4200,3 +4200,104 @@ html[data-app="school"] .cc-fab { bottom: calc(env(safe-area-inset-bottom) + 1re
 .cc-fab { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .cc-fab:active { cursor: grabbing; }
 .cc-fab.is-placed { animation: none; }
+
+/* ---------- School at Home tools: calculator and calendar ---------- */
+.hx-nav-sub { margin: 1.1rem 0.95rem 0.45rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #a99cf0; }
+.hx-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0 0.2rem; }
+.sh-root .hx-tool { display: grid; justify-items: center; gap: 0.35rem; padding: 0.8rem 0.4rem 0.7rem; border-radius: 1.1rem; border: 1.5px solid rgba(255,255,255,.14); color: #fff; font-weight: 800; font-size: 0.86rem; background: rgba(255,255,255,.06); transition: transform .15s ease, background .15s ease; }
+.hx-tool svg { width: 1.7rem; height: 1.7rem; padding: 0.35rem; box-sizing: content-box; border-radius: 0.8rem; color: #1d1668; }
+.hx-tool.is-calc svg { background: linear-gradient(160deg, #ffd36b, #f5a623); }
+.hx-tool.is-cal svg { background: linear-gradient(160deg, #ff8fa9, #e8456b); color: #fff; }
+.hx-tool:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
+
+.st-datechip { display: grid; justify-items: center; width: 2.75rem; height: 2.75rem; overflow: hidden; border-radius: 0.8rem; background: #fffdf7; box-shadow: 0 3px 0 #d8c99c, 0 6px 14px rgba(0,0,0,.25); line-height: 1; transform: rotate(-4deg); transition: transform .2s ease; }
+.st-datechip span { width: 100%; padding: 0.2rem 0 0.15rem; background: var(--sh-berry); color: #fff; font-size: 0.58rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.st-datechip b { font-family: var(--font-display); font-size: 1.25rem; color: var(--sh-ink); padding-top: 0.1rem; }
+.st-datechip:hover, .st-datechip:focus-visible { transform: rotate(0) scale(1.06); }
+
+.sh-root .sh-calc-chip { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.8rem; padding: 0 1rem; border-radius: 999px; font-weight: 800; color: #5a3a00; background: linear-gradient(180deg, #ffe08a, #f5b632); box-shadow: 0 3px 0 #c98a12; animation: st-nudge 2.6s ease-in-out 0.6s 2; }
+.sh-calc-chip.is-on { background: #fff3d1; box-shadow: inset 0 2px 0 rgba(0,0,0,.08); animation: none; }
+@keyframes st-nudge { 0%, 100% { transform: none; } 45% { transform: translateY(-3px) rotate(-2deg); } 55% { transform: translateY(-3px) rotate(2deg); } }
+
+.st-card { position: fixed; right: 1rem; bottom: 1rem; z-index: 80; width: min(20.5rem, calc(100vw - 1.5rem)); border-radius: 1.6rem; color: var(--sh-ink); animation: st-pop .28s cubic-bezier(.2,1.3,.4,1); touch-action: none; }
+@keyframes st-pop { from { opacity: 0; transform: translateY(24px) scale(.92); } to { opacity: 1; transform: none; } }
+.st-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.6rem 0.4rem 0.9rem; cursor: grab; user-select: none; }
+.st-bar:active { cursor: grabbing; }
+.st-bar b { flex: 1; font-family: var(--font-display); font-size: 1.05rem; }
+.st-grip { width: 1.1rem; opacity: .55; }
+.st-x { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 999px; background: rgba(255,255,255,.14); }
+.st-x svg { width: 1.15rem; }
+
+/* Calculator: a chunky, friendly gadget */
+.st-calc { padding: 0 0.8rem 0.9rem; background: linear-gradient(165deg, #3a2fb8 0%, #241a86 60%, #1d1668 100%); color: #fff; box-shadow: 0 10px 0 #120d4a, 0 22px 50px rgba(18,13,74,.55), inset 0 1px 0 rgba(255,255,255,.25); }
+.sh-root .st-calc .st-bar, .sh-root .st-calc .st-x { color: #fff; }
+.st-screen { position: relative; margin: 0.1rem 0 0.8rem; padding: 0.7rem 0.9rem 0.6rem; min-height: 5.4rem; border-radius: 1.1rem; background: linear-gradient(180deg, #d9f7e6, #bdebd0); color: #12402a; box-shadow: inset 0 3px 8px rgba(0,0,0,.25); text-align: right; overflow: hidden; }
+.st-expr { min-height: 1.3rem; font-size: 0.95rem; font-weight: 700; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; unicode-bidi: plaintext; }
+.st-big { font-family: var(--font-display); font-size: 2.35rem; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-big.is-preview { opacity: .45; font-size: 1.9rem; }
+.st-big.is-ans { animation: st-ans .35s ease; }
+@keyframes st-ans { 0% { transform: scale(.85); opacity: .3; } 70% { transform: scale(1.06); } 100% { transform: none; opacity: 1; } }
+.st-say { position: absolute; left: 0.55rem; bottom: 0.55rem; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 999px; background: rgba(18,64,42,.12); color: #12402a !important; }
+.st-say svg { width: 1.1rem; }
+.st-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.sh-root .st-k { height: 3.25rem; border-radius: 1rem; font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; color: var(--sh-ink); background: linear-gradient(180deg, #ffffff, #e9e6ff); box-shadow: 0 4px 0 #b3abf0; transition: transform .06s ease, box-shadow .06s ease; display: grid; place-items: center; }
+.st-k:active { transform: translateY(3px); box-shadow: 0 1px 0 #b3abf0; }
+.sh-root .st-k.is-op { color: #fff; background: linear-gradient(180deg, #ff8fa9, #e8456b); box-shadow: 0 4px 0 #b52a4d; }
+.st-k.is-op:active { box-shadow: 0 1px 0 #b52a4d; }
+.sh-root .st-k.is-fn { color: #5a3a00; background: linear-gradient(180deg, #ffe08a, #f5b632); box-shadow: 0 4px 0 #c98a12; font-size: 1.15rem; }
+.st-k.is-fn svg { width: 1.4rem; }
+.sh-root .st-k.is-eq { grid-row: span 2; height: auto; color: #fff; background: linear-gradient(180deg, #4fd18f, #2fa36b); box-shadow: 0 4px 0 #1d7a4e; font-size: 1.8rem; }
+.st-k.is-eq:active { box-shadow: 0 1px 0 #1d7a4e; }
+.st-k.is-zero { grid-column: span 2; }
+
+/* Calendar: a desk calendar with a tear-off page */
+.st-cal { width: min(22rem, calc(100vw - 1.5rem)); background: var(--sh-paper); box-shadow: 0 8px 0 #e3d6ad, 0 22px 50px rgba(18,13,74,.45); overflow: hidden; }
+.st-cal .st-bar { background: linear-gradient(90deg, var(--sh-berry), #ff7a59); color: #fff; padding-top: 0.65rem; }
+.sh-root .st-cal .st-bar, .sh-root .st-cal .st-x { color: #fff; }
+.st-cal .st-bar::after { content: ""; position: absolute; left: 0; right: 0; top: 2.85rem; height: 0.55rem; background: radial-gradient(circle at 0.55rem -0.1rem, transparent 0.42rem, var(--sh-paper) 0.45rem) 0 0 / 1.1rem 0.55rem repeat-x; }
+.st-today { display: flex; gap: 0.85rem; align-items: center; padding: 1rem 1rem 0.6rem; }
+.st-page { display: grid; justify-items: center; flex: none; width: 4.4rem; padding-bottom: 0.35rem; border-radius: 0.8rem; background: #fff; box-shadow: 0 3px 0 #e8dcb8, 0 6px 14px rgba(31,42,74,.12); overflow: hidden; line-height: 1; }
+.st-page span { width: 100%; padding: 0.3rem 0 0.25rem; text-align: center; background: var(--sh-roof); color: #fff; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.12em; }
+.st-page b { font-family: var(--font-display); font-size: 2.2rem; color: var(--sh-ink); padding-top: 0.25rem; }
+.st-page i { font-style: normal; font-size: 0.72rem; font-weight: 800; color: var(--sh-berry); text-transform: uppercase; letter-spacing: 0.06em; }
+.st-today-t small { font-weight: 800; color: var(--sh-berry); font-size: 0.8rem; }
+.st-today-t p { margin: 0.1rem 0 0.45rem; font-weight: 800; line-height: 1.25; }
+.st-today-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sh-root .st-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: #e8e9ff; color: var(--sh-roof-dk); font-weight: 800; font-size: 0.8rem; }
+.st-chip svg { width: 0.95rem; }
+.st-chip.is-gold { background: #fff1c9; color: #8a5a00; }
+.st-month { display: flex; align-items: center; justify-content: space-between; padding: 0.2rem 0.6rem; }
+.st-month b { font-family: var(--font-display); font-size: 1.1rem; }
+.st-nav { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 999px; background: #f1ecdd; color: var(--sh-ink) !important; }
+.st-nav svg { width: 1.2rem; }
+.st-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.2rem; padding: 0.3rem 0.7rem 0.5rem; }
+.st-grid.from-right { animation: st-slide-r .25s ease; }
+.st-grid.from-left { animation: st-slide-l .25s ease; }
+@keyframes st-slide-r { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes st-slide-l { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+.st-dow { text-align: center; font-size: 0.7rem; font-weight: 900; color: #8a8fa8; padding: 0.15rem 0; }
+.st-dow.is-we { color: var(--sh-berry); }
+.sh-root .st-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 0.75rem; font-weight: 800; font-size: 0.92rem; color: var(--sh-ink); }
+.st-day.is-we { color: #b0526a; }
+.st-day:hover { background: #f4eedc; }
+.st-day em { position: absolute; bottom: -0.05rem; right: 0.05rem; font-style: normal; font-size: 0.7rem; line-height: 1; }
+.st-day.is-learned { background: #fff4cf; }
+.st-day.is-special { background: #ffe8ee; }
+.sh-root .st-day.is-today { background: var(--sh-roof); color: #fff; box-shadow: 0 3px 0 var(--sh-roof-dk); }
+.st-day.is-sel:not(.is-today) { outline: 2.5px solid var(--sh-roof); outline-offset: -2px; }
+.st-foot { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; padding: 0.55rem 1rem 0.9rem; border-top: 1.5px dashed #eadfbf; font-size: 0.82rem; font-weight: 700; color: #5b6078; }
+.st-foot b { color: var(--sh-ink); }
+.sh-root .st-back-today { display: block; margin: -0.4rem auto 0.8rem; padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--sh-roof); color: #fff; font-weight: 800; font-size: 0.82rem; }
+
+@media (max-width: 560px) {
+  .st-card { right: 0.6rem; bottom: 0.6rem; }
+  .st-calc { width: min(17.5rem, calc(100vw - 1.2rem)); padding: 0 0.65rem 0.7rem; }
+  .st-calc .st-bar { padding-top: 0.4rem; padding-bottom: 0.25rem; }
+  .st-screen { min-height: 4.3rem; margin-bottom: 0.6rem; padding: 0.5rem 0.75rem 0.45rem; }
+  .st-big { font-size: 1.95rem; }
+  .sh-root .st-k { height: 2.6rem; font-size: 1.25rem; border-radius: 0.85rem; }
+  .st-keys { gap: 0.4rem; }
+}
+/* While the calculator is open in a lesson, leave room to scroll the answers above it. */
+html[data-tool="1"] .sh-quiz { padding-bottom: 23rem; }
+@media (prefers-reduced-motion: reduce) { .st-card, .st-grid, .st-big.is-ans, .sh-calc-chip { animation: none !important; } }

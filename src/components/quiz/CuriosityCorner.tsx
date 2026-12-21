@@ -113,12 +113,12 @@ export function CuriosityCorner() {
   useEffect(() => {
     setMounted(true);
     setRecent(loadRecent());
-    // School at Home marks its lesson quiz with data-busy on <html>.
+    // School at Home marks its lesson quiz with data-busy on <html>, and an open calculator or calendar with data-tool.
     const el = document.documentElement;
-    const check = () => setBusyHere(el.dataset.busy === "1");
+    const check = () => setBusyHere(el.dataset.busy === "1" || el.dataset.tool === "1");
     check();
     const mo = new MutationObserver(check);
-    mo.observe(el, { attributes: true, attributeFilter: ["data-busy"] });
+    mo.observe(el, { attributes: true, attributeFilter: ["data-busy", "data-tool"] });
     const onAsk = (e: Event) => {
       const text = (e as CustomEvent<string>).detail;
       setOpen(true);

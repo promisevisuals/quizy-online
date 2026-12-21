@@ -4,7 +4,8 @@
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
 import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Sparkles, BookOpen, Calculator, Check, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Sparkles, BookOpen, Calculator, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
+import { DateChip, SchoolTools, calcHelps, openTool, useTools } from "./Tools";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
@@ -320,6 +321,7 @@ export function SchoolApp() {
       <CloudSync onFlags={onFlags} />
       {body}
       {help && <SchoolHelp onClose={() => setHelp(false)} />}
+      <SchoolTools />
       {gate && <SchoolGate ready={ready} onEnter={enterSchool} />}
     </main>
   );
@@ -649,6 +651,31 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
             </button>
           </li>
         </ul>
+        <p className="hx-nav-sub">My tools</p>
+        <div className="hx-tools">
+          <button
+            type="button"
+            className="hx-tool is-calc"
+            onClick={() => {
+              onClose();
+              openTool("calc");
+            }}
+          >
+            <Calculator aria-hidden />
+            <span>Calculator</span>
+          </button>
+          <button
+            type="button"
+            className="hx-tool is-cal"
+            onClick={() => {
+              onClose();
+              openTool("cal");
+            }}
+          >
+            <CalendarDays aria-hidden />
+            <span>Calendar</span>
+          </button>
+        </div>
       </nav>
     </>
   );
@@ -691,6 +718,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
         <button type="button" className="hx-icon hx-menu-btn" onClick={onMenu} aria-label="Open menu">
           <Menu aria-hidden />
         </button>
+        <DateChip />
         <span className="hx-top-gap" />
         <button type="button" className="hx-icon" onClick={() => setSound(!sound)} aria-label={sound ? "Turn sounds off" : "Turn sounds on"} aria-pressed={!sound}>
           {sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
@@ -1116,6 +1144,9 @@ function Quiz({ level, s, t, i, go, backTick }: { level: LevelId; s: SubjectId; 
   const [correct, setCorrect] = useState(0);
   const [autoRead, setAutoRead] = useState(() => isNursery(level));
   const record = useSchool((st) => st.record);
+  const calcOpen = useTools((st) => st.open === "calc");
+  // Close the calculator when the lesson ends.
+  useEffect(() => () => useTools.getState().set(null), []);
   const sub = subjectOf(level, s);
   const q = qs[idx];
   const readQ = (x: SQ) => speak(`${x.q} ${x.opts.map((o, j) => `${"ABCD"[j]}: ${o}`).join(". ")}`);
@@ -1166,6 +1197,7 @@ function Quiz({ level, s, t, i, go, backTick }: { level: LevelId; s: SubjectId; 
   };
 
   const right = picked !== null && picked === q.a;
+  const calcOk = calcHelps(level, s, q.q, q.show);
   return (
     <div className={`sh-quiz sh-tone-${sub.tone}`}>
       <header className="sh-quiz-top">
@@ -1189,14 +1221,23 @@ function Quiz({ level, s, t, i, go, backTick }: { level: LevelId; s: SubjectId; 
         <h2 className="sh-q">
           <TapWords text={q.q} />
         </h2>
-        {canSpeak() && (
+        {(canSpeak() || calcOk) && (
           <div className="sh-q-tools">
-            <button type="button" className="sh-speak" onClick={() => readQ(q)}>
-              <Volume2 className="size-5" aria-hidden /> Read it to me
-            </button>
-            <label className="sh-auto">
-              <input type="checkbox" checked={autoRead} onChange={(e: ChangeEvent<HTMLInputElement>) => setAutoRead(e.target.checked)} /> Always read
-            </label>
+            {canSpeak() && (
+              <>
+                <button type="button" className="sh-speak" onClick={() => readQ(q)}>
+                  <Volume2 className="size-5" aria-hidden /> Read it to me
+                </button>
+                <label className="sh-auto">
+                  <input type="checkbox" checked={autoRead} onChange={(e: ChangeEvent<HTMLInputElement>) => setAutoRead(e.target.checked)} /> Always read
+                </label>
+              </>
+            )}
+            {calcOk && (
+              <button type="button" className={`sh-calc-chip${calcOpen ? " is-on" : ""}`} onClick={() => (calcOpen ? useTools.getState().set(null) : openTool("calc"))} aria-pressed={calcOpen}>
+                <Calculator className="size-5" aria-hidden /> {calcOpen ? "Hide calculator" : "Use the calculator"}
+              </button>
+            )}
           </div>
         )}
         <div className={`sh-opts${q.opts.some((o) => o.length > 24) ? " is-long" : ""}`}>
