@@ -66,6 +66,10 @@ const V = {
   germs: yt("Microorganisms (germs)", "JZjzQhFG6Ec"),
   handwash: yt("Wash your hands", "qJG72sycQB8", "CDC"),
   computer: yt("Parts of a computer", "3QCgr6IpuvA", "Computer basics for children"),
+  road: yt("Road safety for kids", "DaqR9Oyf1Zw", "Road safety"),
+  symbols: yt("Nigeria's coat of arms", "tYoeERAHrHE", "Proudly Naija"),
+  transport: yt("Types of transportation", "HHc5nZ2dUwo", "Learning for kids"),
+  helpers: yt("Community helpers", "o94qXn1c6qs", "Learning for kids"),
 };
 
 type Rule = { s: SubjectId; re: RegExp; min?: number; max?: number; links: LearnLink[] };
@@ -162,7 +166,14 @@ const RULES: Rule[] = [
   { s: "science", re: /hygiene|keeping clean|disease/i, links: [V.handwash, V.germs] },
   { s: "science", re: /computer (parts|hardware)|parts of a computer|input and output|storage devices/i, links: [V.computer] },
 
+  { s: "science", re: /road safety|roads/i, links: [V.road] },
+  { s: "science", re: /transport|vehicles/i, links: [V.transport] },
+
   /* ---------- Social Studies and Good Habits: videos ---------- */
+  { s: "social", re: /road safety/i, links: [V.road] },
+  { s: "social", re: /transport/i, links: [V.transport] },
+  { s: "social", re: /national symbols/i, links: [V.symbols] },
+  { s: "social", re: /community helpers|occupations/i, links: [V.helpers] },
   { s: "social", re: /teeth|mouth/i, links: [V.brushing, V.teeth] },
   { s: "social", re: /washing hands|hygiene|cleanliness|illness/i, links: [V.handwash, V.germs] },
   { s: "social", re: /food|fruit|vegetable|nutrient|eating|breakfast/i, links: [V.food, V.vitamins] },
