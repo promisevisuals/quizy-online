@@ -4,8 +4,9 @@
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
 import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Sparkles, BookOpen, Calculator, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Sparkles, BookOpen, Calculator, CalendarDays, Check, Grid3x3, MoonStar, PenLine, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
 import { DateChip, SchoolTools, calcHelps, openTool, useTools } from "./Tools";
+import { BedtimeStories, Certificates, Handwriting, OfflineNote, TimesTables, WeeklyReport } from "./Extras";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
@@ -60,7 +61,10 @@ type View =
   | { k: "parents" }
   | { k: "stickers" }
   | { k: "wonders" }
-  | { k: "settings" };
+  | { k: "settings" }
+  | { k: "tables" }
+  | { k: "stories" }
+  | { k: "trace" };
 
 const NO_WORDS: Record<string, 1> = {};
 type Missed = { q: string; show?: string; picked: string; right: string; exp?: string };
@@ -374,6 +378,7 @@ export function SchoolApp() {
     <div className={withNav ? "hx-app" : ""}>
       {withNav && <SideNav view={view} go={go} open={menu} onClose={() => setMenu(false)} onHelp={() => setHelp(true)} />}
       <div className={`sh-page${view.k === "home" ? " hx-page" : ""}`}>
+        <OfflineNote />
         {flags.announcement && view.k === "home" && <p className="sh-announce">{flags.announcement}</p>}
         {view.k === "home" && <Home name={name} level={level} go={go} onHelp={() => setHelp(true)} onMenu={() => setMenu(true)} />}
         {view.k === "classes" && <ClassPicker onDone={() => go({ k: "home" })} onBack={() => go({ k: "home" })} />}
@@ -398,6 +403,7 @@ export function SchoolApp() {
           <>
             <TopBar title="My Achievements" onBack={() => go({ k: "home" })} />
             <StickerBook level={level} />
+            <Certificates level={level} />
           </>
         )}
         {view.k === "settings" && (
@@ -406,6 +412,9 @@ export function SchoolApp() {
             <Settings go={go} />
           </>
         )}
+        {view.k === "tables" && <TimesTables onBack={() => go({ k: "home" })} />}
+        {view.k === "stories" && <BedtimeStories onBack={() => go({ k: "home" })} />}
+        {view.k === "trace" && <Handwriting onBack={() => go({ k: "home" })} />}
         {view.k !== "quiz" && <PvCredit className="app-footer-credit sh-credit" />}
       </div>
     </div>,
@@ -606,6 +615,9 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
     ...(today ? [{ k: "subject", label: "Lessons", icon: <BookOpen aria-hidden />, to: { k: "subject", s: today.s.id } as View }] : []),
     { k: "wonders", label: "Did you know?", icon: <Sparkles aria-hidden />, to: { k: "wonders" } },
     { k: "sayit", label: "Say it right", icon: <Mic aria-hidden />, to: { k: "sayit" } },
+    ...(level && (levelOf(level)?.g ?? 0) >= 2 ? [{ k: "tables", label: "Times tables", icon: <Grid3x3 aria-hidden />, to: { k: "tables" } as View }] : []),
+    { k: "stories", label: "Bedtime stories", icon: <MoonStar aria-hidden />, to: { k: "stories" } as View },
+    ...(level && (levelOf(level)?.g ?? 0) <= 2 ? [{ k: "trace", label: "Handwriting", icon: <PenLine aria-hidden />, to: { k: "trace" } as View }] : []),
     { k: "play", label: "Play Yard", icon: <Gamepad2 aria-hidden />, to: { k: "play" } },
     { k: "stickers", label: "Achievements", icon: <Trophy aria-hidden />, to: { k: "stickers" } },
     { k: "parents", label: "My Progress", icon: <TrendingUp aria-hidden />, to: { k: "parents" } },
@@ -684,10 +696,7 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
 function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelId; go: (v: View) => void; onHelp: () => void; onMenu: () => void }) {
   const owner = useQuiz((s) => s.role === "owner");
   const tickets = useQuiz((s) => s.tickets);
-  const streak = useSchool((s) => s.streak);
-  const lastDay = useSchool((s) => s.lastDay);
   const stars = useSchool((s) => s.stars);
-  const perfect = useSchool((s) => s.perfect);
   const saidDay = useSchool((s) => s.saidDay);
   const days = useSchool((s) => s.days);
   const sound = useSchool((s) => s.sound);
@@ -696,7 +705,6 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
   const subs = subjectsFor(level);
   const today = useMemo(() => todaysLesson(level), [level, stars]);
   const lv = levelOf(level)!;
-  const live = streakAlive(lastDay);
   const done = todayCount(days);
   const finished = lessonsDone(stars);
   const jl = journeyLevel(finished);
@@ -834,83 +842,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           </button>
         </section>
 
-        <button type="button" className="ww-door hx-ww" onClick={() => go({ k: "wonders" })}>
-          <span className="ww-door-orb" aria-hidden>💡</span>
-          <span>
-            <b>Did you know? Wonder World</b>
-            <small>Over 900 amazing facts: rare animals, space, food, inventions, Africa and more.</small>
-          </span>
-        </button>
-  <nav className="hx-tiles" aria-label="More">
-          <button type="button" className="hx-tile hx-tile-0" onClick={() => go({ k: "sayit" })}>
-            <span aria-hidden><Mic /></span>
-            <b>Say it right</b>
-            <small>Hear and say words</small>
-          </button>
-          <button type="button" className="hx-tile hx-tile-1" onClick={openToday}>
-            <span aria-hidden><Target /></span>
-            <b>Practise</b>
-            <small>Today's lesson</small>
-          </button>
-          <button type="button" className="hx-tile hx-tile-2" onClick={() => go({ k: "play" })}>
-            <span aria-hidden><Gamepad2 /></span>
-            {tickets < 1 && <Lock className="hx-tile-lock" aria-hidden />}
-            <b>Play Yard</b>
-            <small>{tickets < 1 ? "Earn tickets in lessons" : `${tickets} ticket${tickets === 1 ? "" : "s"} to play`}</small>
-          </button>
-          <button type="button" className="hx-tile hx-tile-3" onClick={() => go({ k: "stickers" })}>
-            <span aria-hidden><Trophy /></span>
-            <b>Achievements</b>
-            <small>Badges and rewards</small>
-          </button>
-          <button type="button" className="hx-tile hx-tile-4" onClick={() => go({ k: "parents" })}>
-            <span aria-hidden><TrendingUp /></span>
-            <b>My Progress</b>
-            <small>See what you have learned</small>
-          </button>
-          <button type="button" className="hx-tile hx-tile-5" onClick={onHelp}>
-            <span aria-hidden><CircleHelp /></span>
-            <b>How it works</b>
-            <small>A quick guide</small>
-          </button>
-        </nav>
 
-        <details className="hx-panel hx-progress" open={wide}>
-          <summary className="hx-panel-head">
-            <h2>
-              <TrendingUp aria-hidden /> My Progress
-            </h2>
-            <span className="hx-sum-note">
-              ⭐ {totalStars(stars)} · 🔥 {live ? streak : 0}
-            </span>
-            <ChevronDown className="sh-fold-arrow" aria-hidden />
-          </summary>
-          <dl className="hx-stats">
-            <div className="hx-stat-0">
-              <span aria-hidden>⭐</span>
-              <dt>Stars</dt>
-              <dd>{totalStars(stars)}</dd>
-            </div>
-            <div className="hx-stat-1">
-              <span aria-hidden>📚</span>
-              <dt>Lessons done</dt>
-              <dd>{finished}</dd>
-            </div>
-            <div className="hx-stat-2">
-              <span aria-hidden>🏆</span>
-              <dt>Perfect lessons</dt>
-              <dd>{perfect}</dd>
-            </div>
-            <div className="hx-stat-3">
-              <span aria-hidden>🔥</span>
-              <dt>Day streak</dt>
-              <dd>{live ? streak : 0}</dd>
-            </div>
-          </dl>
-          <button type="button" className="hx-more-link" onClick={() => go({ k: "parents" })}>
-            See all my progress <ChevronRight aria-hidden />
-          </button>
-        </details>
 
         <details className="hx-panel hx-journey" open={wide}>
           <summary className="hx-panel-head">
@@ -1636,6 +1568,7 @@ function Parents({ level, go }: { level: LevelId; go: (v: View) => void }) {
             <dd>{said}</dd>
           </div>
         </dl>
+        <WeeklyReport level={level} />
         <Fold title="Subjects" icon="📚" note="Lessons done in each subject">
         <ul className="sh-subj-progress">
           {subjectsFor(level).map((s) => {

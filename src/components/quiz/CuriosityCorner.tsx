@@ -115,10 +115,10 @@ export function CuriosityCorner() {
     setRecent(loadRecent());
     // School at Home marks its lesson quiz with data-busy on <html>, and an open calculator or calendar with data-tool.
     const el = document.documentElement;
-    const check = () => setBusyHere(el.dataset.busy === "1" || el.dataset.tool === "1");
+    const check = () => setBusyHere(el.dataset.busy === "1" || el.dataset.tool === "1" || el.dataset.focus === "1");
     check();
     const mo = new MutationObserver(check);
-    mo.observe(el, { attributes: true, attributeFilter: ["data-busy", "data-tool"] });
+    mo.observe(el, { attributes: true, attributeFilter: ["data-busy", "data-tool", "data-focus"] });
     const onAsk = (e: Event) => {
       const text = (e as CustomEvent<string>).detail;
       setOpen(true);

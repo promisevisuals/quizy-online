@@ -39,6 +39,19 @@ export function CloudSync({ onFlags }: { onFlags: (flags: PublicFlags) => void }
     if (host === "localhost" || host === "127.0.0.1") return;
     if (!("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // Save the files this visit already loaded, so the app works offline next time.
+    const t = window.setTimeout(() => {
+      navigator.serviceWorker.ready
+        .then((reg) => {
+          const urls = performance
+            .getEntriesByType("resource")
+            .map((e) => e.name)
+            .filter((u) => u.startsWith(location.origin) && !u.includes("/api/") && !u.includes("/_"));
+          reg.active?.postMessage({ type: "precache", urls: [location.origin + "/", ...urls] });
+        })
+        .catch(() => {});
+    }, 6000);
+    return () => window.clearTimeout(t);
   }, []);
 
   useEffect(() => {

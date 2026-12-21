@@ -24,6 +24,14 @@ export type Child = {
   tickets: number;
   /** Last day a word was practised in "Say it right". */
   saidDay?: string;
+  /** Times-table trainer: best score per table ("2".."12", "mix"). */
+  ttBest?: Record<string, number>;
+  /** Days the times-table trainer was used. */
+  ttDays?: Record<string, number>;
+  /** Bedtime stories read to the end. */
+  storiesRead?: Record<string, string>;
+  /** Handwriting: best tracing stars per character. */
+  traced?: Record<string, number>;
 };
 
 const blank = (name = "", level: LevelId | null = null): Child => ({
@@ -37,6 +45,10 @@ const blank = (name = "", level: LevelId | null = null): Child => ({
   said: {},
   perfect: 0,
   tickets: 0,
+  ttBest: {},
+  ttDays: {},
+  storiesRead: {},
+  traced: {},
 });
 
 type SchoolState = Child & {
@@ -55,6 +67,10 @@ type SchoolState = Child & {
   removeChild: (id: string) => void;
   setSound: (on: boolean) => void;
   setSlowVoice: (on: boolean) => void;
+  /** Saves a times-table round; returns true when it beats the child's best. */
+  ttRecord: (table: string, score: number) => boolean;
+  storyRead: (id: string) => void;
+  traceRecord: (ch: string, stars: number) => void;
 };
 
 const pickChild = (s: Child): Child => ({
@@ -69,6 +85,10 @@ const pickChild = (s: Child): Child => ({
   perfect: s.perfect ?? 0,
   tickets: s.tickets ?? 0,
   saidDay: s.saidDay ?? "",
+  ttBest: s.ttBest ?? {},
+  ttDays: s.ttDays ?? {},
+  storiesRead: s.storiesRead ?? {},
+  traced: s.traced ?? {},
 });
 
 export const useSchool = create<SchoolState>()(
@@ -118,6 +138,15 @@ export const useSchool = create<SchoolState>()(
         }),
       setSound: (sound) => set({ sound }),
       setSlowVoice: (slowVoice) => set({ slowVoice }),
+      ttRecord: (table, score) => {
+        const s = get();
+        const best = s.ttBest?.[table] ?? 0;
+        const d = today();
+        set({ ttBest: score > best ? { ...(s.ttBest ?? {}), [table]: score } : (s.ttBest ?? {}), ttDays: { ...(s.ttDays ?? {}), [d]: (s.ttDays?.[d] ?? 0) + 1 } });
+        return score > best && score > 0;
+      },
+      storyRead: (id) => set((s) => ({ storiesRead: { ...(s.storiesRead ?? {}), [id]: today() } })),
+      traceRecord: (ch, stars) => set((s) => ({ traced: stars > (s.traced?.[ch] ?? 0) ? { ...(s.traced ?? {}), [ch]: stars } : (s.traced ?? {}) })),
     }),
     {
       name: "school-at-home",

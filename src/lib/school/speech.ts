@@ -38,6 +38,25 @@ export function speak(text: string, opts: { slow?: boolean; onEnd?: () => void }
   speechSynthesis.speak(u);
 }
 
+/**
+ * Reads text aloud and reports the character position of each word as it is spoken
+ * (for highlighting words in a story). Phones that don't report words still read the text.
+ */
+export function speakTracked(text: string, onWord: (charIndex: number) => void, onEnd?: () => void) {
+  if (!canSpeak()) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-GB";
+  if (voice ?? pickVoice()) u.voice = voice;
+  u.rate = slowAll ? 0.72 : 0.85;
+  u.pitch = 1.05;
+  u.onboundary = (e) => {
+    if (e.name === "word" || e.name === undefined) onWord(e.charIndex);
+  };
+  u.onend = () => onEnd?.();
+  speechSynthesis.speak(u);
+}
+
 /** Says each syllable with a short pause, then the whole word. */
 export function speakSyllables(parts: string[], word: string) {
   if (!canSpeak()) return;
