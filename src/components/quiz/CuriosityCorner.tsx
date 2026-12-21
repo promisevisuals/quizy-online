@@ -115,10 +115,11 @@ export function CuriosityCorner() {
     setRecent(loadRecent());
     // School at Home marks its lesson quiz with data-busy on <html>, and an open calculator or calendar with data-tool.
     const el = document.documentElement;
-    const check = () => setBusyHere(el.dataset.busy === "1" || el.dataset.tool === "1" || el.dataset.focus === "1");
+    // In School at Home the button only appears on screens that ask for it (data-ask), never while the app is opening.
+    const check = () => setBusyHere(el.dataset.busy === "1" || el.dataset.tool === "1" || el.dataset.focus === "1" || (APP_ID === "school" && el.dataset.ask !== "1"));
     check();
     const mo = new MutationObserver(check);
-    mo.observe(el, { attributes: true, attributeFilter: ["data-busy", "data-tool", "data-focus"] });
+    mo.observe(el, { attributes: true, attributeFilter: ["data-busy", "data-tool", "data-focus", "data-ask"] });
     const onAsk = (e: Event) => {
       const text = (e as CustomEvent<string>).detail;
       setOpen(true);

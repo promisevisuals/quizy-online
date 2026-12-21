@@ -287,6 +287,14 @@ export function SchoolApp() {
     stopSpeaking();
   }, [view.k]);
 
+  // The Ask button only shows where a child is reading or exploring, never while the app opens or during activities.
+  useEffect(() => {
+    const el = document.documentElement;
+    const ok = !gate && ready && !GAME_IDS.includes(screen) && screen !== "command" && ["home", "subject", "lesson", "wonders"].includes(view.k);
+    if (ok) el.dataset.ask = "1";
+    else delete el.dataset.ask;
+  }, [gate, ready, screen, view.k]);
+
   // The phone's back button moves back one screen inside the app instead of closing it.
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -617,7 +625,7 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
     { k: "sayit", label: "Say it right", icon: <Mic aria-hidden />, to: { k: "sayit" } },
     ...(level && (levelOf(level)?.g ?? 0) >= 2 ? [{ k: "tables", label: "Times tables", icon: <Grid3x3 aria-hidden />, to: { k: "tables" } as View }] : []),
     { k: "stories", label: "Bedtime stories", icon: <MoonStar aria-hidden />, to: { k: "stories" } as View },
-    ...(level && (levelOf(level)?.g ?? 0) <= 2 ? [{ k: "trace", label: "Handwriting", icon: <PenLine aria-hidden />, to: { k: "trace" } as View }] : []),
+    { k: "trace", label: "Handwriting", icon: <PenLine aria-hidden />, to: { k: "trace" } as View },
     { k: "play", label: "Play Yard", icon: <Gamepad2 aria-hidden />, to: { k: "play" } },
     { k: "stickers", label: "Achievements", icon: <Trophy aria-hidden />, to: { k: "stickers" } },
     { k: "parents", label: "My Progress", icon: <TrendingUp aria-hidden />, to: { k: "parents" } },

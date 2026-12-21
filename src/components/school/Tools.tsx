@@ -82,57 +82,113 @@ function useDrag(key: string) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Calculator                                                          */
+/* Calculator: Basic and Science modes                                 */
 /* ------------------------------------------------------------------ */
-const OPS = "+−×÷";
+const BIN = "+−×÷^";
 
-/** Works out a sum typed on the keypad, with × and ÷ before + and −. No eval. */
-function evaluate(expr: string): number | null {
-  const toks = expr.match(/\d*\.?\d+|[+−×÷]/g);
-  if (!toks || OPS.includes(toks[toks.length - 1]!)) return null;
-  const nums: number[] = [];
-  const ops: string[] = [];
-  let neg = false;
-  for (const t of toks) {
-    if (OPS.includes(t)) {
-      if (nums.length === ops.length) {
-        if (t === "−") neg = !neg;
-        continue;
-      }
-      ops.push(t);
-    } else {
-      nums.push(neg ? -Number(t) : Number(t));
-      neg = false;
+/**
+ * Works out what was typed, the way a phone calculator does: brackets first, then powers and roots,
+ * then × and ÷, then + and −. Supports √, ², %, π, and "2π" or "3(4)" meaning multiply. No eval.
+ */
+function evaluate(src: string): number | null {
+  const toks = src.match(/\d*\.?\d+|[+−×÷^()√²%π]/g);
+  if (!toks || !toks.length) return null;
+  let i = 0;
+  const peek = () => toks[i];
+  const fail = (): never => {
+    throw new Error("bad");
+  };
+  const startsValue = (t?: string) => !!t && (/^[\d.]/.test(t) || t === "(" || t === "π" || t === "√");
+  function expr(): number {
+    let v = term();
+    while (peek() === "+" || peek() === "−") v = toks[i++] === "+" ? v + term() : v - term();
+    return v;
+  }
+  function term(): number {
+    let v = power();
+    for (;;) {
+      const t = peek();
+      if (t === "×") { i++; v *= power(); }
+      else if (t === "÷") { i++; const d = power(); v = d === 0 ? NaN : v / d; }
+      else if (startsValue(t)) v *= power(); // 2π, 3(4), 2√9
+      else return v;
     }
   }
-  if (nums.length !== ops.length + 1) return null;
-  // × and ÷ first
-  const n2 = [nums[0]!];
-  const o2: string[] = [];
-  ops.forEach((o, i) => {
-    const b = nums[i + 1]!;
-    if (o === "×") n2[n2.length - 1] = n2[n2.length - 1]! * b;
-    else if (o === "÷") n2[n2.length - 1] = b === 0 ? NaN : n2[n2.length - 1]! / b;
-    else {
-      o2.push(o);
-      n2.push(b);
+  function power(): number {
+    const b = unary();
+    if (peek() === "^") {
+      i++;
+      return Math.pow(b, power());
     }
-  });
-  let r = n2[0]!;
-  o2.forEach((o, i) => (r = o === "+" ? r + n2[i + 1]! : r - n2[i + 1]!));
-  return Number.isFinite(r) ? Math.round(r * 1e8) / 1e8 : NaN;
+    return b;
+  }
+  function unary(): number {
+    const t = peek();
+    if (t === "−") { i++; return -unary(); }
+    if (t === "+") { i++; return unary(); }
+    if (t === "√") { i++; const v = unary(); return v < 0 ? NaN : Math.sqrt(v); }
+    return postfix();
+  }
+  function postfix(): number {
+    let v = primary();
+    for (;;) {
+      if (peek() === "²") { i++; v = v * v; }
+      else if (peek() === "%") { i++; v = v / 100; }
+      else return v;
+    }
+  }
+  function primary(): number {
+    const t = toks[i++];
+    if (t === undefined) return fail();
+    if (t === "π") return Math.PI;
+    if (t === "(") {
+      const v = expr();
+      if (peek() === ")") i++;
+      return v; // a missing ")" at the end is fine
+    }
+    if (/^[\d.]/.test(t)) return Number(t);
+    return fail();
+  }
+  try {
+    const v = expr();
+    while (peek() === ")") i++;
+    if (i < toks.length) return null;
+    return Number.isFinite(v) ? Math.round(v * 1e10) / 1e10 : NaN;
+  } catch {
+    return null;
+  }
 }
 
-const show = (n: number) => (Number.isNaN(n) ? "Can't divide by 0" : Math.abs(n) >= 1e12 ? n.toExponential(4) : n.toLocaleString("en-NG", { maximumFractionDigits: 6 }));
-const sayable = (expr: string) => expr.replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/−/g, " minus ").replace(/\+/g, " plus ");
+const show = (n: number) => (Number.isNaN(n) ? "Not possible" : Math.abs(n) >= 1e12 || (Math.abs(n) < 1e-6 && n !== 0) ? n.toExponential(4) : n.toLocaleString("en-NG", { maximumFractionDigits: 8 }));
+const sayable = (expr: string) =>
+  expr.replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/−/g, " minus ").replace(/\+/g, " plus ").replace(/√/g, " the square root of ").replace(/²/g, " squared ").replace(/\^/g, " to the power of ").replace(/%/g, " percent ").replace(/π/g, " pi ").replace(/[()]/g, " ");
 
 function CalculatorCard() {
   const set = useTools((s) => s.set);
+  const [sci, setSci] = useState(() => {
+    try {
+      return localStorage.getItem("sh-calc-sci") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [expr, setExpr] = useState("");
   const [ans, setAns] = useState<number | null>(null);
   const [pop, setPop] = useState(0);
   const { card, style, handle } = useDrag("sh-calc-pos");
   const live = useMemo(() => evaluate(expr), [expr]);
+  const hasOp = /[+−×÷^√²%π(]/.test(expr.replace(/^−/, ""));
+
+  const toggleSci = () => {
+    setSci((v) => {
+      try {
+        localStorage.setItem("sh-calc-sci", v ? "0" : "1");
+      } catch {
+        /* ignore */
+      }
+      return !v;
+    });
+  };
 
   const press = (k: string) => {
     if (k === "C") {
@@ -146,8 +202,11 @@ function CalculatorCard() {
       return;
     }
     if (k === "=") {
-      const r = evaluate(expr);
+      const opens = (expr.match(/\(/g) || []).length - (expr.match(/\)/g) || []).length;
+      const full = expr + ")".repeat(Math.max(0, opens));
+      const r = evaluate(full);
       if (r === null) return;
+      setExpr(full);
       setAns(r);
       setPop((p) => p + 1);
       return;
@@ -155,28 +214,42 @@ function CalculatorCard() {
     setExpr((e) => {
       let base = e;
       if (ans !== null) {
-        // After "=", an operator carries the answer on; a number starts afresh.
-        base = OPS.includes(k) && !Number.isNaN(ans) ? String(ans) : "";
+        // After "=", an operator carries the answer on; anything else starts afresh.
+        const carry = (BIN.includes(k) || k === "²" || k === "%") && !Number.isNaN(ans);
+        base = carry ? String(ans) : "";
         setAns(null);
       }
       const last = base.slice(-1);
-      if (OPS.includes(k)) {
-        if (!base && k !== "−") return base;
-        if (OPS.includes(last)) return base.slice(0, -1) + k;
+      if (k === "±") {
+        const m = base.match(/(\d*\.?\d+)$/);
+        if (!m) return base + "−";
+        const at = base.length - m[1]!.length;
+        return base[at - 1] === "−" && (at - 1 === 0 || "(+−×÷^".includes(base[at - 2]!)) ? base.slice(0, at - 1) + m[1] : base.slice(0, at) + "−" + m[1];
+      }
+      if (BIN.includes(k)) {
+        if (!base) return k === "−" ? "−" : base;
+        if (k === "−" && "(×÷^".includes(last)) return base + k; // a negative number
+        if (BIN.includes(last)) return base.slice(0, -1) + k;
+        if (last === "(" ) return base;
+        return base + k;
+      }
+      if (k === "²" || k === "%" || k === ")") {
+        if (!base || BIN.includes(last) || last === "(" || last === "√") return base;
+        if (k === ")" && (base.match(/\(/g) || []).length <= (base.match(/\)/g) || []).length) return base;
         return base + k;
       }
       if (k === ".") {
-        const tail = base.split(/[+−×÷]/).pop() ?? "";
+        const tail = base.split(/[^\d.]/).pop() ?? "";
         if (tail.includes(".")) return base;
         return base + (tail === "" ? "0." : ".");
       }
-      if (base.replace(/[^\d]/g, "").length >= 15) return base;
+      if (base.replace(/[^\d]/g, "").length >= 20) return base;
       return base + k;
     });
   };
 
   useEffect(() => {
-    const map: Record<string, string> = { "*": "×", x: "×", "/": "÷", "-": "−", "+": "+", Enter: "=", "=": "=", Backspace: "⌫", Escape: "C", ".": ".", ",": "." };
+    const map: Record<string, string> = { "*": "×", x: "×", "/": "÷", "-": "−", "+": "+", Enter: "=", "=": "=", Backspace: "⌫", Escape: "C", ".": ".", ",": ".", "(": "(", ")": ")", "^": "^", "%": "%" };
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t?.closest("input, textarea, [contenteditable]")) return;
@@ -189,17 +262,31 @@ function CalculatorCard() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const keys = ["C", "⌫", "÷", "×", "7", "8", "9", "−", "4", "5", "6", "+", "1", "2", "3", "=", "0", "."];
+  const basic = ["C", "⌫", "÷", "×", "7", "8", "9", "−", "4", "5", "6", "+", "1", "2", "3", "=", "0", "."];
+  const science: [string, string, string][] = [
+    ["(", "(", "Open bracket"],
+    [")", ")", "Close bracket"],
+    ["x²", "²", "Squared"],
+    ["√", "√", "Square root"],
+    ["xʸ", "^", "To the power of"],
+    ["%", "%", "Percent"],
+    ["π", "π", "Pi"],
+    ["±", "±", "Make negative or positive"],
+  ];
   const top = ans !== null ? `${expr} =` : expr || "0";
-  const big = ans !== null ? show(ans) : live !== null && OPS.split("").some((o) => expr.includes(o)) ? show(live) : expr ? expr.split(/[+−×÷]/).pop() || "0" : "0";
-  const preview = ans === null && live !== null && OPS.split("").some((o) => expr.includes(o));
+  const big = ans !== null ? show(ans) : live !== null && hasOp ? show(live) : expr ? expr.split(/[^\d.]/).pop() || "0" : "0";
+  const preview = ans === null && live !== null && hasOp;
 
   return (
-    <div ref={card} className="st-card st-calc" style={style} role="dialog" aria-label="Calculator">
+    <div ref={card} className={`st-card st-calc${sci ? " is-sci" : ""}`} style={style} role="dialog" aria-label="Calculator">
       <div className="st-bar" {...handle}>
         <GripHorizontal aria-hidden className="st-grip" />
         <b>Calculator</b>
-        <button type="button" className="st-x" onClick={() => set(null)} aria-label="Close calculator">
+        <button type="button" className="st-mode" onPointerDown={(e) => e.stopPropagation()} onClick={toggleSci} aria-pressed={sci}>
+          <span className={sci ? "" : "is-on"}>Basic</span>
+          <span className={sci ? "is-on" : ""}>Science</span>
+        </button>
+        <button type="button" className="st-x" onPointerDown={(e) => e.stopPropagation()} onClick={() => set(null)} aria-label="Close calculator">
           <X aria-hidden />
         </button>
       </div>
@@ -214,12 +301,21 @@ function CalculatorCard() {
           </button>
         )}
       </div>
+      {sci && (
+        <div className="st-keys st-sci">
+          {science.map(([label, k, name]) => (
+            <button key={label} type="button" className="st-k is-sci" onClick={() => press(k)} aria-label={name}>
+              <span className="st-sym">{label === "x²" ? <>x<sup>2</sup></> : label === "xʸ" ? <>x<sup>y</sup></> : label === "√" ? <>√<span className="st-rad">x</span></> : label}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="st-keys">
-        {keys.map((k) => (
+        {basic.map((k) => (
           <button
             key={k}
             type="button"
-            className={`st-k${OPS.includes(k) ? " is-op" : ""}${k === "=" ? " is-eq" : ""}${k === "C" || k === "⌫" ? " is-fn" : ""}${k === "0" ? " is-zero" : ""}`}
+            className={`st-k${"+−×÷".includes(k) ? " is-op" : ""}${k === "=" ? " is-eq" : ""}${k === "C" || k === "⌫" ? " is-fn" : ""}${k === "0" ? " is-zero" : ""}`}
             onClick={() => press(k)}
             aria-label={k === "⌫" ? "Delete" : k === "C" ? "Clear" : k}
           >
@@ -236,41 +332,32 @@ function CalculatorCard() {
 /* ------------------------------------------------------------------ */
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTH_ART = ["🎆", "💝", "🌱", "🌧️", "🌼", "☀️", "🌦️", "🌽", "📚", "🇳🇬", "🍂", "🎄"];
+const MONTH_ART = ["🎆", "🌱", "🌤️", "🌧️", "🌼", "☀️", "🌦️", "🌽", "📚", "🇳🇬", "🍂", "⭐"];
 
-/** Easter Sunday (Gregorian), for Good Friday and Easter Monday. */
-function easter(y: number) {
-  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
-  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
-  return new Date(y, month - 1, day);
-}
-
-/** Special days that fall on the same date every year (plus Easter). Sallah dates move with the moon, so they are left out. */
-function specialDays(y: number): Record<string, { e: string; n: string }> {
+/** Special days that fall on the same date every year. National and international days only, so the calendar stays neutral for every family. */
+function specialDays(_y: number): Record<string, { e: string; n: string }> {
   const k = (m: number, d: number) => `${m}-${d}`;
-  const out: Record<string, { e: string; n: string }> = {
+  return {
     [k(0, 1)]: { e: "🎆", n: "New Year's Day" },
-    [k(1, 14)]: { e: "💝", n: "Valentine's Day" },
+    [k(1, 21)]: { e: "🗣️", n: "International Mother Language Day" },
     [k(2, 8)]: { e: "👩", n: "International Women's Day" },
+    [k(2, 14)]: { e: "🥧", n: "Pi Day (3.14)" },
+    [k(3, 7)]: { e: "🩺", n: "World Health Day" },
     [k(3, 22)]: { e: "🌍", n: "Earth Day" },
+    [k(3, 23)]: { e: "📚", n: "World Book Day" },
     [k(4, 1)]: { e: "🛠️", n: "Workers' Day" },
     [k(4, 27)]: { e: "🎈", n: "Children's Day" },
+    [k(5, 5)]: { e: "🌳", n: "World Environment Day" },
+    [k(5, 8)]: { e: "🌊", n: "World Oceans Day" },
     [k(5, 12)]: { e: "🗳️", n: "Democracy Day" },
     [k(5, 16)]: { e: "🌍", n: "Day of the African Child" },
     [k(8, 8)]: { e: "📖", n: "International Literacy Day" },
+    [k(8, 21)]: { e: "🕊️", n: "International Day of Peace" },
     [k(9, 1)]: { e: "🇳🇬", n: "Independence Day" },
     [k(9, 5)]: { e: "🍎", n: "World Teachers' Day" },
-    [k(11, 25)]: { e: "🎄", n: "Christmas Day" },
-    [k(11, 26)]: { e: "🎁", n: "Boxing Day" },
+    [k(10, 20)]: { e: "🧒", n: "World Children's Day" },
+    [k(11, 10)]: { e: "🤝", n: "Human Rights Day" },
   };
-  const ea = easter(y);
-  const gf = new Date(ea); gf.setDate(ea.getDate() - 2);
-  const em = new Date(ea); em.setDate(ea.getDate() + 1);
-  out[k(gf.getMonth(), gf.getDate())] = { e: "✝️", n: "Good Friday" };
-  out[k(ea.getMonth(), ea.getDate())] = { e: "🐣", n: "Easter Sunday" };
-  out[k(em.getMonth(), em.getDate())] = { e: "🐣", n: "Easter Monday" };
-  return out;
 }
 
 const ordinal = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"][n % 10]);
