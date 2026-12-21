@@ -3,9 +3,10 @@
  * Pick a world of facts, then flip through one short fact at a time.
  * Shared by Quizy, School at Home and King's Bible Quest (with a children / grown-ups switch).
  */
+import { WONDER_ARTICLES } from "@/lib/quiz/wonderLinks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, Search, Shuffle, Star, Volume2, Share2, LayoutGrid } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Search, Shuffle, Star, Volume2, Share2, LayoutGrid, ExternalLink } from "lucide-react";
 import { askCuriosity } from "@/components/quiz/CuriosityCorner";
 import { BIBLE_ADULTS, BIBLE_KIDS, WORLD_PACKS, countFacts, type Fact, type Pack } from "@/lib/quiz/wonders";
 import { APP, IS_KINGS } from "@/lib/app";
@@ -330,6 +331,7 @@ export function WonderWorld({
               {APP.name} · {HOST}
             </span>
           </article>
+          <MoreAbout id={fact.id} packId={fact.pack.id} r={fact.r} />
           <p className="ww-pos">
             {i + 1} of {deck.facts.length}
             <span className="ww-swipe"> · swipe or tap the arrows</span>
@@ -369,4 +371,25 @@ export function WonderWorld({
   );
   // Open above everything (app headers, footers and frames), on the whole screen.
   return typeof document === "undefined" ? view : createPortal(view, document.body);
+}
+
+
+/** A direct link to learn more: the Wikipedia article (pictures and more facts), or the Bible passage. */
+function MoreAbout({ id, packId, r }: { id: string; packId: string; r?: string }) {
+  const n = Number(id.slice(id.lastIndexOf("-") + 1));
+  const title = WONDER_ARTICLES[packId]?.[n];
+  if (r && /\d/.test(r)) {
+    const ref = r.replace(/–/g, "-");
+    return (
+      <a className="ww-more" href={`https://www.biblegateway.com/passage/?search=${encodeURIComponent(ref)}&version=KJV`} target="_blank" rel="noreferrer">
+        📖 Read {r} in the Bible <ExternalLink aria-hidden />
+      </a>
+    );
+  }
+  if (!title) return null;
+  return (
+    <a className="ww-more" href={`https://en.m.wikipedia.org/w/index.php?title=Special:Search&go=Go&search=${encodeURIComponent(title)}`} target="_blank" rel="noreferrer">
+      🖼️ See pictures and read more <ExternalLink aria-hidden />
+    </a>
+  );
 }
