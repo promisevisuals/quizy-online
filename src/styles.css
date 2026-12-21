@@ -4574,3 +4574,10 @@ html[data-tool="1"] .sh-quiz { padding-bottom: 23rem; }
 .lm-note { margin-top: 0.5rem; font-size: 0.8rem; font-weight: 700; color: #6b6680; }
 .ww-more { display: inline-flex; align-items: center; gap: 0.35rem; justify-self: center; align-self: center; margin: 0.6rem auto 0; padding: 0.5rem 0.95rem; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-weight: 800; font-size: 0.92rem; text-decoration: none; }
 .ww-more svg { width: 0.9rem; height: 0.9rem; }
+.rs-more { display: grid; gap: 0.45rem; width: 100%; margin-top: 1rem; text-align: left; }
+.rs-more-k { font-weight: 900; font-size: 0.85rem; opacity: .8; }
+.rs-more a { display: grid; grid-template-columns: auto 1fr; column-gap: 0.6rem; align-items: center; padding: 0.6rem 0.8rem; border-radius: 0.9rem; background: rgba(255,255,255,.12); color: inherit; text-decoration: none; }
+.rs-more a > span { grid-row: span 2; font-size: 1.3rem; }
+.rs-more b { font-weight: 800; font-size: 0.95rem; }
+.rs-more small { font-size: 0.75rem; opacity: .75; font-weight: 700; }
+.kq-more a { background: rgba(120, 80, 20, .08); }

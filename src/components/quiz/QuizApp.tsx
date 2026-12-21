@@ -56,6 +56,7 @@ import { HelpMap } from "@/components/quiz/HelpMap";
 import { LabelLab } from "@/components/quiz/LabelLab";
 import { MemoryMatch } from "@/components/quiz/MemoryMatch";
 import { WonderWorld } from "@/components/quiz/WonderWorld";
+import { LAND_LINKS } from "@/lib/quiz/landLinks";
 import { WORLD_PACKS } from "@/lib/quiz/wonders";
 import { WordSnake } from "@/components/quiz/WordSnake";
 import { Bricks } from "@/components/quiz/Bricks";
@@ -2063,6 +2064,18 @@ function Break() {
               Onward
             </button>
           </div>
+          {(LAND_LINKS[result.landId] ?? []).length > 0 && (
+            <div className="rs-more">
+              <p className="rs-more-k">Learn more</p>
+              {LAND_LINKS[result.landId]!.map((l) => (
+                <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                  <span aria-hidden>{l.icon}</span>
+                  <b>{l.title}</b>
+                  <small>{l.site}</small>
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       )}
       <div className="rs-fact">

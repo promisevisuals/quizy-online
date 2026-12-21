@@ -50,6 +50,7 @@ import { Match3 } from "@/components/quiz/Match3";
 import { Bounce } from "@/components/quiz/Bounce";
 import { WordSnake } from "@/components/quiz/WordSnake";
 import { WonderWorld } from "@/components/quiz/WonderWorld";
+import { LAND_LINKS } from "@/lib/quiz/landLinks";
 import { BIBLE_ADULTS, BIBLE_KIDS } from "@/lib/quiz/wonders";
 import { LabelLab } from "@/components/quiz/LabelLab";
 import { QuickFeedback } from "@/components/quiz/QuickFeedback";
@@ -1391,6 +1392,18 @@ function KqBreak() {
               Onward
             </button>
           </div>
+          {(LAND_LINKS[result.landId] ?? []).length > 0 && (
+            <div className="rs-more kq-more">
+              <p className="rs-more-k">Read more</p>
+              {LAND_LINKS[result.landId]!.map((l) => (
+                <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                  <span aria-hidden>{l.icon}</span>
+                  <b>{l.title}</b>
+                  <small>{l.site}</small>
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       )}
       <div className="kq-scroll kq-selah">
