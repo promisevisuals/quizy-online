@@ -33,7 +33,7 @@ export function LearnMore({ level, s, topic, onApp }: { level: LevelId; s: Subje
           ),
         )}
       </ul>
-      <p className="lm-note">Worksheets open on another website. Grown-ups can print them for extra practice.</p>
+      <p className="lm-note">These open on another free website, with no sign-up. Watch videos with a grown-up, and print worksheets for extra practice.</p>
     </section>
   );
 }
