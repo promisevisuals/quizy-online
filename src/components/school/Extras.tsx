@@ -1,10 +1,11 @@
-import { type PointerEvent as RPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Award, ChevronLeft, ChevronRight, Delete, Download, Eraser, Mail, Pause, Printer, RotateCcw, Share2, Volume2, X } from "lucide-react";
+import { Fragment, type PointerEvent as RPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Award, ChevronLeft, ChevronRight, Delete, Download, Eraser, Mail, Pause, Play, Printer, RotateCcw, Share2, Volume2, X } from "lucide-react";
 import { useSchool } from "@/lib/school/store";
 import { useQuiz } from "@/lib/quiz/store";
 import { sfx } from "@/lib/quiz/sfx";
 import { canSpeak, speak, speakTracked, stopSpeaking } from "@/lib/school/speech";
 import { STORIES, type Story } from "@/lib/school/stories";
+import { type Check, type Pt, FAMILIES, GLYPHS, HANGING, JOIN_LESSONS, TALL, WORDS as HW_WORDS_LIST, charStrokes, checkStrokes, wordStrokes } from "@/lib/school/handwriting";
 import { type LevelId, type Term, TERM_NAMES, lessonKey, levelOf, subjectsFor, weeksOf } from "@/lib/school/lessons";
 
 /** The same top bar the rest of School at Home uses, with a back button and a title. */
@@ -110,23 +111,29 @@ export function TimesTables({ onBack }: { onBack: () => void }) {
     if (k === "⌫") return setInput((x) => x.slice(0, -1));
     const next = (input + k).slice(0, 3);
     setInput(next);
+    if (next.length < String(answer).length) return;
+    // Show the whole answer the child typed first, then mark it.
+    setReveal(next);
     if (next === String(answer)) {
       scoreRef.current += 1;
       setScore(scoreRef.current);
       setFlash("right");
       sfx.chomp(Math.min(scoreRef.current, 12));
-      window.setTimeout(() => setFlash(""), 250);
-      nextQ(table);
-    } else if (next.length >= String(answer).length) {
-      setFlash("wrong");
-      sfx.wrong();
-      setMissed((m) => (m.includes(`${q.a} × ${q.b} = ${answer}`) ? m : [...m, `${q.a} × ${q.b} = ${answer}`]));
-      setReveal(String(answer));
       window.setTimeout(() => {
         setFlash("");
         setReveal(null);
         nextQ(table);
-      }, 900);
+      }, 450);
+    } else {
+      setFlash("wrong");
+      sfx.wrong();
+      setMissed((m) => (m.includes(`${q.a} × ${q.b} = ${answer}`) ? m : [...m, `${q.a} × ${q.b} = ${answer}`]));
+      window.setTimeout(() => setReveal(`${next} → ${answer}`), 450);
+      window.setTimeout(() => {
+        setFlash("");
+        setReveal(null);
+        nextQ(table);
+      }, 1500);
     }
   };
 
@@ -210,7 +217,7 @@ export function TimesTables({ onBack }: { onBack: () => void }) {
         <p className="tt-q">
           {q.a} <span>×</span> {q.b} <span>=</span>
         </p>
-        <p className={`tt-in${reveal ? " is-reveal" : ""}`}>{reveal ?? (input || "?")}</p>
+        <p className={`tt-in${flash === "right" ? " is-right" : flash === "wrong" ? " is-reveal" : ""}`}>{reveal ?? (input || "?")}</p>
       </section>
       <div className="tt-pad">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0"].map((k) => (
@@ -385,176 +392,264 @@ export function BedtimeStories({ onBack }: { onBack: () => void }) {
 }
 
 /* =================================================================== */
-/* Handwriting tracing                                                  */
+/* Handwriting: Nelson-style print and joined writing                   */
 /* =================================================================== */
-const SETS: [string, string[]][] = [
-  ["ABC", "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")],
-  ["abc", "abcdefghijklmnopqrstuvwxyz".split("")],
-  ["123", "0123456789".split("")],
+type HwItem = { key: string; text: string; word: boolean; note?: string; group?: string };
+const HW_WORDS: Record<string, string> = { a: "apple", b: "ball", c: "cat", d: "dog", e: "egg", f: "fish", g: "goat", h: "hat", i: "ink", j: "jug", k: "kite", l: "lion", m: "mango", n: "nest", o: "orange", p: "pen", q: "queen", r: "rabbit", s: "sun", t: "tree", u: "umbrella", v: "van", w: "water", x: "box", y: "yam", z: "zebra" };
+const charItem = (c: string, group?: string, note?: string): HwItem => ({ key: c, text: c, word: false, group, note });
+const HW_SETS: { id: string; label: string; items: HwItem[] }[] = [
+  { id: "ABC", label: "ABC", items: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((c) => charItem(c)) },
+  { id: "abc", label: "abc", items: "abcdefghijklmnopqrstuvwxyz".split("").map((c) => charItem(c)) },
+  { id: "123", label: "123", items: "0123456789".split("").map((c) => charItem(c)) },
+  { id: "fam", label: "Letter families", items: FAMILIES.flatMap((f) => f.chars.split("").map((c) => charItem(c, f.name, f.tip))) },
+  { id: "join", label: "Joining", items: JOIN_LESSONS.flatMap((l) => l.items.map((w) => ({ key: `w:${w}`, text: w, word: true, group: l.name, note: l.tip }))) },
+  { id: "words", label: "Words", items: HW_WORDS_LIST.map((w) => ({ key: `w:${w}`, text: w, word: true, group: "Joined words", note: "Keep your pencil on the paper until you reach a break letter. Dots and crosses go on at the end." })) },
 ];
-const WORDS: Record<string, string> = { a: "apple", b: "ball", c: "cat", d: "dog", e: "egg", f: "fish", g: "goat", h: "hat", i: "ink", j: "jug", k: "kite", l: "lion", m: "mango", n: "nest", o: "orange", p: "pen", q: "queen", r: "rabbit", s: "sun", t: "tree", u: "umbrella", v: "van", w: "water", x: "box", y: "yam", z: "zebra" };
-const SIZE = 340;
-const BRUSH = 34;
+const HW_S = 160; // canvas pixels per letter height
+const HW_TOP = 0.25; // space above the top line, in letter heights
+const HW_H = Math.round(1.95 * HW_S);
 
-function drawGuide(ctx: CanvasRenderingContext2D, ch: string, mode: "guide" | "mask") {
-  ctx.clearRect(0, 0, SIZE, SIZE);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  const lower = /[a-z]/.test(ch);
-  ctx.font = `700 ${lower ? 250 : 255}px "Nunito", "Baloo 2", Arial, sans-serif`;
-  const base = lower ? 248 : 272;
-  if (mode === "mask") {
-    ctx.fillStyle = "#000";
-    ctx.fillText(ch, SIZE / 2, base);
-    return;
-  }
-  ctx.fillStyle = "#ece8ff";
-  ctx.fillText(ch, SIZE / 2, base);
-  ctx.setLineDash([7, 9]);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#a99cf0";
-  ctx.strokeText(ch, SIZE / 2, base);
-  ctx.setLineDash([]);
+function sizeLine(ch: string) {
+  if (/[0-9A-Z]/.test(ch)) return "Capital letters and numbers stand on the red line and reach the top line.";
+  if (TALL.includes(ch)) return "A tall letter: it stands on the red line and reaches up to the top line.";
+  if (HANGING.includes(ch)) return "A hanging letter: its tail hangs below the red line.";
+  return "A small letter: it sits on the red line and reaches the middle line.";
 }
 
 export function Handwriting({ onBack }: { onBack: () => void }) {
   const traced = useSchool((s) => s.traced ?? {});
   const traceRecord = useSchool((s) => s.traceRecord);
-  const [set, setSet] = useState("ABC");
-  const [ch, setCh] = useState("A");
-  const [result, setResult] = useState<null | { stars: number; msg: string }>(null);
+  const [setId, setSetId] = useState("ABC");
+  const set = HW_SETS.find((x) => x.id === setId) ?? HW_SETS[0]!;
+  const [key, setKey] = useState(set.items[0]!.key);
+  const item = set.items.find((i) => i.key === key) ?? set.items[0]!;
+  const [result, setResult] = useState<null | Check>(null);
+  const [demo, setDemo] = useState(false);
   const guide = useRef<HTMLCanvasElement>(null);
   const ink = useRef<HTMLCanvasElement>(null);
+  const drawn = useRef<Pt[][]>([]);
   const drawing = useRef(false);
-  const lastPt = useRef<{ x: number; y: number } | null>(null);
-  const hue = useRef(0);
+  const anim = useRef(0);
   useFocusMode();
 
-  const say = (c: string) => {
-    const w = WORDS[c.toLowerCase()];
-    speak(/\d/.test(c) ? c : `${c.toLowerCase()}, for ${w}`);
-  };
+  const { target, width } = useMemo(() => {
+    if (item.word) return { target: wordStrokes(item.text).strokes, width: wordStrokes(item.text).width };
+    return { target: charStrokes(item.text), width: GLYPHS[item.text]?.w ?? 0.5 };
+  }, [item.text, item.word]);
+  const spanW = Math.max(width + 0.6, 1.4);
+  const W = Math.round(spanW * HW_S);
+  const ox = (spanW - width) / 2;
+  const toPx = (q: Pt) => ({ x: (q.x + ox) * HW_S, y: (q.y + HW_TOP) * HW_S });
 
-  const setup = useCallback(() => {
-    const g = guide.current?.getContext("2d");
-    const k = ink.current?.getContext("2d");
-    if (!g || !k) return;
-    drawGuide(g, ch, "guide");
-    k.clearRect(0, 0, SIZE, SIZE);
+  const paintGuide = useCallback(
+    (progress = 1, bad?: number) => {
+      const g = guide.current?.getContext("2d");
+      if (!g) return;
+      g.clearRect(0, 0, W, HW_H);
+      // The four writing lines.
+      const lines: [number, string, number[]][] = [[0, "#9fc4ff", [10, 8]], [0.5, "#c4b8ff", [6, 8]], [1, "#ff6f8d", []], [1.5, "#9fc4ff", [10, 8]]];
+      for (const [v, c, dash] of lines) {
+        g.beginPath();
+        g.setLineDash(dash);
+        g.strokeStyle = c;
+        g.lineWidth = v === 1 ? 3 : 2;
+        g.moveTo(0, (v + HW_TOP) * HW_S);
+        g.lineTo(W, (v + HW_TOP) * HW_S);
+        g.stroke();
+      }
+      g.setLineDash([]);
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      const trace = (s: Pt[], upto = 1) => {
+        const n = Math.max(1, Math.round((s.length - 1) * upto));
+        g.beginPath();
+        s.slice(0, n + 1).forEach((q, i) => {
+          const { x, y } = toPx(q);
+          if (i) g.lineTo(x, y);
+          else g.moveTo(x, y);
+        });
+        if (s.length <= 2) {
+          const { x, y } = toPx(s[0]!);
+          g.lineTo(x + 0.5, y + 0.5);
+        }
+        g.stroke();
+      };
+      // Soft letter shape, then the dotted path on top.
+      target.forEach((s, i) => {
+        g.strokeStyle = i === bad ? "#ffd0d8" : "#eeeafd";
+        g.lineWidth = 0.13 * HW_S;
+        trace(s);
+        g.strokeStyle = i === bad ? "#e0445f" : "#9b8cf0";
+        g.lineWidth = 4;
+        g.setLineDash([2, 9]);
+        trace(s);
+        g.setLineDash([]);
+      });
+      // Demo: draw the strokes in order.
+      if (progress < 1) {
+        const per = 1 / target.length;
+        target.forEach((s, i) => {
+          const local = Math.min(1, Math.max(0, (progress - i * per) / per));
+          if (local <= 0) return;
+          g.strokeStyle = "#ff8a3d";
+          g.lineWidth = 0.075 * HW_S;
+          trace(s, local);
+        });
+      }
+      // Start dots with stroke numbers, and an arrow showing which way to go.
+      target.forEach((s, i) => {
+        const a = toPx(s[0]!);
+        const k = Math.min(s.length - 1, Math.max(1, Math.round(s.length * 0.12)));
+        const b = toPx(s[k]!);
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        if (s.length > 2) {
+          g.save();
+          g.translate(b.x, b.y);
+          g.rotate(ang);
+          g.fillStyle = "#1fa463";
+          g.beginPath();
+          g.moveTo(9, 0);
+          g.lineTo(-6, -7);
+          g.lineTo(-6, 7);
+          g.closePath();
+          g.fill();
+          g.restore();
+        }
+        g.fillStyle = "#1fa463";
+        g.beginPath();
+        g.arc(a.x, a.y, 13, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#fff";
+        g.font = "900 15px Nunito, Arial, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(String(i + 1), a.x, a.y + 1);
+      });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [target, W, ox],
+  );
+
+  const clear = useCallback(() => {
+    drawn.current = [];
+    ink.current?.getContext("2d")?.clearRect(0, 0, W, HW_H);
     setResult(null);
-  }, [ch]);
+    paintGuide();
+  }, [W, paintGuide]);
 
   useEffect(() => {
-    setup();
-    // Fonts may arrive a moment later; redraw once they do.
-    document.fonts?.ready.then(setup).catch(() => {});
-  }, [setup]);
+    cancelAnimationFrame(anim.current);
+    setDemo(false);
+    clear();
+    document.fonts?.ready.then(() => paintGuide()).catch(() => {});
+    return () => cancelAnimationFrame(anim.current);
+  }, [clear, paintGuide]);
 
-  const pt = (e: RPointerEvent<HTMLCanvasElement>) => {
+  const showMe = () => {
+    if (demo) return;
+    clear();
+    setDemo(true);
+    const total = 1100 * target.length;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const pr = Math.min(1, (t - t0) / total);
+      paintGuide(pr >= 1 ? 1 : pr);
+      if (pr < 1) anim.current = requestAnimationFrame(step);
+      else setDemo(false);
+    };
+    anim.current = requestAnimationFrame(step);
+  };
+
+  const unit = (e: RPointerEvent<HTMLCanvasElement>): Pt => {
     const r = e.currentTarget.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * SIZE, y: ((e.clientY - r.top) / r.height) * SIZE };
+    return { x: ((e.clientX - r.left) / r.width) * spanW - ox, y: ((e.clientY - r.top) / r.height) * (HW_H / HW_S) - HW_TOP };
   };
   const down = (e: RPointerEvent<HTMLCanvasElement>) => {
+    if (demo) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (result) {
+      // Start again after a check.
+      drawn.current = [];
+      ink.current?.getContext("2d")?.clearRect(0, 0, W, HW_H);
+      setResult(null);
+      paintGuide();
+    }
     drawing.current = true;
-    lastPt.current = pt(e);
+    drawn.current.push([unit(e)]);
     move(e);
   };
   const move = (e: RPointerEvent<HTMLCanvasElement>) => {
     if (!drawing.current) return;
+    const s = drawn.current[drawn.current.length - 1]!;
+    const q = unit(e);
+    const prev = s[s.length - 1] ?? q;
+    if (s.length > 1 && Math.hypot(q.x - prev.x, q.y - prev.y) < 0.008) return;
+    s.push(q);
     const k = ink.current!.getContext("2d")!;
-    const p = pt(e);
-    const a = lastPt.current ?? p;
-    hue.current = (hue.current + 2) % 360;
-    k.strokeStyle = `hsl(${250 + Math.sin(hue.current / 30) * 40}, 80%, 58%)`;
-    k.lineWidth = BRUSH;
+    const a = toPx(prev);
+    const b = toPx(q);
+    k.strokeStyle = "#4b3bd6";
+    k.lineWidth = 0.07 * HW_S;
     k.lineCap = "round";
     k.lineJoin = "round";
     k.beginPath();
     k.moveTo(a.x, a.y);
-    k.lineTo(p.x + 0.01, p.y);
+    k.lineTo(b.x + 0.01, b.y);
     k.stroke();
-    lastPt.current = p;
   };
   const up = () => {
     drawing.current = false;
-    lastPt.current = null;
   };
 
   const check = () => {
-    const mask = document.createElement("canvas");
-    mask.width = mask.height = SIZE;
-    const mctx = mask.getContext("2d")!;
-    drawGuide(mctx, ch, "mask");
-    const m = mctx.getImageData(0, 0, SIZE, SIZE).data;
-    // A slightly wider copy of the letter, so small wobbles outside the line are forgiven.
-    const wide = document.createElement("canvas");
-    wide.width = wide.height = SIZE;
-    const wctx = wide.getContext("2d")!;
-    wctx.filter = "blur(9px)";
-    wctx.drawImage(mask, 0, 0);
-    const w = wctx.getImageData(0, 0, SIZE, SIZE).data;
-    const d = ink.current!.getContext("2d")!.getImageData(0, 0, SIZE, SIZE).data;
-    let letter = 0, covered = 0, drawn = 0, outside = 0;
-    for (let i = 3; i < m.length; i += 16) {
-      const inLetter = m[i]! > 100;
-      const inked = d[i]! > 40;
-      if (inLetter) {
-        letter++;
-        if (inked) covered++;
-      }
-      if (inked) {
-        drawn++;
-        if (w[i]! < 25) outside++;
-      }
-    }
-    if (drawn < 20) return setResult({ stars: 0, msg: "Trace over the dotted letter with your finger." });
-    const cov = covered / Math.max(1, letter);
-    const out = outside / drawn;
-    const stars = out > 0.4 ? 0 : cov >= 0.62 ? 3 : cov >= 0.48 ? 2 : cov >= 0.32 ? 1 : 0;
-    if (stars) {
-      traceRecord(ch, stars);
+    const r = checkStrokes(drawn.current, target);
+    setResult(r);
+    paintGuide(1, r.stars ? undefined : r.bad);
+    if (r.stars) {
+      traceRecord(item.key, r.stars);
       sfx.word();
-      if (stars === 3 && (traced[ch] ?? 0) < 3) giveTicket(1);
+      if (r.stars === 3 && (traced[item.key] ?? 0) < 3) giveTicket(1);
     } else sfx.wrong();
-    setResult({
-      stars,
-      msg: stars === 3 ? "Perfect tracing! 🎉" : stars === 2 ? "Very good! Try to cover the whole letter." : stars === 1 ? "Good start! Go over all of the letter." : out > 0.4 ? "Oops, stay inside the dotted lines." : "Keep going: trace the whole letter.",
-    });
   };
 
-  const list = (SETS.find(([k]) => k === set) ?? SETS[0]!)[1];
-  const idx = list.indexOf(ch);
-  const pick = (c: string) => {
-    setCh(c);
-    if (canSpeak()) say(c);
+  const say = (it: HwItem) => {
+    if (it.word || /\d/.test(it.text)) speak(it.text);
+    else speak(`${it.text.toLowerCase()}, for ${HW_WORDS[it.text.toLowerCase()]}`);
   };
+  const idx = set.items.findIndex((i) => i.key === item.key);
+  const pick = (it: HwItem) => {
+    setKey(it.key);
+    if (canSpeak()) say(it);
+  };
+  const strokesWord = target.length === 1 ? "1 stroke" : `${target.length} strokes`;
 
   return (
     <div className="xt-page">
       <Bar title="Handwriting" onBack={onBack} />
       <div className="hw-tabs" role="tablist">
-        {SETS.map(([k, chars]) => (
-          <button key={k} type="button" role="tab" aria-selected={set === k} className={set === k ? "is-on" : ""} onClick={() => { setSet(k); pick(chars[0]!); }}>
-            {k}
+        {HW_SETS.map((x) => (
+          <button key={x.id} type="button" role="tab" aria-selected={setId === x.id} className={setId === x.id ? "is-on" : ""} onClick={() => { setSetId(x.id); pick(x.items[0]!); }}>
+            {x.label}
           </button>
         ))}
       </div>
       <section className="hw-board">
         <div className="hw-head">
-          <b className="hw-ch">{ch}</b>
+          <b className={`hw-ch${item.word ? " is-word" : ""}`}>{item.text}</b>
           <span>
-            {/\d/.test(ch) ? `The number ${ch}` : `${ch.toUpperCase()}${ch.toLowerCase()} for ${WORDS[ch.toLowerCase()]}`}
+            {item.group && <small className="hw-group">{item.group}</small>}
+            {item.word ? `Write “${item.text}”` : /\d/.test(item.text) ? `The number ${item.text}` : `${item.text.toUpperCase()}${item.text.toLowerCase()} for ${HW_WORDS[item.text.toLowerCase()]}`}
+            <small className="hw-tip">{item.note ?? (item.word ? "" : sizeLine(item.text))} Start at the green 1 and follow the arrows: {strokesWord}.</small>
           </span>
           {canSpeak() && (
-            <button type="button" className="hw-say" onClick={() => say(ch)} aria-label="Say the letter">
+            <button type="button" className="hw-say" onClick={() => say(item)} aria-label="Say it">
               <Volume2 aria-hidden />
             </button>
           )}
         </div>
-        <div className="hw-canvas">
-          <canvas ref={guide} width={SIZE} height={SIZE} aria-hidden />
-          <canvas ref={ink} width={SIZE} height={SIZE} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} aria-label={`Trace the ${ch}`} />
+        <div className={`hw-canvas${item.word ? " is-word" : ""}`} style={{ aspectRatio: `${W} / ${HW_H}` }}>
+          <canvas ref={guide} width={W} height={HW_H} aria-hidden />
+          <canvas ref={ink} width={W} height={HW_H} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label={`Write ${item.text}`} />
           {result && (
             <div className={`hw-result${result.stars ? " is-good" : ""}`} role="status">
               {result.stars > 0 && <p className="hw-stars">{"⭐".repeat(result.stars)}{"☆".repeat(3 - result.stars)}</p>}
@@ -563,23 +658,29 @@ export function Handwriting({ onBack }: { onBack: () => void }) {
           )}
         </div>
         <div className="hw-actions">
-          <button type="button" className="sh-ghost" onClick={setup}>
+          <button type="button" className="sh-ghost" onClick={showMe} disabled={demo}>
+            <Play className="size-5" aria-hidden /> Show me
+          </button>
+          <button type="button" className="sh-ghost" onClick={clear}>
             <Eraser className="size-5" aria-hidden /> Clear
           </button>
-          <button type="button" className="sh-cta" onClick={check}>
-            Check my tracing
+          <button type="button" className="sh-cta" onClick={check} disabled={demo}>
+            Check my writing
           </button>
-          <button type="button" className="sh-ghost" onClick={() => pick(list[(idx + 1) % list.length]!)} aria-label="Next letter">
+          <button type="button" className="sh-ghost" onClick={() => pick(set.items[(idx + 1) % set.items.length]!)} aria-label="Next">
             Next <ChevronRight className="size-5" aria-hidden />
           </button>
         </div>
       </section>
-      <div className="hw-letters">
-        {list.map((c) => (
-          <button key={c} type="button" className={`${c === ch ? "is-on" : ""}${traced[c] ? " is-done" : ""}`} onClick={() => pick(c)}>
-            {c}
-            {traced[c] ? <em aria-label={`${traced[c]} stars`}>{"★".repeat(traced[c]!)}</em> : null}
-          </button>
+      <div className={`hw-letters${set.items[0]!.word ? " is-words" : ""}`}>
+        {set.items.map((c, i) => (
+          <Fragment key={c.key}>
+            {c.group && c.group !== set.items[i - 1]?.group && set.id !== "words" && <p className="hw-sep">{c.group}</p>}
+            <button type="button" className={`${c.key === item.key ? "is-on" : ""}${traced[c.key] ? " is-done" : ""}`} onClick={() => pick(c)}>
+              {c.text}
+              {traced[c.key] ? <em aria-label={`${traced[c.key]} stars`}>{"★".repeat(traced[c.key]!)}</em> : null}
+            </button>
+          </Fragment>
         ))}
       </div>
     </div>

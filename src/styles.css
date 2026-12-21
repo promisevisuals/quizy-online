@@ -4332,6 +4332,7 @@ html[data-tool="1"] .sh-quiz { padding-bottom: 23rem; }
 .tt-q span { color: var(--sh-berry); }
 .tt-in { min-width: 6rem; padding: 0.2rem 1rem; border-radius: 1rem; background: #fff; border: 3px dashed #c9c1f2; font-family: var(--font-display); font-size: clamp(2.2rem, 11vw, 3.2rem); font-weight: 800; text-align: center; color: var(--sh-roof); }
 .tt-in.is-reveal { border-style: solid; border-color: var(--sh-berry); color: var(--sh-berry); }
+.tt-in.is-right { border-style: solid; border-color: var(--sh-leaf); color: var(--sh-leaf); }
 .tt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; max-width: 22rem; width: 100%; margin: 0 auto; }
 .sh-root .tt-key { height: 3.6rem; border-radius: 1.1rem; background: linear-gradient(180deg, #fff, #e9e6ff); color: var(--sh-ink); font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; box-shadow: 0 4px 0 #b3abf0; display: grid; place-items: center; }
 .tt-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #b3abf0; }
@@ -4390,7 +4391,7 @@ html[data-tool="1"] .sh-quiz { padding-bottom: 23rem; }
 .bs-dots i.is-on { width: 1.5rem; background: #ffd36b; }
 
 /* Handwriting */
-.hw-tabs { display: flex; gap: 0.4rem; padding: 0.3rem; border-radius: 999px; background: rgba(255,255,255,.1); width: max-content; }
+.hw-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.3rem; border-radius: 1.4rem; background: rgba(255,255,255,.1); width: max-content; max-width: 100%; }
 .sh-root .hw-tabs button { padding: 0.45rem 1.2rem; border-radius: 999px; color: #fff; font-weight: 900; font-size: 1.05rem; }
 .sh-root .hw-tabs button.is-on { background: var(--sh-paper); color: var(--sh-roof-dk); }
 .hw-board { display: grid; gap: 0.8rem; justify-items: center; padding: 1rem; border-radius: 1.6rem; background: var(--sh-paper); color: var(--sh-ink); box-shadow: 0 8px 0 #d8c99c; }
@@ -4399,7 +4400,16 @@ html[data-tool="1"] .sh-quiz { padding-bottom: 23rem; }
 .hw-head span { flex: 1; font-weight: 800; }
 .hw-say { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; background: #e8e9ff; color: var(--sh-roof-dk) !important; }
 .hw-say svg { width: 1.3rem; }
-.hw-canvas { position: relative; width: min(100%, 22rem); aspect-ratio: 1; border-radius: 1.2rem; background: #fff; background-image: linear-gradient(transparent calc(28% - 1px), #ffd2dc calc(28% - 1px), #ffd2dc 28%, transparent 28%), linear-gradient(transparent calc(80% - 1px), #c9e3ff calc(80% - 1px), #c9e3ff 80%, transparent 80%); box-shadow: inset 0 0 0 3px #eee6cf; touch-action: none; }
+.hw-canvas { position: relative; width: min(100%, 22rem); border-radius: 1.2rem; background: #fff; box-shadow: inset 0 0 0 3px #eee6cf; touch-action: none; overflow: hidden; }
+.hw-canvas.is-word { width: min(100%, 46rem); }
+.hw-ch.is-word { width: auto; min-width: 3rem; padding: 0 0.7rem; font-size: 1.4rem; }
+.hw-head span { display: grid; gap: 0.15rem; }
+.hw-group { font-size: 0.75rem; font-weight: 900; color: var(--sh-roof-dk); text-transform: none; }
+.hw-tip { font-size: 0.85rem; font-weight: 700; color: #6b6680; }
+.hw-sep { grid-column: 1 / -1; margin: 0.4rem 0 0; color: #fff; font-weight: 900; font-size: 0.9rem; opacity: .85; }
+.hw-letters.is-words { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
+.sh-root .hw-letters.is-words button { font-size: 1.15rem; }
+.hw-actions button:disabled { opacity: .5; }
 .hw-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hw-canvas canvas + canvas { cursor: crosshair; touch-action: none; }
 .hw-result { position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); width: max-content; max-width: 90%; padding: 0.55rem 1rem; border-radius: 1rem; background: #fff1c9; color: #6b4a00; font-weight: 800; text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,.15); animation: st-pop .3s ease; }
@@ -4477,3 +4487,6 @@ html[data-tool="1"] .sh-quiz { padding-bottom: 23rem; }
   .st-calc .st-bar b { font-size: 0.95rem; }
   .st-mode span { padding: 0.22rem 0.45rem; }
 }
+.xt-page:has(.hw-board) { grid-template-columns: minmax(0, 1fr); }
+.hw-board, .hw-head, .hw-head span { min-width: 0; }
+.sh-root .hw-tabs button { padding: 0.45rem 0.9rem; font-size: 0.98rem; }
