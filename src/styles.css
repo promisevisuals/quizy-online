@@ -4490,3 +4490,76 @@ html[data-tool="1"] .sh-quiz { padding-bottom: 23rem; }
 .xt-page:has(.hw-board) { grid-template-columns: minmax(0, 1fr); }
 .hw-board, .hw-head, .hw-head span { min-width: 0; }
 .sh-root .hw-tabs button { padding: 0.45rem 0.9rem; font-size: 0.98rem; }
+
+/* ---------- Learning time and learning pass ---------- */
+.lp-card { width: 100%; display: grid; gap: 0.9rem; margin: 1rem 0; padding: 1.1rem; border-radius: 1.4rem; background: var(--sh-paper); color: var(--sh-ink); box-shadow: 0 6px 0 #d8c99c; }
+.lp-head { display: flex; align-items: center; gap: 0.75rem; }
+.lp-head > div { flex: 1; min-width: 0; }
+.lp-head h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; }
+.lp-head p { font-size: 0.9rem; font-weight: 700; color: #6b6680; }
+.lp-ico { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 0.9rem; background: #e8e9ff; color: var(--sh-roof-dk); flex: none; }
+.lp-ico svg { width: 1.35rem; }
+.lp-plan { font-style: normal; font-weight: 900; font-size: 0.78rem; padding: 0.3rem 0.65rem; border-radius: 999px; background: #eee; color: #555; white-space: nowrap; }
+.lp-plan.is-paid { background: #daf5e6; color: #1d7a4e; }
+.lp-meter { display: grid; gap: 0.35rem; }
+.lp-meter-top { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.95rem; }
+.lp-meter-top span { color: #6b6680; font-weight: 700; font-size: 0.85rem; }
+.lp-bar { height: 0.7rem; border-radius: 999px; background: #ece6d4; overflow: hidden; }
+.lp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sh-roof); transition: width .4s ease; }
+.lp-bar.is-high i { background: #f0a020; }
+.lp-bar.is-full i { background: var(--sh-berry); }
+.lp-meter small { font-size: 0.8rem; font-weight: 700; color: #6b6680; }
+.lp-out, .lp-warn { padding: 0.6rem 0.8rem; border-radius: 0.9rem; font-weight: 800; font-size: 0.9rem; background: #fff1c9; color: #6b4a00; }
+.lp-more { justify-self: center; }
+.lp-timeup { display: grid; justify-items: center; gap: 0.8rem; width: 100%; max-width: 30rem; margin: 2.5rem auto 1rem; padding: 2rem 1.3rem; border-radius: 1.8rem; background: var(--sh-paper); color: var(--sh-ink); text-align: center; box-shadow: 0 8px 0 #d8c99c; }
+.lp-moon { font-size: 3.4rem; line-height: 1; }
+.lp-timeup h1 { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; }
+.lp-lead { font-size: 1.1rem; font-weight: 800; }
+.lp-back { font-weight: 700; color: #4a4560; }
+.lp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.lp-actions .sh-ghost, .lp-actions .sh-cta { display: inline-flex; align-items: center; gap: 0.35rem; }
+.lp-small { font-size: 0.8rem; font-weight: 700; color: #7b7690; }
+.lp-toast { display: block; width: 100%; margin: 0 0 0.8rem; padding: 0.55rem 0.9rem; border-radius: 0.9rem; background: #fff1c9; color: #6b4a00; font-weight: 800; font-size: 0.9rem; text-align: left; }
+.lp-get { display: grid; gap: 1rem; width: 100%; max-width: 36rem; margin: 0 auto; min-width: 0; }
+.lp-hero, .lp-steps, .lp-code { padding: 1.2rem; border-radius: 1.4rem; background: var(--sh-paper); color: var(--sh-ink); box-shadow: 0 6px 0 #d8c99c; }
+.lp-kicker { font-weight: 900; color: var(--sh-roof-dk); font-size: 0.9rem; }
+.lp-hero h2 { font-family: var(--font-display); font-size: 2.3rem; font-weight: 800; line-height: 1.1; margin: 0.2rem 0 0.8rem; }
+.lp-hero h2 small { display: block; font-size: 0.95rem; font-weight: 800; color: #6b6680; font-family: inherit; }
+.lp-hero ul { display: grid; gap: 0.5rem; }
+.lp-hero li { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 700; }
+.lp-hero li svg { width: 1.2rem; flex: none; margin-top: 0.15rem; color: #1fa463; }
+.lp-steps h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.lp-steps ol { display: grid; gap: 0.4rem; padding-left: 1.3rem; list-style: decimal; font-weight: 700; margin-bottom: 1rem; }
+.lp-wa { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.85rem 1rem; border-radius: 1rem; background: #1fa463; color: #fff; font-weight: 900; font-size: 1.05rem; box-shadow: 0 5px 0 #157a49; }
+.lp-wa svg { width: 1.35rem; }
+.lp-code label { display: flex; align-items: center; gap: 0.4rem; font-weight: 900; margin-bottom: 0.6rem; }
+.lp-code label svg { width: 1.2rem; color: var(--sh-roof-dk); }
+.lp-code-row { display: flex; gap: 0.5rem; }
+.lp-code-row input { flex: 1; min-width: 0; padding: 0.7rem 0.9rem; border-radius: 0.9rem; border: 2px solid #ddd3b6; background: #fff; font-weight: 900; font-size: 1.15rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sh-ink); }
+.lp-msg { margin-top: 0.6rem; font-weight: 800; color: #9a3b1b; }
+.lp-msg.is-ok { color: #1d7a4e; }
+.lp-backbtn { justify-self: center; }
+.lp-get, .lp-card, .lp-timeup { grid-template-columns: minmax(0, 1fr); }
+.cc-passes { display: grid; gap: 14px; }
+.cc-levels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cc-levels label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 2px solid var(--color-line); font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+.cc-levels label.is-on { border-color: #1b2350; background: #1b2350; color: #fff; }
+.cc-levels input { width: 1rem; height: 1rem; }
+.cc-made { margin-top: 12px; padding: 12px; border-radius: 14px; background: #effae4; color: #2f5e14; }
+.cc-made code, .cc-pass-top code { font-weight: 900; letter-spacing: 0.08em; font-size: 1.05rem; }
+.cc-made-row, .cc-pass-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.cc-wa { display: inline-flex; align-items: center; height: 2.4rem; padding: 0 1rem; border-radius: 12px; background: #1fa463; color: #fff; font-weight: 900; }
+.cc-linkbtn { display: inline-flex; align-items: center; }
+.cc-passlist { display: grid; gap: 10px; margin-top: 12px; }
+.cc-passlist li { padding: 12px; border-radius: 14px; border: 1px solid var(--color-line); background: var(--color-surface-2); }
+.cc-passlist li.is-off { opacity: 0.65; }
+.cc-pass-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cc-pass-st { margin-left: auto; font-style: normal; font-weight: 900; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #effae4; color: #2f5e14; }
+.cc-pass-st.is-ended, .cc-pass-st.is-stopped { background: #fff3f1; color: #a82a1d; }
+.cc-pass-more { margin-top: 8px; font-size: 0.9rem; }
+.cc-pass-more summary { cursor: pointer; font-weight: 800; }
+.cc-limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.cc-limit { display: grid; gap: 4px; font-weight: 800; font-size: 0.9rem; }
+.cc-limit { min-width: 0; }
+.cc-limit input { width: 100%; min-width: 0; height: 2.6rem; padding: 0 0.7rem; border: 2px solid var(--color-line); border-radius: 12px; background: var(--color-surface-2); font-weight: 800; color: var(--color-fg); }
+.cc-limit small { color: var(--color-muted, #777); font-weight: 700; }

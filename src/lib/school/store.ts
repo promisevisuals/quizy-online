@@ -32,6 +32,8 @@ export type Child = {
   storiesRead?: Record<string, string>;
   /** Handwriting: best tracing stars per character. */
   traced?: Record<string, number>;
+  /** Learning pass code for this child (paid plan), if any. */
+  pass?: string;
 };
 
 const blank = (name = "", level: LevelId | null = null): Child => ({
@@ -49,6 +51,7 @@ const blank = (name = "", level: LevelId | null = null): Child => ({
   ttDays: {},
   storiesRead: {},
   traced: {},
+  pass: "",
 });
 
 type SchoolState = Child & {
@@ -71,6 +74,7 @@ type SchoolState = Child & {
   ttRecord: (table: string, score: number) => boolean;
   storyRead: (id: string) => void;
   traceRecord: (ch: string, stars: number) => void;
+  setPass: (code: string) => void;
 };
 
 const pickChild = (s: Child): Child => ({
@@ -89,6 +93,7 @@ const pickChild = (s: Child): Child => ({
   ttDays: s.ttDays ?? {},
   storiesRead: s.storiesRead ?? {},
   traced: s.traced ?? {},
+  pass: s.pass ?? "",
 });
 
 export const useSchool = create<SchoolState>()(
@@ -146,6 +151,7 @@ export const useSchool = create<SchoolState>()(
         return score > best && score > 0;
       },
       storyRead: (id) => set((s) => ({ storiesRead: { ...(s.storiesRead ?? {}), [id]: today() } })),
+      setPass: (code) => set({ pass: code.trim().toUpperCase() }),
       traceRecord: (ch, stars) => set((s) => ({ traced: stars > (s.traced?.[ch] ?? 0) ? { ...(s.traced ?? {}), [ch]: stars } : (s.traced ?? {}) })),
     }),
     {

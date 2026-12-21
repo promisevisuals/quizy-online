@@ -9,6 +9,7 @@ import { DateChip, SchoolTools, calcHelps, openTool, useTools } from "./Tools";
 import { BedtimeStories, Certificates, Handwriting, OfflineNote, TimesTables, WeeklyReport } from "./Extras";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
+import { GetMoreTime, LearningTimeCard, TimeLeftNote, TimeUp, useLearningTime, useTimeState } from "@/components/school/Plan";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
 import { CloudSync } from "@/components/quiz/CloudSync";
 import { CommandCenter } from "@/components/quiz/CommandCenter";
@@ -64,7 +65,8 @@ type View =
   | { k: "settings" }
   | { k: "tables" }
   | { k: "stories" }
-  | { k: "trace" };
+  | { k: "trace" }
+  | { k: "time" };
 
 const NO_WORDS: Record<string, 1> = {};
 type Missed = { q: string; show?: string; picked: string; right: string; exp?: string };
@@ -274,6 +276,13 @@ export function SchoolApp() {
   const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
   useEffect(() => setReady(true), []);
   useSchoolCloudMirror();
+  useLearningTime(!gate && ready && !!level && screen !== "command");
+  const time = useTimeState();
+  const locked = time.out;
+  // When time runs out during a game, go back to the yard (which then shows the time-up screen).
+  useEffect(() => {
+    if (locked && GAME_IDS.includes(screen)) useQuiz.setState({ screen: "map" });
+  }, [locked, screen]);
   useEffect(() => {
     const t = window.setTimeout(() => {
       trackVisit();
@@ -290,10 +299,10 @@ export function SchoolApp() {
   // The Ask button only shows where a child is reading or exploring, never while the app opens or during activities.
   useEffect(() => {
     const el = document.documentElement;
-    const ok = !gate && ready && !GAME_IDS.includes(screen) && screen !== "command" && ["home", "subject", "lesson", "wonders"].includes(view.k);
+    const ok = !locked && !gate && ready && !GAME_IDS.includes(screen) && screen !== "command" && ["home", "subject", "lesson", "wonders"].includes(view.k);
     if (ok) el.dataset.ask = "1";
     else delete el.dataset.ask;
-  }, [gate, ready, screen, view.k]);
+  }, [gate, ready, screen, view.k, locked]);
 
   // The phone's back button moves back one screen inside the app instead of closing it.
   const viewRef = useRef(view);
@@ -381,12 +390,23 @@ export function SchoolApp() {
   }
 
   const go = (v: View) => setView(v);
+  // Out of learning time: only My Progress, Settings and the learning-pass page stay open.
+  // A lesson quiz already in progress may be finished.
+  if (locked && !["parents", "settings", "time", "children", "quiz", "result"].includes(view.k)) {
+    return shell(
+      <div className="sh-page">
+        <TimeUp onProgress={() => go({ k: "parents" })} onSettings={() => go({ k: "settings" })} onUpgrade={() => go({ k: "time" })} />
+        <PvCredit className="app-footer-credit sh-credit" />
+      </div>,
+    );
+  }
   const withNav = view.k !== "quiz";
   return shell(
     <div className={withNav ? "hx-app" : ""}>
       {withNav && <SideNav view={view} go={go} open={menu} onClose={() => setMenu(false)} onHelp={() => setHelp(true)} />}
       <div className={`sh-page${view.k === "home" ? " hx-page" : ""}`}>
         <OfflineNote />
+        <TimeLeftNote />
         {flags.announcement && view.k === "home" && <p className="sh-announce">{flags.announcement}</p>}
         {view.k === "home" && <Home name={name} level={level} go={go} onHelp={() => setHelp(true)} onMenu={() => setMenu(true)} />}
         {view.k === "classes" && <ClassPicker onDone={() => go({ k: "home" })} onBack={() => go({ k: "home" })} />}
@@ -396,7 +416,18 @@ export function SchoolApp() {
         {view.k === "result" && <Result level={level} {...view} go={go} />}
         {view.k === "sayit" && <SayIt level={level} g0={view.g} go={go} />}
         {view.k === "play" && <PlayYard go={go} />}
-        {view.k === "parents" && <Parents level={level} go={go} />}
+        {view.k === "parents" && (
+          <>
+            <Parents level={level} go={go} />
+            <LearningTimeCard onUpgrade={() => go({ k: "time" })} />
+          </>
+        )}
+        {view.k === "time" && (
+          <>
+            <TopBar title="More learning time" onBack={() => go({ k: "home" })} />
+            <GetMoreTime onBack={() => go({ k: "home" })} />
+          </>
+        )}
         {view.k === "children" && <Children go={go} />}
         {view.k === "wonders" && (
           <WonderWorld
@@ -417,6 +448,7 @@ export function SchoolApp() {
         {view.k === "settings" && (
           <>
             <TopBar title="Settings" onBack={() => go({ k: "home" })} />
+            <LearningTimeCard onUpgrade={() => go({ k: "time" })} />
             <Settings go={go} />
           </>
         )}
@@ -1669,6 +1701,7 @@ function Account() {
 /* ---------------- Help ---------------- */
 
 const HELP: [string, string][] = [
+  ["Learning time", "Everyone gets free learning time: 30 minutes a day and 2 hours a week on each phone or tablet. Only time spent using the app counts. When it runs out, it comes back at midnight (or on Monday for the week). A learning pass gives a child 2 hours a day and 10 hours a week in their class. See it in Settings → Learning time."],
   ["How do lessons work?", "Pick a subject from the house, then a term and a week. Read what the lesson is about, then answer 8 questions. You have 3 hearts: a wrong answer loses one. The last lesson of each term is a Term challenge with 12 questions from the whole term."],
   ["Stars and tickets", "Get almost everything right for 3 stars. Finishing a lesson gives 1 game ticket, plus 1 for every new star. Spend tickets on the games in the Play Yard."],
   ["Help with reading", "Tap 🔊 Read it to me to hear the question and the answers. You can also tap any single word to hear just that word. For Pre-nursery and Nursery 1, questions are read aloud by themselves."],

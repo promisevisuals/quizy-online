@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Activity, Mail, MessageSquare, Settings2, ShieldCheck, Users } from "lucide-react";
+import { Activity, KeyRound, Mail, MessageSquare, Settings2, ShieldCheck, Users } from "lucide-react";
+import { PassesPanel } from "@/components/school/PassesPanel";
 import { Link } from "@tanstack/react-router";
 import { commandCall, grantAdmin, listAdmins, listFeedback, revokeAdmin, type AdminList, loadEngagement, loadFeedbackReport, loadTraffic, type Engagement, type FeedbackReport, useQuizSession, type CommandSettings, type CommandSummary, type CommandUser, type Traffic } from "@/lib/quiz/cloud";
 import { APP, APP_ID, IS_KINGS, IS_SCHOOL } from "@/lib/app";
@@ -25,7 +26,7 @@ const SWITCHES: [keyof CommandSettings, string][] = [
   ["force_update", "Force update"],
 ];
 
-type CcTab = "overview" | "explorers" | "messages" | "switches" | "team" | "feedback";
+type CcTab = "overview" | "explorers" | "messages" | "switches" | "team" | "feedback" | "passes";
 const CC_TABS: { id: CcTab; label: string; icon: typeof Users }[] = [
   { id: "overview", label: "Overview", icon: Activity },
   { id: "explorers", label: "Explorers", icon: Users },
@@ -33,6 +34,7 @@ const CC_TABS: { id: CcTab; label: string; icon: typeof Users }[] = [
   { id: "switches", label: "Switches", icon: Settings2 },
   { id: "team", label: "Team", icon: ShieldCheck },
   { id: "feedback", label: "Feedback", icon: MessageSquare },
+  ...(IS_SCHOOL ? [{ id: "passes" as CcTab, label: "Learning passes", icon: KeyRound }] : []),
 ];
 
 export function CommandCenter() {
@@ -140,6 +142,7 @@ export function CommandCenter() {
       </>
       )}
       {tab === "team" && <AdminsPanel />}
+      {tab === "passes" && <PassesPanel />}
       {tab === "switches" && (
       <div className="cc-card">
         <h3 className="font-extrabold">Switches</h3>
