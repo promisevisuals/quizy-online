@@ -70,6 +70,9 @@ const V = {
   symbols: yt("Nigeria's coat of arms", "tYoeERAHrHE", "Proudly Naija"),
   transport: yt("Types of transportation", "HHc5nZ2dUwo", "Learning for kids"),
   helpers: yt("Community helpers", "o94qXn1c6qs", "Learning for kids"),
+  honesty: yt("A story about telling the truth", "N8lWQ0cCJmg", SL),
+  firstAid: yt("First aid: helping with a burn", "VS4ezqDKS8Y", "British Red Cross"),
+  rights: yt("My rights and how to use them", "pwZ_FVVwyw4", "Democracy for Kids"),
 };
 
 type Rule = { s: SubjectId; re: RegExp; min?: number; max?: number; links: LearnLink[] };
@@ -174,6 +177,9 @@ const RULES: Rule[] = [
   { s: "social", re: /transport/i, links: [V.transport] },
   { s: "social", re: /national symbols/i, links: [V.symbols] },
   { s: "social", re: /community helpers|occupations/i, links: [V.helpers] },
+  { s: "social", re: /honest|good morals|bad morals|integrity|national values/i, links: [V.honesty] },
+  { s: "social", re: /first aid/i, links: [V.firstAid] },
+  { s: "social", re: /democracy|rights|citizen/i, links: [V.rights] },
   { s: "social", re: /teeth|mouth/i, links: [V.brushing, V.teeth] },
   { s: "social", re: /washing hands|hygiene|cleanliness|illness/i, links: [V.handwash, V.germs] },
   { s: "social", re: /food|fruit|vegetable|nutrient|eating|breakfast/i, links: [V.food, V.vitamins] },
