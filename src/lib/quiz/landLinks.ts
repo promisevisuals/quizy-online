@@ -23,6 +23,8 @@ export const LAND_LINKS: Record<string, LandLink[]> = {
   logic: [md("Patterning worksheets", "patterning")],
   spelling: [kr("Spelling worksheets", "spelling-worksheets"), kr("Phonics worksheets", "subject/vocabulary/phonetics")],
   world: [wiki("See a map of the continents", "Continent")],
+  sports: [wiki("Read about the Super Eagles", "Nigeria national football team"), wiki("Read about the Olympic Games", "Olympic Games")],
+  news: [wiki("Read about Nigeria today", "Nigeria"), wiki("Read about the United Nations", "United Nations")],
   // King's Bible Quest
   creation: [bible("Read Genesis 1", "Genesis 1")],
   patriarchs: [bible("Read the call of Abraham (Genesis 12)", "Genesis 12"), bible("Read Joseph's story (Genesis 37)", "Genesis 37")],
@@ -42,4 +44,6 @@ export const LAND_LINKS: Record<string, LandLink[]> = {
   easter: [bible("Read the Easter story (Matthew 28)", "Matthew 28")],
   families: [bible("Read Joseph and his brothers (Genesis 37)", "Genesis 37")],
   books: [wiki("Read about the books of the Bible", "Books of the Bible")],
+  whosaid: [bible("Read the Sermon on the Mount (Matthew 5)", "Matthew 5"), bible("Read Joshua's promise (Joshua 24)", "Joshua 24:14-15")],
+  whywhen: [wiki("See a timeline of Bible events", "Chronology of the Bible"), bible("Read Ecclesiastes 3: a time for everything", "Ecclesiastes 3:1-8")],
 };

@@ -5,7 +5,7 @@ import { type LearnLink, linksFor } from "@/lib/school/links";
 const ICON: Record<LearnLink["kind"], string> = { sheet: "📄", video: "▶️", pic: "🖼️", app: "✏️" };
 
 /** Free worksheets, videos and pictures for this lesson, on other trusted websites. */
-export function LearnMore({ level, s, topic, onApp }: { level: LevelId; s: SubjectId; topic: string; onApp: (to: "trace" | "tables") => void }) {
+export function LearnMore({ level, s, topic, onApp }: { level: LevelId; s: SubjectId; topic: string; onApp: (to: "trace" | "tables" | "sayit") => void }) {
   const links = linksFor(level, s, topic);
   if (!links.length) return null;
   return (
@@ -15,7 +15,7 @@ export function LearnMore({ level, s, topic, onApp }: { level: LevelId; s: Subje
         {links.map((l) =>
           l.kind === "app" ? (
             <li key={l.url}>
-              <button type="button" onClick={() => onApp(l.url === "#tables" ? "tables" : "trace")}>
+              <button type="button" onClick={() => onApp(l.url === "#tables" ? "tables" : l.url === "#sayit" ? "sayit" : "trace")}>
                 <span aria-hidden>{ICON.app}</span>
                 <b>{l.title}</b>
               </button>
