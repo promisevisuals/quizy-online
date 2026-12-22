@@ -516,9 +516,10 @@ function ResumeCard() {
   );
 }
 
-export function Inbox() {
+export function Inbox({ onCount }: { onCount?: (n: number) => void } = {}) {
   const { user } = useQuizSession();
   const [rows, setRows] = useState<QuizMessage[]>([]);
+  useEffect(() => onCount?.(user ? rows.length : 0), [rows.length, user, onCount]);
   useEffect(() => {
     if (!user) {
       setRows([]);

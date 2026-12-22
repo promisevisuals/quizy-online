@@ -130,7 +130,7 @@ const CONFIGS: Record<AppId, AppConfig> = {
     mark: "/icons/school-brand-v2-192.png",
     icon180: "/icons/school-brand-v2-180.png",
     icon192: "/icons/school-brand-v2-192.png",
-    themeColor: "#101144",
+    themeColor: "#14234b",
     gateLine: "Welcome home",
     gateNote: "Opening the door… tap to enter",
     playerLabel: "First name",
@@ -146,7 +146,7 @@ const CONFIGS: Record<AppId, AppConfig> = {
     jungle: false,
     shareText: "School at Home – free lessons for every week of the school year, Pre-nursery to Year 5",
     siteUrl: "https://school.promisevisuals.com",
-    fontsHref: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap",
+    fontsHref: "https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap",
     shareMessages: [
       "🏠📚 Free lessons for every week of the school year! School at Home covers English, Maths, Basic Science and Social Studies from Pre-nursery to Year 5, following the Nigerian curriculum. 🇳🇬",
       "✖️ New on School at Home: the 60-second times-table challenge! Pick a table, beat your best score and win game tickets. My child now asks to practise tables. 😄",
