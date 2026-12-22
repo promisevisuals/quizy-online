@@ -4,7 +4,7 @@
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
 import { type CSSProperties, type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bell, Sparkles, BookOpen, Calculator, CalendarDays, Check, Grid3x3, MoonStar, PenLine, Megaphone, Crown, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Bell, Sparkles, BookOpen, Calculator, CalendarDays, Check, Grid3x3, MoonStar, PenLine, Megaphone, Crown, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, X } from "lucide-react";
 import { DateChip, SchoolTools, calcHelps, openTool, useTools } from "./Tools";
 import { BedtimeStories, Certificates, Handwriting, OfflineNote, TimesTables, WeeklyReport } from "./Extras";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
@@ -746,7 +746,6 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
 }
 
 const TONE_OF: Record<SubjectId, string> = { english: "coral", maths: "blue", science: "teal", social: "amber" };
-const EXPLORE_TONES = ["blue", "teal", "amber", "coral"];
 
 function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelId; go: (v: View) => void; onHelp: () => void; onMenu: () => void }) {
   const owner = useQuiz((s) => s.role === "owner");
@@ -754,8 +753,6 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
   const stars = useSchool((s) => s.stars);
   const saidDay = useSchool((s) => s.saidDay);
   const days = useSchool((s) => s.days);
-  const sound = useSchool((s) => s.sound);
-  const setSound = useSchool((s) => s.setSound);
   const kids = useSchool((s) => Object.keys(s.profiles).length + 1);
   const [notes, setNotes] = useState(0);
   const [noteTip, setNoteTip] = useState(false);
@@ -776,7 +773,6 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
     { t: `Finish ${DAILY_GOAL} lessons`, sub: `${Math.min(done, DAILY_GOAL)} of ${DAILY_GOAL} lessons today`, ok: done >= DAILY_GOAL, icon: <Target aria-hidden />, act: () => go({ k: "subject", s: today.s.id, t: today.t }) },
   ];
   const goalsDone = goals.filter((g) => g.ok).length;
-  const explore = useNavItems(level).filter((it) => it.note);
   const now = new Date();
   const dateLine = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const ring = `${(goalsDone / goals.length) * 360}deg`;
@@ -811,12 +807,6 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
               No new messages
             </span>
           )}
-        </span>
-        <button type="button" className="sx-icon" onClick={() => setSound(!sound)} aria-label={sound ? "Turn sounds off" : "Turn sounds on"} aria-pressed={!sound}>
-          {sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-        </button>
-        <span className="sx-share">
-          <ShareQuizyButton />
         </span>
         <button type="button" className="sx-kid hx-kid" onClick={() => go({ k: "children" })} aria-label={kids > 1 ? "Switch child" : "Add a child"}>
           <span className="sx-avatar" aria-hidden>
@@ -901,9 +891,6 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
         <section className="sx-card sx-continue" aria-labelledby="sx-cont-h">
           <div className="sx-sec-head">
             <h2 id="sx-cont-h">Continue learning</h2>
-            <button type="button" className="sx-link" onClick={() => go({ k: "subject", s: today.s.id, t: today.t })}>
-              All {today.s.name} lessons <ChevronRight aria-hidden />
-            </button>
           </div>
           <div className={`sx-cont sx-tone-${TONE_OF[today.s.id]}`}>
             <span className="sx-cont-art">
@@ -954,23 +941,6 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
                 </button>
               );
             })}
-          </div>
-        </section>
-
-        <section className="sx-explore" aria-labelledby="sx-exp-h">
-          <div className="sx-sec-head">
-            <h2 id="sx-exp-h">More to explore</h2>
-          </div>
-          <div className="sx-exp-grid">
-            {explore.map((it, i) => (
-              <button key={it.k} type="button" className={`sx-exp sx-tone-${EXPLORE_TONES[i % EXPLORE_TONES.length]}`} onClick={() => go(it.to)}>
-                <span className="sx-exp-ico">{it.icon}</span>
-                <span>
-                  <b>{it.label}</b>
-                  <small>{it.note}</small>
-                </span>
-              </button>
-            ))}
           </div>
         </section>
 

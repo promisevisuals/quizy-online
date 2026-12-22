@@ -4564,14 +4564,14 @@ html[data-app="school"] body {
 @media (min-width: 480px) and (max-width: 640px) { .sx-top-brand b { display: none; } }
 
 /* ---------- Home: layout ---------- */
-.sx-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "welcome" "plan" "continue" "subjects" "explore" "journey" "inbox"; gap: 1rem; }
+.sx-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "welcome" "plan" "continue" "subjects" "journey" "inbox"; gap: 1rem; }
 .sx-welcome { grid-area: welcome; } .sx-plan { grid-area: plan; } .sx-continue { grid-area: continue; } .sx-subjects { grid-area: subjects; }
 .sx-explore { grid-area: explore; } .sx-journey { grid-area: journey; } .sx-inbox { grid-area: inbox; }
 @media (min-width: 760px) {
-  .sx-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "welcome welcome" "continue plan" "subjects subjects" "explore explore" "journey journey" "inbox inbox"; gap: 1.1rem; }
+  .sx-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "welcome welcome" "continue plan" "subjects subjects" "journey journey" "inbox inbox"; gap: 1.1rem; }
 }
 @media (min-width: 1200px) {
-  .sx-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 21rem; grid-template-areas: "welcome welcome plan" "continue continue journey" "subjects subjects journey" "explore explore explore" "inbox inbox inbox"; gap: 1.25rem; }
+  .sx-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 21rem; grid-template-areas: "welcome welcome plan" "continue continue journey" "subjects subjects journey" "inbox inbox inbox"; gap: 1.25rem; }
   .sx-journey { align-self: start; }
 }
 .sx-card { padding: 1.1rem 1.1rem 1.2rem; border-radius: var(--sx-r-lg); background: var(--sx-card); border: 1px solid var(--sx-line); box-shadow: var(--sx-shadow); }
