@@ -73,6 +73,16 @@ const V = {
   honesty: yt("A story about telling the truth", "N8lWQ0cCJmg", SL),
   firstAid: yt("First aid: helping with a burn", "VS4ezqDKS8Y", "British Red Cross"),
   rights: yt("My rights and how to use them", "pwZ_FVVwyw4", "Democracy for Kids"),
+  internetSafety: yt("Online safety", "lGINGcaYZaA", "BrainPOP UK"),
+  sequence: yt("What is sequence? (first steps in coding)", "v_Pc3UnePZY", "Coding for kids"),
+  programming: yt("What is programming?", "KJXd73u1g2c", SL),
+  colours: yt("Primary and secondary colours", "HLm-0yQklQU", "Art for kids"),
+  communication: yt("Ways we communicate", "N7oHrbbkrM0", "Learning for kids"),
+  letters: yt("Letters and emails: their parts", "MKxuV_NwZ2Q", SL),
+  culture: yt("Cultures and customs", "qIX_m44zcGA", "Social studies for kids"),
+  leader: yt("Qualities of a good leader", "uLsK3C0hMP4", "Social studies for kids"),
+  needs: yt("Needs and wants", "FpNyTKgi1Io", "Economics for kids"),
+  unity: yt("A story about unity and cooperation", "NZBrrqbH2DI", "Moral stories for kids"),
 };
 
 type Rule = { s: SubjectId; re: RegExp; min?: number; max?: number; links: LearnLink[] };
@@ -104,6 +114,8 @@ const RULES: Rule[] = [
 
   /* ---------- English: K12reader (all free, no sign-up) ---------- */
   { s: "english", re: /^Letters? [A-Z]\b|^Letters [A-Z][a-z] |alphabet|[Cc]apital and small|[Mm]atching (capital|letters)|alphabetical/, links: [kr("Alphabet worksheets", "subject/vocabulary/alphabet-worksheets")] },
+  { s: "english", re: /letters? (of|writing)|letters: formal|invitation|e-mails|text messages/i, links: [V.letters] },
+  { s: "english", re: /telephone/i, links: [V.communication] },
   { s: "english", re: /tracing|handwriting|copying|writing simple words/i, links: [app("Practise in Handwriting", "#trace")] },
   { s: "english", re: /sound|phonic|phonemic|phonolog|cluster|blend|digraph|pronounc|aural|vowel|consonant/i, links: [kr("Phonics worksheets", "subject/vocabulary/phonetics")] },
   { s: "english", re: /homophone/i, links: [kr("Homophones worksheets", "subject/vocabulary/homophone-worksheets")] },
@@ -169,11 +181,20 @@ const RULES: Rule[] = [
   { s: "science", re: /hygiene|keeping clean|disease/i, links: [V.handwash, V.germs] },
   { s: "science", re: /computer (parts|hardware)|parts of a computer|input and output|storage devices/i, links: [V.computer] },
 
+  { s: "science", re: /internet safety|safe computer|virus/i, links: [V.internetSafety] },
+  { s: "science", re: /programming/i, links: [V.sequence, V.programming] },
+  { s: "science", re: /colou?r/i, links: [V.colours] },
+  { s: "science", re: /communication|sources of information/i, links: [V.communication] },
   { s: "science", re: /road safety|roads/i, links: [V.road] },
   { s: "science", re: /transport|vehicles/i, links: [V.transport] },
 
   /* ---------- Social Studies and Good Habits: videos ---------- */
   { s: "social", re: /road safety/i, links: [V.road] },
+  { s: "social", re: /communication/i, links: [V.communication] },
+  { s: "social", re: /culture|customs|diversity/i, links: [V.culture] },
+  { s: "social", re: /leader|followership/i, links: [V.leader] },
+  { s: "social", re: /needs and wants|nigerian-made|goods|wages|income/i, links: [V.needs] },
+  { s: "social", re: /cooperation|unity|peace|conflict|community/i, links: [V.unity] },
   { s: "social", re: /transport/i, links: [V.transport] },
   { s: "social", re: /national symbols/i, links: [V.symbols] },
   { s: "social", re: /community helpers|occupations/i, links: [V.helpers] },
