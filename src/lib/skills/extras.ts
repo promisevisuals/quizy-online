@@ -43,6 +43,21 @@ export const EXTRA_VIDEOS: Record<string, SkillVideo> = {
   "charm:sorry": MANNERS,
   "charm:right-hand": TABLE,
   "charm:texting": ONLINE,
+  "charm:space": yt("Keep your hands to yourself (personal space)", "8iTPPh1d2j8", "WonderGrove Kids"),
+  "charm:good-sport": {
+    title: "Be a good sport",
+    id: "",
+    by: "Scholastic",
+    site: "Scholastic Watch & Learn",
+    url: "https://watchandlearn.scholastic.com/videos/friendship-and-life-skills/be-a-good-sport.html",
+  },
+  "charm:turns": {
+    title: "Try to be kind (a poem about sharing and turns)",
+    id: "",
+    by: "British Council",
+    site: "LearnEnglish Kids",
+    url: "https://learnenglishkids.britishcouncil.org/listen-watch/poems/try-be-kind",
+  },
 };
 
 /** [what the pictures show, Wikipedia search words] */
