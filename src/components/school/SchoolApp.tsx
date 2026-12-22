@@ -301,7 +301,7 @@ export function SchoolApp() {
   useEffect(() => {
     window.scrollTo(0, 0);
     stopSpeaking();
-  }, [view.k]);
+  }, [view.k, level]);
 
   // The Ask button only shows where a child is reading or exploring, never while the app opens or during activities.
   useEffect(() => {
