@@ -57,6 +57,9 @@ import { LabelLab } from "@/components/quiz/LabelLab";
 import { MemoryMatch } from "@/components/quiz/MemoryMatch";
 import { WonderWorld } from "@/components/quiz/WonderWorld";
 import { LAND_LINKS } from "@/lib/quiz/landLinks";
+import { SkillTrack } from "@/components/skills/SkillTrack";
+import { SPEAK } from "@/lib/skills/speak";
+import { CHARM } from "@/lib/skills/charm";
 import { WORLD_PACKS } from "@/lib/quiz/wonders";
 import { WordSnake } from "@/components/quiz/WordSnake";
 import { Bricks } from "@/components/quiz/Bricks";
@@ -200,6 +203,17 @@ export function QuizApp() {
             {screen === "match" && <Match3 />}
             {screen === "bounce" && <Bounce />}
             {screen === "wonders" && <WonderWorld audiences={[{ id: "all", label: "All", packs: WORLD_PACKS }]} storageKey="quizy-wonders" onBack={() => useQuiz.getState().go("map")} />}
+            {(screen === "speak" || screen === "charm") && (
+              <SkillTrack
+                key={screen}
+                track={screen === "speak" ? SPEAK : CHARM}
+                storageKey="quizy-skills"
+                onBack={() => useQuiz.getState().go("map")}
+                onEarn={(first, score) => {
+                  if (first && score === 3) useQuiz.setState((x) => ({ tickets: x.tickets + 1 }));
+                }}
+              />
+            )}
           </div>
           {screen !== "play" && <PvCredit className="app-footer-credit" />}
         </div>
@@ -806,6 +820,14 @@ function Trail({ flags, onHelp }: { flags: PublicFlags; onHelp: () => void }) {
           <Sparkles aria-hidden />
           Wonders
         </button>
+        <button type="button" onClick={() => useQuiz.getState().go("speak")} className="jr-tab jr-tab-wonder">
+          <span aria-hidden>🎤</span>
+          Speak Up
+        </button>
+        <button type="button" onClick={() => useQuiz.getState().go("charm")} className="jr-tab jr-tab-wonder">
+          <span aria-hidden>🎩</span>
+          Charm School
+        </button>
       </nav>
     </div>
   );
@@ -1125,6 +1147,20 @@ function WeeklyPanel({ flags }: { flags: PublicFlags }) {
       <h2 className="jr-title">This week</h2>
       <p className="jr-lede">One challenge for every explorer, new every week. Score it, share it, dare a friend.</p>
       <WeeklyBanner />
+      <button type="button" className="ww-door mt-4" onClick={() => go("speak")}>
+        <span className="ww-door-orb" aria-hidden>🎤</span>
+        <span>
+          <b>Speak Up Stage</b>
+          <small>30 scenes to grow a big, brave voice: nerves, body talk, stories and big stage moments.</small>
+        </span>
+      </button>
+      <button type="button" className="ww-door mt-4" onClick={() => go("charm")}>
+        <span className="ww-door-orb" aria-hidden>🎩</span>
+        <span>
+          <b>Charm School</b>
+          <small>36 charms of manners: greetings, table talk, digital manners and more.</small>
+        </span>
+      </button>
       <button type="button" className="ww-door mt-4" onClick={() => go("wonders")}>
         <span className="ww-door-orb" aria-hidden>💡</span>
         <span>

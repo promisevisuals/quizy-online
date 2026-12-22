@@ -4,12 +4,15 @@
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
 import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Sparkles, BookOpen, Calculator, CalendarDays, Check, Grid3x3, MoonStar, PenLine, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Sparkles, BookOpen, Calculator, CalendarDays, Check, Grid3x3, MoonStar, PenLine, Megaphone, Crown, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, VolumeX, X } from "lucide-react";
 import { DateChip, SchoolTools, calcHelps, openTool, useTools } from "./Tools";
 import { BedtimeStories, Certificates, Handwriting, OfflineNote, TimesTables, WeeklyReport } from "./Extras";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { LearnMore } from "@/components/school/LearnMore";
+import { SkillTrack } from "@/components/skills/SkillTrack";
+import { SPEAK } from "@/lib/skills/speak";
+import { CHARM } from "@/lib/skills/charm";
 import { GetMoreTime, LearningTimeCard, TimeLeftNote, TimeUp, useLearningTime, useTimeState } from "@/components/school/Plan";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
 import { CloudSync } from "@/components/quiz/CloudSync";
@@ -67,7 +70,9 @@ type View =
   | { k: "tables" }
   | { k: "stories" }
   | { k: "trace" }
-  | { k: "time" };
+  | { k: "time" }
+  | { k: "speak" }
+  | { k: "charm" };
 
 const NO_WORDS: Record<string, 1> = {};
 type Missed = { q: string; show?: string; picked: string; right: string; exp?: string };
@@ -456,6 +461,17 @@ export function SchoolApp() {
         {view.k === "tables" && <TimesTables onBack={() => go({ k: "home" })} />}
         {view.k === "stories" && <BedtimeStories onBack={() => go({ k: "home" })} />}
         {view.k === "trace" && <Handwriting onBack={() => go({ k: "home" })} />}
+        {(view.k === "speak" || view.k === "charm") && (
+          <SkillTrack
+            key={view.k}
+            track={view.k === "speak" ? SPEAK : CHARM}
+            storageKey={`sh-skills-${useSchool.getState().id ?? "me"}`}
+            onBack={() => go({ k: "home" })}
+            onEarn={(first, score) => {
+              if (first && score === 3) useQuiz.setState((x) => ({ tickets: x.tickets + 1 }));
+            }}
+          />
+        )}
         {view.k !== "quiz" && <PvCredit className="app-footer-credit sh-credit" />}
       </div>
     </div>,
@@ -659,6 +675,8 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
     ...(level && (levelOf(level)?.g ?? 0) >= 2 ? [{ k: "tables", label: "Times tables", icon: <Grid3x3 aria-hidden />, to: { k: "tables" } as View }] : []),
     { k: "stories", label: "Bedtime stories", icon: <MoonStar aria-hidden />, to: { k: "stories" } as View },
     { k: "trace", label: "Handwriting", icon: <PenLine aria-hidden />, to: { k: "trace" } as View },
+    { k: "speak", label: "Speak Up Stage", icon: <Megaphone aria-hidden />, to: { k: "speak" } as View },
+    { k: "charm", label: "Charm School", icon: <Crown aria-hidden />, to: { k: "charm" } as View },
     { k: "play", label: "Play Yard", icon: <Gamepad2 aria-hidden />, to: { k: "play" } },
     { k: "stickers", label: "Achievements", icon: <Trophy aria-hidden />, to: { k: "stickers" } },
     { k: "parents", label: "My Progress", icon: <TrendingUp aria-hidden />, to: { k: "parents" } },

@@ -46,7 +46,9 @@ export type Screen =
   | "whot"
   | "match"
   | "bounce"
-  | "wonders";
+  | "wonders"
+  | "speak"
+  | "charm";
 
 export type RoundMode = "land" | "daily" | "weekly" | "academy" | "battle";
 

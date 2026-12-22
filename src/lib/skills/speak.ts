@@ -1,0 +1,580 @@
+import { Q, type SkillTrack, type SkillVideo } from "./types";
+
+const v = (title: string, id: string, by: string): SkillVideo => ({ title, id, by });
+const CONFIDENT = v("How to speak confidently in class", "EuSYnGFmLFg", "Public speaking for kids");
+const SERIES = v("Public speaking for kids: episode 1", "FG6zCIOypdY", "instrucko");
+const TWISTERS = v("10 tongue twisters for kids", "tHHutP2bguE", "Pronunciation practice");
+const TWISTERS2 = v("Tongue twister role-play", "NERvH60UcHQ", "English Singsing");
+const LISTEN = v("Be a good listener", "QOU62NIdl90", "Steve Trash");
+const POLITE = v("Please, thank you and asking for permission", "TPhabSkn3sM", "Smile and Learn");
+const STORY = v("A story about telling the truth", "N8lWQ0cCJmg", "Smile and Learn");
+
+export const SPEAK: SkillTrack = {
+  id: "speak",
+  name: "Speak Up Stage",
+  tagline: "Grow a big, brave, beautiful voice, one scene at a time.",
+  lessonWord: "Scene",
+  partWord: "Act",
+  emoji: "🎤",
+  colors: ["#ff6b4a", "#7b2cbf"],
+  parts: [
+    {
+      id: "voice",
+      name: "Find Your Voice",
+      emoji: "🦋",
+      blurb: "Butterflies, breathing and the secret volume knob inside you.",
+      lessons: [
+        {
+          id: "butterflies",
+          title: "The Butterfly Secret",
+          tag: "Even famous speakers get butterflies. The trick is teaching them to fly in a line.",
+          emoji: "🦋",
+          cards: [
+            { h: "Everyone feels it", t: "A wobbly tummy before you speak is normal. Teachers, news readers and presidents feel it too." },
+            { h: "Butterflies mean you care", t: "Your body is getting ready to do something important. That jumpy feeling is energy, not danger." },
+            { h: "Rename the feeling", t: "Instead of saying \"I'm scared\", try \"I'm excited\". The feeling is almost the same, but the new name helps your brain feel braver." },
+          ],
+          tryIt: "Next time you feel butterflies, put a hand on your tummy and whisper, \"I'm excited, not scared.\"",
+          quiz: [
+            Q("What do butterflies in your tummy before a speech usually mean?", ["You care and your body is getting ready", "You should never speak", "You are sick", "You forgot everything"], 0, "That jumpy feeling is your body getting ready to do something that matters."),
+            Q("Who gets nervous before speaking?", ["Only children", "Almost everyone, even famous speakers", "Nobody who is clever", "Only people who are shy"], 1, "Nerves are normal for everyone. Good speakers just learn to use them."),
+            Q("Which words can help turn nerves into courage?", ["\"I'm going to fail\"", "\"I'm excited!\"", "\"Everyone will laugh\"", "\"I can't do it\""], 1, "Calling the feeling \"excited\" helps your brain treat it as energy instead of fear."),
+          ],
+          video: CONFIDENT,
+        },
+        {
+          id: "breathe",
+          title: "Breathe Like a Balloon",
+          tag: "Your belly is a balloon. Fill it slowly and your voice floats out calm.",
+          emoji: "🎈",
+          cards: [
+            { h: "Belly, not shoulders", t: "When we're nervous we take quick little breaths up in our chest. Calm speakers breathe low, into the belly." },
+            { h: "The balloon trick", t: "Breathe in through your nose for 4 counts and feel your belly grow like a balloon. Breathe out slowly through your mouth for 6 counts." },
+            { h: "Air is fuel", t: "Your voice rides on your breath. More breath means a stronger, steadier voice that doesn't shake." },
+          ],
+          tryIt: "Do 3 balloon breaths now: in for 4, out for 6. Notice how your shoulders relax.",
+          quiz: [
+            Q("Where should a calm breath go?", ["Into your belly", "Into your cheeks", "Only into your shoulders", "Nowhere, hold your breath"], 0, "Low belly breaths calm your body and give your voice power."),
+            Q("In the balloon trick, which part is longer?", ["Breathing in", "Breathing out", "Holding your breath", "They are always the same"], 1, "A long, slow breath out tells your body it is safe to relax."),
+            Q("Why does breath matter for speaking?", ["It doesn't matter", "Your voice rides on your breath", "It makes you taller", "It helps you whisper"], 1, "Breath is the fuel for your voice, so more breath means a steadier sound."),
+          ],
+        },
+        {
+          id: "volume",
+          title: "Your Secret Volume Knob",
+          tag: "Somewhere inside you is a knob from 1 to 10. Speakers live at about 7.",
+          emoji: "🔊",
+          cards: [
+            { h: "Imagine a knob", t: "1 is a whisper, 10 is shouting at a football match. Talking to a friend is about 4." },
+            { h: "Speaking to a group? Turn it to 7", t: "When many people are listening, the person at the back must hear you too. Aim your voice at the back wall." },
+            { h: "Loud is not shouting", t: "Shouting comes from the throat and hurts. A strong voice comes from your belly breath, so it is loud but kind." },
+          ],
+          tryIt: "Say \"Good morning, everyone!\" at volume 2, then 5, then 7. Which one would the back row hear?",
+          quiz: [
+            Q("When speaking to the whole class, who should be able to hear you?", ["Only the teacher", "Only your friends", "Even the person at the very back", "Only the front row"], 2, "Aim your voice at the back wall so everyone hears every word."),
+            Q("Where does a strong, healthy voice come from?", ["Shouting from your throat", "Breath from your belly", "Speaking very fast", "Covering your mouth"], 1, "Belly breath gives you volume without straining your throat."),
+            Q("On the volume knob, about where should a class talk be?", ["1", "3", "7", "10"], 2, "Around 7 is loud enough for a room without shouting."),
+          ],
+        },
+        {
+          id: "pace",
+          title: "Snail Pace Wins",
+          tag: "Nervous words race like a motorbike. Great words stroll like a snail on a Sunday.",
+          emoji: "🐌",
+          cards: [
+            { h: "Nerves press the accelerator", t: "When we're nervous we talk faster and faster. Listeners can't keep up, and words get swallowed." },
+            { h: "Slower sounds smarter", t: "Speaking a little slower makes you sound calm and sure. It also gives your brain time to find the next words." },
+            { h: "Try the full-stop rule", t: "At every full stop, stop. Count \"one\" in your head before the next sentence." },
+          ],
+          tryIt: "Read one paragraph of any book aloud, pausing for a count of one at each full stop.",
+          quiz: [
+            Q("What usually happens to our speed when we're nervous?", ["We speak faster", "We speak slower", "We stop talking", "Nothing changes"], 0, "Nerves push the accelerator, so remember to slow down."),
+            Q("Why is speaking a little slower helpful?", ["It is boring", "Listeners can follow and you sound calm", "It makes the talk longer for no reason", "It is only for old people"], 1, "Slower speech is clearer and gives your brain thinking time."),
+            Q("What is the full-stop rule?", ["Never use full stops", "Shout at every full stop", "Pause briefly at each full stop", "Read full stops out loud"], 2, "A tiny pause at each full stop keeps your pace calm."),
+          ],
+        },
+        {
+          id: "pause",
+          title: "The Magic of the Pause",
+          tag: "Silence is not an empty space. It's a drumroll.",
+          emoji: "⏸️",
+          cards: [
+            { h: "Pauses grab attention", t: "When a speaker suddenly stops, everyone looks up. A pause makes people curious about what comes next." },
+            { h: "Pause before the big part", t: "Say, \"And the winner is...\" then wait. That little silence makes the next words feel huge." },
+            { h: "A pause is better than \"um\"", t: "If you need a second to think, just pause and breathe. To listeners, it sounds thoughtful, not lost." },
+          ],
+          tryIt: "Tell someone a joke, and pause for two seconds right before the funny line.",
+          quiz: [
+            Q("What does a short pause before an important line do?", ["Makes people curious", "Makes people leave", "Means you forgot", "Is always rude"], 0, "A pause works like a drumroll and builds excitement."),
+            Q("If you need a second to think, what is the best thing to do?", ["Say \"um, um, um\"", "Pause and breathe", "Run off the stage", "Start again from the beginning"], 1, "A calm pause sounds thoughtful to the audience."),
+            Q("A pause in a speech is like...", ["A mistake", "A drumroll", "A sneeze", "An eraser"], 1, "Silence at the right moment makes the next words more powerful."),
+          ],
+        },
+        {
+          id: "warmup",
+          title: "Tongue Gym",
+          tag: "Before footballers play, they stretch. Before speakers speak, they twist their tongues.",
+          emoji: "👅",
+          cards: [
+            { h: "Your mouth has muscles", t: "Lips, tongue and jaw all work hard when you speak. Warming them up makes your words crisp." },
+            { h: "Tongue twisters are push-ups", t: "Try: \"Red lorry, yellow lorry.\" Start slowly, then get faster without mixing up the words." },
+            { h: "Lip trills and yawns", t: "Blow through loose lips like a motorbike (brrrr), and do a big yawn to stretch your jaw." },
+          ],
+          tryIt: "Say \"She sells sea shells by the sea shore\" three times: slowly, normally, then fast.",
+          quiz: [
+            Q("Why do speakers warm up their mouths?", ["To make words clear and crisp", "To eat faster", "To whistle", "To fall asleep"], 0, "Warm mouth muscles help you say every sound clearly."),
+            Q("How should you start a tongue twister?", ["As fast as possible", "Slowly, then speed up", "With your mouth closed", "By whispering only"], 1, "Begin slowly and get faster only when every word is right."),
+            Q("Which one is a mouth warm-up?", ["Lip trills like a motorbike", "Holding your breath", "Biting your tongue", "Chewing gum on stage"], 0, "Lip trills loosen your lips and get air moving."),
+          ],
+          video: TWISTERS,
+        },
+      ],
+    },
+    {
+      id: "body",
+      name: "Body Talk",
+      emoji: "🧍",
+      blurb: "Your eyes, hands and feet are talking too. Make them say the right thing.",
+      lessons: [
+        {
+          id: "lighthouse",
+          title: "The Lighthouse Look",
+          tag: "A lighthouse doesn't stare at one boat. It sweeps the whole sea.",
+          emoji: "🗼",
+          cards: [
+            { h: "Eyes connect people", t: "When you look at your listeners, they feel you are talking to them, not at them." },
+            { h: "Sweep like a lighthouse", t: "Look at one person for one sentence, then move to someone in another part of the room. Left, middle, right." },
+            { h: "Scared of eyes? Try foreheads", t: "If looking into eyes feels too much, look at people's foreheads or eyebrows. From far away, it looks just the same." },
+          ],
+          tryIt: "At dinner, tell a short story and look at each person at the table at least once.",
+          quiz: [
+            Q("How should you use your eyes when speaking to a group?", ["Stare at the floor", "Look at one person the whole time", "Sweep across the room, one person at a time", "Close them"], 2, "Like a lighthouse, give everyone a little bit of your look."),
+            Q("What is a trick if eye contact feels scary?", ["Look at foreheads or eyebrows", "Wear sunglasses", "Look at the ceiling", "Turn around"], 0, "From a distance, looking at foreheads looks like eye contact."),
+            Q("Why does eye contact help?", ["Listeners feel you're talking to them", "It makes the speech shorter", "It is a magic trick", "It stops people clapping"], 0, "Eye contact builds a connection with your audience."),
+          ],
+          video: SERIES,
+        },
+        {
+          id: "baobab",
+          title: "Stand Like a Baobab",
+          tag: "Roots in the ground, trunk tall, branches relaxed. Nothing can knock you over.",
+          emoji: "🌳",
+          cards: [
+            { h: "Feet are your roots", t: "Stand with your feet apart, about as wide as your shoulders. Your weight on both feet, not leaning." },
+            { h: "Tall trunk", t: "Imagine a string pulling the top of your head to the sky. Chin up, shoulders back and relaxed." },
+            { h: "Standing tall feels brave", t: "When you stand tall, your brain gets the message: \"I'm confident.\" Your body can teach your mind." },
+          ],
+          tryIt: "Stand like a baobab for 30 seconds in front of a mirror. Notice how strong you look.",
+          quiz: [
+            Q("How far apart should your feet be when speaking?", ["Touching each other", "About shoulder-width apart", "As wide as you can", "One foot in the air"], 1, "Shoulder-width gives you a strong, steady base."),
+            Q("What happens when you stand tall?", ["You feel more confident", "You get dizzy", "You forget your words", "People can't hear you"], 0, "A tall posture sends a brave message to your brain."),
+            Q("Which is a confident posture?", ["Slouching with hands in pockets", "Chin up, shoulders relaxed", "Hiding behind a chair", "Leaning on the wall"], 1, "Head high and shoulders relaxed looks and feels confident."),
+          ],
+        },
+        {
+          id: "hands",
+          title: "Talking Hands",
+          tag: "Your hands can draw pictures in the air. Just don't let them hide in your pockets.",
+          emoji: "🙌",
+          cards: [
+            { h: "Hands help you explain", t: "Show size with your hands (\"a fish THIS big\"), count on your fingers, or point to show direction." },
+            { h: "The home position", t: "When your hands are resting, keep them loosely together at your belly button. Not in pockets, not behind your back." },
+            { h: "No fidgeting", t: "Twisting your shirt or playing with a pen distracts listeners. Let your hands rest or help, not fiddle." },
+          ],
+          tryIt: "Describe your favourite food using your hands to show its shape, size and how you eat it.",
+          quiz: [
+            Q("Where can your hands rest while you speak?", ["Loosely together near your belly", "Deep in your pockets", "Covering your mouth", "Behind your head"], 0, "The home position looks calm and is ready to make gestures."),
+            Q("Which is a helpful hand gesture?", ["Counting points on your fingers", "Twisting your shirt", "Picking your nails", "Clicking a pen"], 0, "Counting on fingers helps listeners follow your points."),
+            Q("Why should you avoid fidgeting?", ["It distracts your listeners", "It makes you taller", "It is good exercise", "It helps you remember"], 0, "Fiddling pulls attention away from your words."),
+          ],
+        },
+        {
+          id: "smile",
+          title: "The Smile Switch",
+          tag: "A smile is a light switch. Flick it on and the whole room gets brighter.",
+          emoji: "😊",
+          cards: [
+            { h: "Smiles are catching", t: "When you smile, your listeners often smile back without even thinking. Suddenly the room feels friendly." },
+            { h: "Start and end with a smile", t: "Smile before your first word and after your last one. It shows you're happy to be there." },
+            { h: "Match your face to your words", t: "Happy news? Smile. Sad part of a story? Let your face look serious. Your face should agree with your words." },
+          ],
+          tryIt: "Say \"I'm happy to be here\" with a frown, then with a smile. Which one do you believe?",
+          quiz: [
+            Q("What often happens when a speaker smiles?", ["Listeners smile back", "Everyone leaves", "The lights go off", "The microphone stops"], 0, "Smiles are contagious and make the room friendly."),
+            Q("When is a great time to smile in a talk?", ["At the start and at the end", "Never", "Only when you make a mistake", "Only when nobody is looking"], 0, "Smiling at the start and end frames your talk with warmth."),
+            Q("If you're telling a sad part of a story, your face should...", ["Grin widely", "Look serious to match", "Stay blank like a robot", "Wink"], 1, "Your face should match the feeling of your words."),
+          ],
+        },
+        {
+          id: "feet",
+          title: "Happy Feet, Still Feet",
+          tag: "Pacing like a lion in a cage? Plant your feet and let your words do the walking.",
+          emoji: "🦶",
+          cards: [
+            { h: "The nervous wiggle", t: "Rocking, swaying or walking back and forth is what nerves do to our feet. It makes listeners seasick." },
+            { h: "Move with a reason", t: "It's fine to take a step when you start a new point. Then plant your feet again." },
+            { h: "Feel the floor", t: "Press your toes gently into the floor. It calms you down and stops the wobble." },
+          ],
+          tryIt: "Give a 30-second talk about your weekend while standing on a piece of paper without stepping off.",
+          quiz: [
+            Q("What does nervous swaying do to listeners?", ["It distracts them", "It helps them focus", "It makes them clap", "Nothing at all"], 0, "Constant movement pulls attention away from your message."),
+            Q("When is it okay to take a step?", ["When starting a new point", "Every two seconds", "Never, not once", "Only backwards"], 0, "Moving with a purpose looks confident."),
+            Q("What can stop wobbly feet?", ["Pressing your toes gently into the floor", "Jumping", "Crossing your legs", "Standing on one foot"], 0, "Feeling the floor grounds you and calms nerves."),
+          ],
+        },
+        {
+          id: "movie-face",
+          title: "Your Face Is a Movie Screen",
+          tag: "Raise an eyebrow and the whole audience leans in.",
+          emoji: "🎬",
+          cards: [
+            { h: "Faces tell the story", t: "Surprised? Eyes wide. Puzzled? Scrunch your nose. Your face can show feelings before you say a word." },
+            { h: "No robot faces", t: "A blank face makes even exciting words sound boring. Let your eyebrows and mouth move naturally." },
+            { h: "Practise in a mirror", t: "Say \"Wow!\", \"Oh no!\" and \"Really?\" in a mirror. Watch how your face changes each time." },
+          ],
+          tryIt: "Tell a friend about something surprising that happened, and let your face show the surprise.",
+          quiz: [
+            Q("What does a blank, robot face do to a story?", ["Makes it sound boring", "Makes it funnier", "Makes it shorter", "Makes it louder"], 0, "Expressions bring words to life."),
+            Q("How might your face look when you're surprised?", ["Eyes wide", "Eyes shut", "Tongue out", "Asleep"], 0, "Wide eyes show surprise instantly."),
+            Q("Where can you practise facial expressions?", ["In front of a mirror", "Only on stage", "Under the bed", "Nowhere"], 0, "A mirror shows you exactly what your audience sees."),
+          ],
+        },
+      ],
+    },
+    {
+      id: "words",
+      name: "Words That Sparkle",
+      emoji: "✨",
+      blurb: "Hooks, stories and big finishes that make people remember you.",
+      lessons: [
+        {
+          id: "hook",
+          title: "Hook 'Em in 10 Seconds",
+          tag: "Fishermen use hooks. Speakers use questions, surprises and tiny stories.",
+          emoji: "🎣",
+          cards: [
+            { h: "Skip the boring start", t: "\"Good morning, my name is... and today I will talk about...\" makes people yawn. Grab them first!" },
+            { h: "Three great hooks", t: "Ask a question (\"Have you ever eaten a moth?\"), share a surprising fact, or start a tiny story (\"Last week, a goat chased me.\")." },
+            { h: "Then introduce yourself", t: "Once people are curious, they're happy to hear your name and topic." },
+          ],
+          tryIt: "Write three different first lines for a talk about your favourite animal. Pick the one that makes you most curious.",
+          quiz: [
+            Q("Which opening is most likely to grab attention?", ["\"Today I will talk about water.\"", "\"Did you know you could live for weeks without food but only days without water?\"", "\"Um, so, hi.\"", "\"This is my speech.\""], 1, "A surprising fact makes listeners curious right away."),
+            Q("Which of these is a type of hook?", ["A question", "A long list of thank-yous", "Reading your notes silently", "Looking at the floor"], 0, "Questions get the audience thinking straight away."),
+            Q("When should you introduce your name and topic?", ["After your hook", "Never", "Only at the very end", "Before you even stand up"], 0, "Hook first, then introduce: people listen better once they're curious."),
+          ],
+        },
+        {
+          id: "three",
+          title: "The Power of Three",
+          tag: "Ready, steady, go. Snap, crackle, pop. Brains love things in threes.",
+          emoji: "3️⃣",
+          cards: [
+            { h: "Three is magic", t: "Lists of three sound complete and are easy to remember: \"Stop, look and listen.\"" },
+            { h: "Three points per talk", t: "Don't give ten reasons. Choose your best three. Your listeners will remember them." },
+            { h: "Use signposts", t: "Say \"First...\", \"Second...\", \"Finally...\" so listeners know where you are." },
+          ],
+          tryIt: "Give three reasons why your favourite food is the best food in the world, using first, second and finally.",
+          quiz: [
+            Q("Why are lists of three powerful?", ["They are easy to remember", "They are always funny", "They are short", "They don't matter"], 0, "Our brains remember patterns of three very easily."),
+            Q("How many main points should a short talk usually have?", ["One hundred", "About three", "None", "Twenty"], 1, "Three strong points are easier to follow than many weak ones."),
+            Q("Which words help listeners follow your points?", ["First, second, finally", "Um, er, like", "Blah, blah, blah", "Whatever"], 0, "Signpost words show where you are in your talk."),
+          ],
+        },
+        {
+          id: "griot",
+          title: "Tell It Like a Griot",
+          tag: "West African griots kept history alive for hundreds of years with nothing but their voices.",
+          emoji: "🪘",
+          cards: [
+            { h: "Who are griots?", t: "Griots are West African storytellers and musicians who remember family histories and stories, and share them with music and voice." },
+            { h: "Stories stick", t: "People forget facts, but they remember stories. Turn your point into a little story with a beginning, a problem and an ending." },
+            { h: "Use voices and sounds", t: "Change your voice for different characters. Add sounds: the knock on the door, the rain on the roof." },
+          ],
+          tryIt: "Tell a family member a 1-minute story about a time something went wrong and how it was fixed.",
+          quiz: [
+            Q("What is a griot?", ["A West African storyteller and keeper of history", "A type of drum only", "A kind of food", "A football team"], 0, "Griots keep stories and history alive through speaking and music."),
+            Q("Why are stories useful in a talk?", ["People remember stories more easily", "They make talks longer", "They replace all facts", "They are only for babies"], 0, "Stories help ideas stick in the memory."),
+            Q("What does a good little story have?", ["A beginning, a problem and an ending", "Only an ending", "No characters", "Only numbers"], 0, "Beginning, problem, ending: that's the shape of a story."),
+          ],
+        },
+        {
+          id: "um-busters",
+          title: "Um-Busters",
+          tag: "Um, er, like, you know... let's catch these sneaky word gremlins.",
+          emoji: "👾",
+          cards: [
+            { h: "Meet the filler gremlins", t: "\"Um\", \"er\", \"like\" and \"you know\" sneak in when our brain is searching for the next word." },
+            { h: "Swap them for a pause", t: "Every time you feel an \"um\" coming, close your mouth and pause instead. Silence sounds much smarter." },
+            { h: "Practise catches gremlins", t: "The better you know your talk, the fewer gremlins appear. Practise out loud, not just in your head." },
+          ],
+          tryIt: "Talk for 30 seconds about your school while a friend claps every time you say \"um\". Try again and beat your score!",
+          quiz: [
+            Q("What are filler words?", ["Words like \"um\" and \"er\"", "Words that fill a dictionary", "Very long words", "Names of people"], 0, "Fillers are the little sounds we make while thinking."),
+            Q("What can you do instead of saying \"um\"?", ["Pause silently", "Say \"um\" louder", "Cough", "Laugh"], 0, "A pause is cleaner and sounds confident."),
+            Q("What helps reduce filler words the most?", ["Practising out loud", "Speaking faster", "Never preparing", "Whispering"], 0, "Knowing your talk well gives the gremlins nowhere to hide."),
+          ],
+        },
+        {
+          id: "crisp",
+          title: "Crisp Like Chin-Chin",
+          tag: "Mumbled words are soggy. Clear words crunch.",
+          emoji: "🥨",
+          cards: [
+            { h: "Finish your words", t: "Many speakers swallow word endings: \"goin'\" instead of \"going\". Make every ending crunch." },
+            { h: "Open your mouth", t: "Mumbling happens when the mouth barely opens. Let your jaw drop a little more than feels normal." },
+            { h: "The cork trick", t: "Actors practise with a pencil held gently between the teeth, then take it away. Suddenly every word feels clearer." },
+          ],
+          tryIt: "Read the sentence \"The big black bug bit the big black bear\" clearly, making every ending crunch.",
+          quiz: [
+            Q("What makes words sound mumbled?", ["Barely opening your mouth", "Speaking clearly", "Smiling", "Standing tall"], 0, "An open mouth lets sounds come out clearly."),
+            Q("Which is the crisp way to say it?", ["goin'", "going", "gon", "g-"], 1, "Saying the whole word, ending and all, makes speech clear."),
+            Q("Why do actors practise tricky sentences?", ["To make their words clearer", "To get hungry", "To sing", "To fall asleep"], 0, "Practising tough sounds trains your mouth for clarity."),
+          ],
+          video: TWISTERS2,
+        },
+        {
+          id: "finish",
+          title: "The Big Finish",
+          tag: "Don't fizzle like a damp firework. End with a bang (and a smile).",
+          emoji: "🎆",
+          cards: [
+            { h: "Never just stop", t: "Ending with \"Um, that's it\" throws away your hard work. Plan your last line before anything else." },
+            { h: "Three great endings", t: "Repeat your main idea in one sentence, ask the audience to do something, or link back to your opening hook." },
+            { h: "Land it", t: "Say your last line slowly, pause, smile and say \"Thank you.\" Then wait for the clap." },
+          ],
+          tryIt: "Write the last sentence for a talk about why reading is fun. Make it something people will remember.",
+          quiz: [
+            Q("Which is a weak way to end a talk?", ["\"Um... that's it, I guess.\"", "Repeating your main idea", "Linking back to your opening", "Asking people to try something"], 0, "Plan a strong ending so your talk doesn't fizzle."),
+            Q("What should you do right after your last line?", ["Pause, smile and say thank you", "Run away", "Start again", "Look at the floor"], 0, "Landing calmly shows confidence."),
+            Q("When is a good time to plan your ending?", ["Early, as part of your preparation", "Never", "While you're running off stage", "After the audience leaves"], 0, "Knowing exactly how you'll finish takes away a lot of worry."),
+          ],
+        },
+      ],
+    },
+    {
+      id: "stage",
+      name: "Big Stage Moments",
+      emoji: "🌟",
+      blurb: "Introductions, show and tell, reading aloud and microphones.",
+      lessons: [
+        {
+          id: "intro-self",
+          title: "The 20-Second Me",
+          tag: "Who are you, in 20 seconds? Make it memorable, not just your name and age.",
+          emoji: "🙋",
+          cards: [
+            { h: "The usual way", t: "\"My name is Tobi, I am 9 years old.\" True, but everybody says that. How about adding a sparkle?" },
+            { h: "The sparkle formula", t: "Name + one interesting fact + one thing you love. \"I'm Tobi. I can whistle like a bird, and I love building with Lego.\"" },
+            { h: "Say your name clearly", t: "Your name is the most important word. Say it slowly and proudly, especially if it's not a common name." },
+          ],
+          tryIt: "Write your 20-second introduction with the sparkle formula and say it to a mirror three times.",
+          quiz: [
+            Q("What is the sparkle formula for introducing yourself?", ["Name + interesting fact + something you love", "Name only", "Age and shoe size", "A list of your teachers"], 0, "An interesting fact makes people remember you."),
+            Q("How should you say your own name?", ["Slowly and proudly", "As fast as possible", "In a whisper", "Not at all"], 0, "Your name deserves to be heard clearly."),
+            Q("About how long is a good quick introduction?", ["20 seconds", "10 minutes", "One hour", "2 seconds"], 0, "Short and interesting beats long and boring."),
+          ],
+        },
+        {
+          id: "show-tell",
+          title: "Show and Tell Superstar",
+          tag: "Bring a thing. Tell its story. Watch the class lean in.",
+          emoji: "🧸",
+          cards: [
+            { h: "Pick something with a story", t: "A cracked old cup from Grandma's house beats a new toy, because it has a story." },
+            { h: "Hold it where people can see", t: "Hold your object up beside your face, not in front of it. Turn slowly so everyone gets a look." },
+            { h: "Answer the five Ws", t: "What is it? Where did it come from? Who gave it to you? When did you get it? Why is it special?" },
+          ],
+          tryIt: "Choose one object at home and tell its story using the five Ws.",
+          quiz: [
+            Q("Which object might make the best show and tell?", ["One with an interesting story", "Anything new and shiny", "Something you can't show", "Nothing at all"], 0, "The story is what makes an object interesting."),
+            Q("Where should you hold your object?", ["Beside your face so everyone can see", "Behind your back", "On the floor", "In your pocket"], 0, "People need to see it while hearing you."),
+            Q("Which of these is one of the five Ws?", ["Why is it special?", "How much did it cost?", "Can I keep it?", "What time is lunch?"], 0, "What, Where, Who, When and Why help you tell the full story."),
+          ],
+        },
+        {
+          id: "read-aloud",
+          title: "Read Aloud Like a Radio Star",
+          tag: "Radio presenters can't use their faces. Their voices do everything.",
+          emoji: "📻",
+          cards: [
+            { h: "Look ahead", t: "Let your eyes read a few words ahead of your mouth. That way you won't trip over surprises." },
+            { h: "Bring characters to life", t: "Give the giant a deep voice and the mouse a squeaky one. Say \"whispered\" lines softly and \"shouted\" lines with energy." },
+            { h: "Punctuation is a map", t: "Commas mean a tiny pause, full stops a longer one. A question mark makes your voice go up at the end?" },
+          ],
+          tryIt: "Read a page of a storybook aloud to someone younger, using a different voice for each character.",
+          quiz: [
+            Q("What does a question mark tell your voice to do?", ["Go up at the end", "Go silent", "Get very loud", "Go down"], 0, "Questions usually rise at the end."),
+            Q("What helps you avoid tripping over words?", ["Letting your eyes read a little ahead", "Reading with eyes closed", "Reading as fast as possible", "Skipping hard words"], 0, "Reading ahead prepares your mouth for what's coming."),
+            Q("How can you make characters come alive?", ["Give them different voices", "Read everything in one flat voice", "Skip their lines", "Spell their names"], 0, "Different voices help listeners picture the characters."),
+          ],
+        },
+        {
+          id: "questions",
+          title: "Catching Questions",
+          tag: "A question isn't an attack. It's someone saying, \"Tell me more!\"",
+          emoji: "🙋‍♀️",
+          cards: [
+            { h: "Questions are compliments", t: "When someone asks a question, it means they were listening and want to know more." },
+            { h: "Listen to the end", t: "Don't jump in halfway. Let them finish, then pause for a second to think." },
+            { h: "It's okay not to know", t: "\"That's a great question. I'm not sure, but I'll find out\" is a smart, honest answer." },
+          ],
+          tryIt: "Ask someone to ask you three questions about your favourite hobby. Practise pausing before each answer.",
+          quiz: [
+            Q("What does it usually mean when someone asks you a question after your talk?", ["They were listening and are interested", "They didn't like it", "They want you to stop", "You did badly"], 0, "Questions show interest."),
+            Q("What should you do while someone is asking a question?", ["Listen until they finish", "Interrupt quickly", "Walk away", "Start answering immediately"], 0, "Hearing the whole question helps you answer well."),
+            Q("If you don't know the answer, what is a good reply?", ["\"Great question. I'm not sure, but I'll find out.\"", "Make something up", "Pretend you didn't hear", "Say \"That's a silly question\""], 0, "Honesty earns respect."),
+          ],
+        },
+        {
+          id: "microphone",
+          title: "Mic Check, One, Two",
+          tag: "A microphone is a friend, not a monster. Here's how to make friends with it.",
+          emoji: "🎙️",
+          cards: [
+            { h: "Distance matters", t: "Hold the mic about a fist's width from your chin. Too close sounds muffled; too far and nobody hears you." },
+            { h: "Point it at your mouth", t: "Keep the mic pointing at your mouth even when you turn your head. Turn your whole body, mic and all." },
+            { h: "Don't blow or tap", t: "Say \"Good morning\" to test it instead of tapping or blowing into it, which can hurt people's ears." },
+          ],
+          tryIt: "Use a hairbrush or a spoon as a pretend mic and practise holding it a fist away from your chin while you speak.",
+          quiz: [
+            Q("How far from your chin should you hold a microphone?", ["About a fist's width", "Touching your lips", "At arm's length", "On the floor"], 0, "A fist away gives clear, strong sound."),
+            Q("How should you test a microphone?", ["Speak a few words into it", "Tap it hard", "Blow into it", "Drop it"], 0, "Speaking is the polite and safe way to test."),
+            Q("If you turn your head, what should the mic do?", ["Turn with you, still pointing at your mouth", "Stay where it is", "Point at the ceiling", "Go in your pocket"], 0, "The mic must always point at your mouth."),
+          ],
+        },
+        {
+          id: "slides",
+          title: "Slides Are Sidekicks",
+          tag: "You're the superhero. Your slides are just the sidekick.",
+          emoji: "🖼️",
+          cards: [
+            { h: "Few words, big pictures", t: "A slide with 50 words makes people read instead of listen. Use one picture and a few words." },
+            { h: "Face the audience", t: "Never read your slides with your back to the room. Know what each slide says and talk to the people." },
+            { h: "One idea per slide", t: "If you're talking about three things, use three slides. Keep each one simple and clear." },
+          ],
+          tryIt: "Plan three slides for a talk about your favourite place. Each slide gets one picture and no more than six words.",
+          quiz: [
+            Q("What makes a good presentation slide?", ["A picture and a few words", "Lots of tiny writing", "Every word of your speech", "No pictures ever"], 0, "Simple slides let people listen to you."),
+            Q("Where should you face while presenting slides?", ["Towards the audience", "Towards the screen all the time", "The floor", "The window"], 0, "Talk to people, not to the screen."),
+            Q("How many ideas should one slide have?", ["One", "Ten", "As many as fit", "None"], 0, "One clear idea per slide keeps things easy to follow."),
+          ],
+        },
+      ],
+    },
+    {
+      id: "gym",
+      name: "Confidence Gym",
+      emoji: "💪",
+      blurb: "Mistakes, practice, kind self-talk and speaking up for what's right.",
+      lessons: [
+        {
+          id: "oops",
+          title: "Oops-Proof",
+          tag: "Mistakes happen to everyone. Champions just keep going.",
+          emoji: "🤸",
+          cards: [
+            { h: "The audience is on your side", t: "Listeners want you to do well. Most of them won't even notice a small mistake." },
+            { h: "Keep calm and carry on", t: "If you mix up a word, just say it again correctly and keep going. No need to say sorry five times." },
+            { h: "Forgot what's next?", t: "Pause, breathe, look at your notes, or repeat your last sentence. Your memory often comes back by itself." },
+          ],
+          tryIt: "Practise a short talk and deliberately make one mistake. Practise correcting it calmly and carrying on.",
+          quiz: [
+            Q("What should you do if you say a word wrong?", ["Say it correctly and keep going", "Stop and run away", "Say sorry many times", "Start the whole speech again"], 0, "A quick fix keeps your talk flowing."),
+            Q("Who does the audience usually want to succeed?", ["The speaker", "Nobody", "Only themselves", "The person next to them"], 0, "Audiences are on your side."),
+            Q("If you forget what comes next, what can help?", ["Pause, breathe and check your notes", "Panic and cry", "Make up random words", "Leave the stage"], 0, "A calm pause gives your memory time to return."),
+          ],
+        },
+        {
+          id: "inner-coach",
+          title: "Your Inner Coach",
+          tag: "There's a voice in your head. Make sure it's a coach, not a critic.",
+          emoji: "🧢",
+          cards: [
+            { h: "Critic or coach?", t: "A critic says, \"You'll mess up.\" A coach says, \"You've practised. You can do this.\" Both live in your head." },
+            { h: "Talk to yourself like a friend", t: "Would you tell your best friend they're useless? No! Be just as kind to yourself." },
+            { h: "Power phrases", t: "Try: \"I am ready.\" \"My voice matters.\" \"I can do hard things.\" Say them before you speak." },
+          ],
+          tryIt: "Write your own power phrase on a small card and read it before your next class presentation.",
+          quiz: [
+            Q("Which is something an inner coach might say?", ["\"You've practised. You can do this.\"", "\"You'll fail.\"", "\"Everyone will laugh.\"", "\"Give up now.\""], 0, "A coach encourages you."),
+            Q("How should you talk to yourself?", ["Kindly, like you'd talk to a good friend", "Rudely", "Never", "Only with shouting"], 0, "Kind self-talk builds confidence."),
+            Q("Which is a power phrase?", ["\"My voice matters.\"", "\"I'm not good enough.\"", "\"Nobody cares.\"", "\"I'll never improve.\""], 0, "Power phrases remind you of your strength."),
+          ],
+          video: STORY,
+        },
+        {
+          id: "practise",
+          title: "Practice Makes Brave",
+          tag: "Nobody is born a great speaker. They're made, one practice at a time.",
+          emoji: "🔁",
+          cards: [
+            { h: "Out loud, not in your head", t: "Reading silently isn't real practice. Say your talk out loud, at full volume, standing up." },
+            { h: "Practise with an audience", t: "First a mirror, then a teddy bear, then a family member. Each audience makes you a bit braver." },
+            { h: "Record yourself", t: "Ask a grown-up to record you on a phone. Watching yourself is the fastest way to improve." },
+          ],
+          tryIt: "Practise a 1-minute talk three times today: to a mirror, to a toy and to a person.",
+          quiz: [
+            Q("What is the best way to practise a speech?", ["Out loud, standing up", "Silently in bed", "Only once", "Not at all"], 0, "Real practice sounds like the real thing."),
+            Q("Which order builds confidence step by step?", ["Mirror, then toy, then person", "Stadium first", "Never practise with people", "Only practise on stage"], 0, "Small audiences first, then bigger ones."),
+            Q("Why is recording yourself useful?", ["You can see what to improve", "It replaces practice", "It is only for fun", "It makes you nervous forever"], 0, "Watching yourself shows you exactly what to work on."),
+          ],
+        },
+        {
+          id: "listener",
+          title: "Great Speakers Are Great Listeners",
+          tag: "Two ears, one mouth. That's a hint.",
+          emoji: "👂",
+          cards: [
+            { h: "Listening is a superpower", t: "When you listen well, you learn what people care about, and you can speak to that." },
+            { h: "Show you're listening", t: "Look at the speaker, nod, and don't interrupt. Ask a question when they finish." },
+            { h: "Listen to great speakers", t: "Watch good storytellers and presenters. Notice how they pause, smile and use their hands." },
+          ],
+          tryIt: "Next time a friend tells you something, ask one follow-up question about what they said.",
+          quiz: [
+            Q("Why does listening make you a better speaker?", ["You learn what people care about", "It doesn't help at all", "It makes you quieter forever", "It wastes time"], 0, "Good listeners understand their audience."),
+            Q("Which shows you are listening?", ["Looking at the speaker and nodding", "Playing with your phone", "Interrupting", "Yawning loudly"], 0, "Body language shows attention."),
+            Q("What can you learn from watching great speakers?", ["How they pause, smile and use gestures", "Nothing", "Only their names", "How to be rude"], 0, "Copy what works from good examples."),
+          ],
+          video: LISTEN,
+        },
+        {
+          id: "disagree",
+          title: "Disagree Like a Diplomat",
+          tag: "You can disagree with someone and still be friends. That's a grown-up skill.",
+          emoji: "🤝",
+          cards: [
+            { h: "Attack the idea, not the person", t: "Say \"I see it differently\" instead of \"You're wrong\" or \"That's stupid\"." },
+            { h: "Give a reason", t: "\"I think school should start later because children learn better when they're not tired.\" Reasons make your point strong." },
+            { h: "Listen to the other side", t: "Repeat what they said first: \"So you think... I understand. But I feel...\" People listen more when they feel heard." },
+          ],
+          tryIt: "With a family member, discuss: \"Should children choose their own bedtime?\" Each person gives one reason and repeats the other's point first.",
+          quiz: [
+            Q("Which is a polite way to disagree?", ["\"I see it differently because...\"", "\"You're stupid.\"", "\"Be quiet!\"", "\"Whatever.\""], 0, "Polite words keep the discussion friendly."),
+            Q("What makes your point stronger?", ["Giving a reason", "Shouting louder", "Repeating it ten times", "Rolling your eyes"], 0, "Reasons persuade people."),
+            Q("Why repeat the other person's point first?", ["They feel heard and listen better", "To waste time", "To copy them", "To make fun of them"], 0, "Showing you understand builds respect."),
+          ],
+        },
+        {
+          id: "speak-right",
+          title: "Speak Up for What's Right",
+          tag: "The bravest speech is sometimes just three words: \"That's not okay.\"",
+          emoji: "🦁",
+          cards: [
+            { h: "Your voice can protect", t: "If someone is being teased or left out, speaking up kindly can change everything for them." },
+            { h: "Use calm, clear words", t: "\"Please stop, that's unkind.\" or \"Come and play with us.\" You don't need to shout." },
+            { h: "Tell a trusted adult", t: "If something is unsafe or keeps happening, tell a parent, teacher or another adult you trust. That's brave, not tattling." },
+          ],
+          tryIt: "Practise saying \"Please stop, that's not kind\" in a calm, strong voice, standing tall.",
+          quiz: [
+            Q("If someone is being teased, what is a brave thing to say?", ["\"Please stop, that's unkind.\"", "Nothing, just laugh", "Join in the teasing", "Walk away and forget it"], 0, "Calm, clear words can help someone who is hurting."),
+            Q("Do you need to shout to speak up?", ["No, calm and clear words work", "Yes, always scream", "Yes, and stamp your feet", "Only if you're the biggest"], 0, "A steady voice is powerful."),
+            Q("If something unsafe keeps happening, what should you do?", ["Tell a trusted adult", "Keep it secret forever", "Handle it alone", "Post about it online"], 0, "Telling a trusted adult is the right and brave thing to do."),
+          ],
+          video: POLITE,
+        },
+      ],
+    },
+  ],
+};
+
