@@ -68,6 +68,20 @@ export const EXTRA_VIDEOS: Record<string, SkillVideo> = {
     site: "Scholastic Watch & Learn",
     url: "https://watchandlearn.scholastic.com/videos/friendship-and-life-skills/how-can-you-be-polite.html",
   },
+  "charm:phone-call": {
+    title: "Classic 1965 cartoon: We Learn About the Telephone",
+    id: "",
+    by: "Internet Archive (public domain)",
+    site: "Internet Archive",
+    url: "https://archive.org/details/WeLearnA1965",
+  },
+  "charm:party": {
+    title: "Classic 1945 film: Dinner Party (table manners at a birthday party)",
+    id: "",
+    by: "Internet Archive (Prelinger)",
+    site: "Internet Archive",
+    url: "https://archive.org/details/DinnerPa1945",
+  },
   "charm:introduce": {
     title: "Everyday manners (introducing, speaking politely, respect)",
     id: "",
@@ -161,6 +175,20 @@ export const PICTURES: Record<string, [string, string]> = {
     by: "Scholastic",
     site: "Scholastic Watch & Learn",
     url: "https://watchandlearn.scholastic.com/videos/friendship-and-life-skills/how-can-you-be-polite.html",
+  },
+  "charm:phone-call": {
+    title: "Classic 1965 cartoon: We Learn About the Telephone",
+    id: "",
+    by: "Internet Archive (public domain)",
+    site: "Internet Archive",
+    url: "https://archive.org/details/WeLearnA1965",
+  },
+  "charm:party": {
+    title: "Classic 1945 film: Dinner Party (table manners at a birthday party)",
+    id: "",
+    by: "Internet Archive (Prelinger)",
+    site: "Internet Archive",
+    url: "https://archive.org/details/DinnerPa1945",
   },
   "charm:introduce": {
     title: "Everyday manners (introducing, speaking politely, respect)",
