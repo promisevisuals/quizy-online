@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { EXTRA_VIDEOS, PICTURES, pictureUrl } from "@/lib/skills/extras";
 import type { SkillLesson, SkillTrack as Track } from "@/lib/skills/types";
 
 type Progress = Record<string, number>;
@@ -202,13 +203,28 @@ function Lesson({ track, lesson, number, partName, best, onBack, onDone, onNext 
             <h3>🎯 Try it</h3>
             <p>{lesson.tryIt}</p>
           </div>
-          {lesson.video && (
-            <a className="sk-video" href={`https://www.youtube.com/watch?v=${lesson.video.id}`} target="_blank" rel="noreferrer">
-              <span aria-hidden>▶️</span>
-              <b>{lesson.video.title}</b>
-              <small>YouTube · {lesson.video.by} · watch with a grown-up</small>
-            </a>
-          )}
+          {(() => {
+            const vid = lesson.video ?? EXTRA_VIDEOS[`${track.id}:${lesson.id}`];
+            const pic = PICTURES[`${track.id}:${lesson.id}`];
+            return (
+              <>
+                {vid && (
+                  <a className="sk-video" href={vid.url ?? `https://www.youtube.com/watch?v=${vid.id}`} target="_blank" rel="noreferrer">
+                    <span aria-hidden>▶️</span>
+                    <b>{vid.title}</b>
+                    <small>{vid.url ? `${vid.site ?? vid.by} · free, no sign-up` : `YouTube · ${vid.by}`} · watch with a grown-up</small>
+                  </a>
+                )}
+                {pic && (
+                  <a className="sk-video" href={pictureUrl(pic[1])} target="_blank" rel="noreferrer">
+                    <span aria-hidden>📷</span>
+                    <b>See pictures: {pic[0]}</b>
+                    <small>Wikipedia · free, no sign-up</small>
+                  </a>
+                )}
+              </>
+            );
+          })()}
           <button type="button" className="sk-go" onClick={() => setStage("quiz")}>
             {best !== undefined ? "Take the quiz again" : "I'm ready: quiz me!"}
           </button>

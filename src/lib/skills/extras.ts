@@ -1,0 +1,92 @@
+import type { SkillVideo } from "./types";
+
+/**
+ * Extra free links for skill lessons, keyed "track:lessonId".
+ * Videos: only free pages that play without sign-up (Oak National Academy, British Council, YouTube).
+ * Pictures: a Wikipedia article on the topic (lots of photos, free, no sign-up).
+ */
+const oak = (title: string, slug: string): SkillVideo => ({
+  title,
+  id: "",
+  by: "Oak National Academy",
+  site: "Oak National Academy",
+  url: `https://www.thenational.academy/pupils/lessons/${slug}/video`,
+});
+const OAK_CONFIDENCE = oak("Building confidence in public speaking (posture, breathing, nerves)", "building-confidence-in-public-speaking");
+const OAK_AUDIENCE = oak("Speaking to an audience: loud and clear", "speaking-to-an-audience");
+const OAK_PRESENT = oak("Delivering a presentation confidently", "delivering-a-presentation-confidently");
+const OAK_SPEECH = oak("Delivering a speech to an audience", "delivering-a-speech-to-an-audience");
+const ANANSI: SkillVideo = {
+  title: "Why Anansi has thin legs (a West African tale)",
+  id: "",
+  by: "British Council",
+  site: "LearnEnglish Kids",
+  url: "https://learnenglishkids.britishcouncil.org/listen-watch/short-stories/why-anansi-has-thin-legs",
+};
+const yt = (title: string, id: string, by: string): SkillVideo => ({ title, id, by });
+const INTRO = yt("How to introduce yourself", "JzQnNV-BQFA", "Kids English");
+const CONFIDENT = yt("How to speak confidently in class", "EuSYnGFmLFg", "Public speaking for kids");
+const MANNERS = yt("Good manners: hello, goodbye, sorry", "ZbSZCBYKfHk", "Smile and Learn");
+const TABLE = yt("Table manners for kids", "g1zsp7iy_vg", "Good habits for kids");
+const ONLINE = yt("Online safety", "lGINGcaYZaA", "BrainPOP UK");
+
+export const EXTRA_VIDEOS: Record<string, SkillVideo> = {
+  "speak:breathe": OAK_CONFIDENCE,
+  "speak:baobab": OAK_CONFIDENCE,
+  "speak:volume": OAK_AUDIENCE,
+  "speak:griot": ANANSI,
+  "speak:finish": OAK_SPEECH,
+  "speak:intro-self": INTRO,
+  "speak:show-tell": OAK_PRESENT,
+  "speak:practise": CONFIDENT,
+  "charm:goodbye": MANNERS,
+  "charm:sorry": MANNERS,
+  "charm:right-hand": TABLE,
+  "charm:texting": ONLINE,
+};
+
+/** [what the pictures show, Wikipedia search words] */
+export const PICTURES: Record<string, [string, string]> = {
+  "speak:pace": ["A metronome: the ticking pace-keeper musicians use", "Metronome"],
+  "speak:pause": ["Rests: the 'pauses' written into music", "Rest (music)"],
+  "speak:hands": ["Hand gestures from around the world", "Gesture"],
+  "speak:smile": ["Smiles, and the science behind them", "Smile"],
+  "speak:feet": ["Fidgeting: what wiggly feet look like", "Fidgeting"],
+  "speak:movie-face": ["Faces showing different feelings", "Facial expression"],
+  "speak:hook": ["Fish hooks: why a speech opener is called a hook", "Fish hook"],
+  "speak:three": ["The rule of three in stories and speeches", "Rule of three (writing)"],
+  "speak:um-busters": ["Um, er, like: the filler words speakers use", "Speech disfluency"],
+  "speak:read-aloud": ["News presenters reading on air", "News presenter"],
+  "speak:questions": ["Speakers answering questions at a press conference", "Press conference"],
+  "speak:microphone": ["Microphones of every shape", "Microphone"],
+  "speak:slides": ["Slide shows, from old projectors to today", "Slide show"],
+  "speak:oops": ["Bloopers: famous mistakes on camera", "Blooper"],
+  "speak:disagree": ["Debates: disagreeing by the rules", "Debate"],
+  "charm:handshake": ["Handshakes through history", "Handshake"],
+  "charm:introduce": ["Etiquette: the rules of good manners", "Etiquette"],
+  "charm:names": ["Name tags at events", "Name tag"],
+  "charm:phones-away": ["Mobile phones and how we use them", "Mobile phone"],
+  "charm:thank-cook": ["Chefs at work", "Chef"],
+  "charm:party": ["Buffet tables", "Buffet"],
+  "charm:queue": ["Queues: waiting in line", "Queue area"],
+  "charm:bus": ["Danfo: Lagos's yellow buses", "Danfo"],
+  "charm:visiting": ["Hospitality: welcoming guests", "Hospitality"],
+  "charm:host": ["Hospitality: welcoming guests", "Hospitality"],
+  "charm:gifts": ["Gift wrapping", "Gift wrapping"],
+  "charm:quiet-places": ["Libraries: famous quiet places", "Library"],
+  "charm:compliments": ["Compliments", "Compliment (gesture)"],
+  "charm:turns": ["Turn-taking in conversation", "Turn-taking"],
+  "charm:good-sport": ["Sportsmanship: shaking hands after the game", "Sportsmanship"],
+  "charm:phone-call": ["Telephones through the years", "Telephone"],
+  "charm:video-call": ["Video calls", "Videotelephony"],
+  "charm:photos": ["Selfies and photo manners", "Selfie"],
+  "charm:screen-company": ["Screen time", "Screen time"],
+  "charm:dress": ["Dress codes for different occasions", "Dress code"],
+  "charm:on-time": ["Punctuality: being on time", "Punctuality"],
+  "charm:space": ["Personal space: the invisible bubble", "Personal space"],
+  "charm:borrow": ["Boomerangs: things that come back", "Boomerang"],
+  "charm:tidy": ["Litter, and why it matters", "Litter"],
+};
+
+export const pictureUrl = (q: string) =>
+  `https://en.m.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}&go=Go`;

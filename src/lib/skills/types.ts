@@ -1,6 +1,7 @@
 /** Skill tracks: short themed lessons (not by class) with a quick quiz after each. */
 export type SkillQuestion = { q: string; opts: string[]; a: number; why: string };
-export type SkillVideo = { title: string; id: string; by: string };
+/** A free video. `id` is a YouTube id; `url` is used instead for other free sites (no sign-up). */
+export type SkillVideo = { title: string; id: string; by: string; url?: string; site?: string };
 export type SkillLesson = {
   id: string;
   title: string;
