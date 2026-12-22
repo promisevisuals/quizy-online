@@ -83,6 +83,13 @@ const V = {
   leader: yt("Qualities of a good leader", "uLsK3C0hMP4", "Social studies for kids"),
   needs: yt("Needs and wants", "FpNyTKgi1Io", "Economics for kids"),
   unity: yt("A story about unity and cooperation", "NZBrrqbH2DI", "Moral stories for kids"),
+  mixtures: yt("Ways to separate mixtures", "OtTlJBQONB8", "Science for kids"),
+  sinkFloat: yt("Sink or float?", "eQuW8G2QV_Q", "SciShow Kids"),
+  whyFloat: yt("Why things float", "QCW0VQtQa-8", "SciShow Kids"),
+  stranger: yt("Stranger safety", "muWBtQrYvrM", "The Safe Side"),
+  bodySafety: yt("My body safety rules", "u03EHVf-7vI", "Educate2Empower"),
+  manners: yt("Table manners for kids", "g1zsp7iy_vg", "Good habits for kids"),
+  animals: yt("Animals with superpowers", "ZeJ9rcP4g8w"),
 };
 
 type Rule = { s: SubjectId; re: RegExp; min?: number; max?: number; links: LearnLink[] };
@@ -106,7 +113,7 @@ const RULES: Rule[] = [
   { s: "maths", re: /data|graph|statistic|central tendency|demography/i, links: [md("Statistics and graphs worksheets", "statistics")] },
   { s: "maths", re: /algebra|open sentence/i, links: [md("Algebra worksheets", "algebra")] },
   { s: "maths", re: /order of operations|indices/i, links: [md("Order of operations worksheets", "orderofoperations")] },
-  { s: "maths", re: /problem|quantitative|\bratios?\b|proportion/i, min: 2, links: [md("Word problems worksheets", "mathwordproblems")] },
+  { s: "maths", re: /problem|quantitative|\bratios?\b|proportion/i, min: 1, links: [md("Word problems worksheets", "mathwordproblems")] },
   { s: "maths", re: /pattern/i, links: [md("Patterning worksheets", "patterning")] },
   { s: "maths", re: /number line/i, links: [md("Number line worksheets", "numberlineworksheets")] },
   { s: "maths", re: /place value|up to 999|up to 500|101-200|whole numbers? (i|ii|\()|numeration|estimat|rounding/i, min: 2, links: [md("Place value worksheets", "placevalueworksheets")] },
@@ -122,7 +129,7 @@ const RULES: Rule[] = [
   { s: "english", re: /homograph/i, links: [kr("Homographs worksheets", "subject/vocabulary/homograph-worksheets")] },
   { s: "english", re: /\bpronouns?\b/i, links: [kr("Pronoun worksheets", "subject/grammar/parts-of-speech/pronouns")] },
   { s: "english", re: /\bnouns?\b|plural|naming|ownership|possessive/i, links: [kr("Noun worksheets", "subject/grammar/parts-of-speech/noun-worksheets")] },
-  { s: "english", re: /tense|\bverbs?\b|actions|auxiliar|modal|commands/i, links: [kr("Verb worksheets", "subject/grammar/parts-of-speech/verb-worksheets")] },
+  { s: "english", re: /tense|present perfect|\bverbs?\b|actions|auxiliar|modal|commands/i, links: [kr("Verb worksheets", "subject/grammar/parts-of-speech/verb-worksheets")] },
   { s: "english", re: /adjective|comparing with/i, links: [kr("Adjective worksheets", "subject/grammar/parts-of-speech/adjective-worksheets")] },
   { s: "english", re: /adverb/i, links: [kr("Adverb worksheets", "subject/grammar/parts-of-speech/adverbs")] },
   { s: "english", re: /article|introducing self/i, links: [kr("Parts of speech worksheets", "subject/grammar/parts-of-speech")] },
@@ -135,7 +142,7 @@ const RULES: Rule[] = [
   { s: "english", re: /vocabulary|context clue/i, links: [kr("Vocabulary worksheets", "subject/vocabulary")] },
   { s: "english", re: /comprehension|reading for information|main idea|inference|facts? (from|vs)|author/i, min: 2, links: [kr("Reading comprehension worksheets", "subject/reading-skills/reading-comprehension")] },
   { s: "english", re: /paragraph/i, links: [kr("Topic sentence worksheets", "subject/composition/topic-sentences"), kr("Transition words worksheets", "subject/composition/transition-words")] },
-  { s: "english", re: /narrative|story|composition|writing|biograph|description|descriptive/i, min: 2, links: [kr("Writing prompts", "subject/composition/prompts")] },
+  { s: "english", re: /narrative|story|composition|writing|biograph|description|descriptive/i, min: 1, links: [kr("Writing prompts", "subject/composition/prompts")] },
   { s: "english", re: /spell/i, links: [kr("Spelling worksheets", "spelling-worksheets")] },
 
   /* ---------- Basic Science and My World: videos ---------- */
@@ -186,10 +193,21 @@ const RULES: Rule[] = [
   { s: "science", re: /colou?r/i, links: [V.colours] },
   { s: "science", re: /communication|sources of information/i, links: [V.communication] },
   { s: "science", re: /road safety|roads/i, links: [V.road] },
+  { s: "science", re: /mixture/i, links: [V.mixtures] },
+  { s: "science", re: /float|sink/i, links: [V.sinkFloat, V.whyFloat] },
+  { s: "science", re: /safety (at|rules)|safety rules/i, links: [V.stranger] },
+  { s: "science", re: /animal/i, links: [V.animals, V.foodChain] },
+  { s: "science", re: /environment|changes in nature/i, links: [V.recycling, V.pollution] },
+  { s: "science", re: /water/i, links: [V.water] },
+  { s: "science", re: /material|hard and soft|rough and smooth/i, links: [V.matter] },
+  { s: "science", re: /measur/i, links: [md("Measurement worksheets", "measurement")] },
   { s: "science", re: /transport|vehicles/i, links: [V.transport] },
 
   /* ---------- Social Studies and Good Habits: videos ---------- */
   { s: "social", re: /road safety/i, links: [V.road] },
+  { s: "social", re: /child protection/i, links: [V.bodySafety] },
+  { s: "social", re: /safety|safe and healthy/i, links: [V.stranger] },
+  { s: "social", re: /manners/i, links: [V.manners] },
   { s: "social", re: /communication/i, links: [V.communication] },
   { s: "social", re: /culture|customs|diversity/i, links: [V.culture] },
   { s: "social", re: /leader|followership/i, links: [V.leader] },
