@@ -1,4 +1,6 @@
 /** Short bedtime stories: our own retellings of African folk tales and classic fables, in simple words. */
+import { MORE_STORIES } from "./stories2";
+
 export type Story = {
   id: string;
   title: string;
@@ -10,7 +12,7 @@ export type Story = {
   lesson: string;
 };
 
-export const STORIES: Story[] = [
+const FIRST_STORIES: Story[] = [
   {
     id: "tortoise-feast",
     title: "Tortoise and the Feast in the Sky",
@@ -134,5 +136,7 @@ export const STORIES: Story[] = [
     lesson: "Keep growing, and use your gifts to help others.",
   },
 ];
+
+export const STORIES: Story[] = [...FIRST_STORIES, ...MORE_STORIES];
 
 export const storyById = (id: string) => STORIES.find((s) => s.id === id) ?? null;

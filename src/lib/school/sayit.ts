@@ -26,6 +26,12 @@ export const SAY_GROUPS: SayGroup[] = [
   { id: "three", name: "Three or more beats", note: "Long words, one beat at a time", words: W("ba·NA·na", "EL·e·phant", "com·PU·ter", "BEAU·ti·ful", "um·BREL·la", "to·MA·to", "HOS·pi·tal", "CRO·co·dile", "ni·GE·ri·a", "pine·AP·ple", "BUT·ter·fly", "AN·i·mal") },
   { id: "tricky", name: "Tricky words", note: "We don't say these the way they're spelt", whole: true, words: W("WEDNES·day", "FEB·ru·ar·y", "VEG·e·ta·ble", "LI·brar·y", "CHOC·o·late", "PEO·ple", "FRIEND", "SAID", "be·CAUSE", "e·NOUGH", "COL·our", "AN·swer"), minG: 2 },
   { id: "school", name: "School words", note: "Words from your lessons", words: W("MATH·e·mat·ics", "SCI·ence", "ed·u·CA·tion", "CAL·en·dar", "TEL·e·phone", "DIC·tion·ar·y", "sub·TRAC·tion", "ad·DI·tion", "di·VI·sion", "ge·OG·ra·phy", "en·VI·ron·ment", "COM·mu·ni·ty"), minG: 2 },
+  { id: "magice", name: "Magic e", note: "The e at the end is quiet, but it makes the vowel say its name", words: W("CAKE", "BIKE", "HOME", "CUTE", "LAKE", "TIME", "ROPE", "TUBE", "NAME", "FIVE", "NOSE", "FLUTE") },
+  { id: "bossyr", name: "Bossy r", note: "ar, or, er, ir, ur: the r changes the sound", words: W("CAR", "STAR", "FORK", "HORSE", "BIRD", "GIRL", "HER", "TURN", "NURSE", "SHIRT", "PARK", "CORN") },
+  { id: "soft", name: "Soft c and soft g", note: "c can say s, and g can say j, before e, i or y", words: W("RICE", "ICE", "FACE", "PRICE", "CI·ty", "DANCE", "GI·ant", "GEN·tle", "CAGE", "PAGE", "EN·gine", "OR·ange") },
+  { id: "body", name: "My body", note: "Say the names of body parts clearly", words: [...W("HEAD", "SHOUL·der", "STOM·ach", "EL·bow", "AN·kle", "FIN·ger", "MOUTH", "TOOTH", "EYE·brow", "NECK", "CHEEK"), { w: "KNEE", silent: "k" }] },
+  { id: "days", name: "Days and months", note: "Big letters show the loud part", words: W("MON·day", "TUES·day", "THURS·day", "FRI·day", "SAT·ur·day", "SUN·day", "JAN·u·ar·y", "AU·gust", "sep·TEM·ber", "oc·TO·ber", "no·VEM·ber", "de·CEM·ber") },
+  { id: "numbers", name: "Number words", note: "Teen numbers are loud at the end; tens are loud at the start", words: W("SEV·en", "e·LEV·en", "TWELVE", "thir·TEEN", "THIR·ty", "four·TEEN", "FOR·ty", "fif·TEEN", "FIF·ty", "HUN·dred", "THOU·sand", "MIL·lion") },
 ];
 
 export const sayParts = (w: string) => w.split("·");

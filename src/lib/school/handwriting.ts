@@ -162,7 +162,7 @@ export function wordStrokes(word: string): { strokes: Stroke[]; width: number } 
     }
     const shift = (s: Stroke) => s.map((q) => p(q.x + x, q.y));
     const [first, ...rest] = g.strokes.map(shift);
-    if (open && prev && prev.exit !== "none") {
+    if (open && prev && prev.exit && prev.exit !== "none") {
       const from = open[open.length - 1]!;
       const to = first![0]!;
       // Diagonal joins rise from the baseline; horizontal joins travel along the top of small letters.
@@ -276,10 +276,10 @@ export const FAMILIES: { id: string; name: string; tip: string; chars: string }[
 export const TALL = "bdfhklt";
 export const HANGING = "gjpqy";
 export const JOIN_LESSONS: { id: string; name: string; tip: string; items: string[] }[] = [
-  { id: "d1", name: "Diagonal join to small letters", tip: "Flick up from the baseline to the start of the next letter.", items: ["in", "an", "un", "am", "cu", "du"] },
-  { id: "d2", name: "Diagonal join to tall letters", tip: "Flick up higher, to the top of the tall letter.", items: ["il", "al", "ul", "ah", "ck", "it"] },
-  { id: "h1", name: "Horizontal join to small letters", tip: "From the top of o, r, v and w, go straight across.", items: ["ou", "oi", "ri", "vi", "wa", "on"] },
-  { id: "h2", name: "Horizontal join to tall letters", tip: "Go across, then up to the top of the tall letter.", items: ["ol", "ob", "rt", "wh", "of", "ok"] },
-  { id: "b1", name: "Break letters", tip: "b f g j p q s x y z don't join to the next letter. Lift your pencil.", items: ["go", "jam", "up", "yes", "zoo", "box"] },
+  { id: "d1", name: "Diagonal join to small letters", tip: "Flick up from the baseline to the start of the next letter.", items: ["in", "an", "un", "am", "cu", "du", "im", "ar", "ir", "ur"] },
+  { id: "d2", name: "Diagonal join to tall letters", tip: "Flick up higher, to the top of the tall letter.", items: ["il", "al", "ul", "ah", "ck", "it", "th", "ch", "sh", "eb"] },
+  { id: "h1", name: "Horizontal join to small letters", tip: "From the top of o, r, v and w, go straight across.", items: ["ou", "oi", "ri", "vi", "wa", "on", "wi", "ra", "ve", "we"] },
+  { id: "h2", name: "Horizontal join to tall letters", tip: "Go across, then up to the top of the tall letter.", items: ["ol", "ob", "rt", "wh", "of", "ok", "ot", "wl", "rk", "oh"] },
+  { id: "b1", name: "Break letters", tip: "b f g j p q s x y z don't join to the next letter. Lift your pencil.", items: ["go", "jam", "up", "yes", "zoo", "box", "bag", "fun", "six", "pig"] },
 ];
-export const WORDS = ["at", "it", "in", "can", "sun", "dog", "the", "and", "is", "look", "will", "call", "help", "home", "school", "mum", "dad", "kind"];
+export const WORDS = ["at", "it", "in", "can", "sun", "dog", "the", "and", "is", "look", "will", "call", "help", "home", "school", "mum", "dad", "kind", "cat", "hen", "bed", "fish", "milk", "book", "tree", "rain", "moon", "star", "bird", "hand", "play", "time", "class", "water", "lion", "mango", "friend", "happy", "learn", "thank you", "Nigeria", "Lagos"];
