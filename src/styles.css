@@ -5276,3 +5276,40 @@ html[data-app="kings"] .kq-nav-btn span { font-size: 0.72rem; white-space: nowra
 .ks-card-stars b { color: #d9cbb0; font-size: 1rem; }
 .ks-card-stars b.is-on { color: var(--ks-gold-dk); }
 @media (prefers-reduced-motion: reduce) { .ks-quiz, .ks-quiz-stars b { animation: none; } }
+/* School: For grown-ups (parent gate + more from PromiseVisuals) */
+.sx-grownups-btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 2.9rem; margin-bottom: 0.5rem; border-radius: 0.9rem; background: #fff; color: var(--sx-navy, #1d2b53); border: 2px solid #d9e2f2; box-shadow: 0 4px 0 #d9e2f2; font-family: "Fredoka", system-ui, sans-serif; font-weight: 700; font-size: 1rem; }
+.sx-grownups-btn svg { width: 1.1rem; height: 1.1rem; }
+.sx-grownups-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #d9e2f2; }
+.gu-backdrop { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 1rem; background: rgba(20, 30, 60, 0.55); backdrop-filter: blur(3px); animation: gu-in 0.2s both; }
+.gu-sheet { position: relative; width: min(100%, 27rem); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.6rem 1.3rem 1.4rem; border-radius: 1.6rem; background: #fff; color: #1d2b53; font-family: "Andika", "Fredoka", system-ui, sans-serif; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); animation: gu-pop 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.gu-close { position: absolute; top: 0.8rem; inset-inline-end: 0.8rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #eef2fa; color: #1d2b53; }
+.gu-close svg { width: 1.2rem; height: 1.2rem; }
+.gu-sheet h2 { font-family: "Lilita One", "Fredoka", sans-serif; font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
+.gu-gate { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; text-align: center; }
+.gu-lock { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 1.1rem; background: #fff4d6; color: #c98a00; }
+.gu-lock svg { width: 1.8rem; height: 1.8rem; }
+.gu-gate p { color: #50607f; }
+.gu-sum { display: flex; align-items: center; gap: 0.6rem; font-family: "Lilita One", sans-serif; font-size: 2rem; }
+.gu-sum input { width: 5.5rem; height: 3.6rem; border-radius: 1rem; border: 3px solid #c9d5ec; text-align: center; font: inherit; color: inherit; }
+.gu-sum input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2); }
+.gu-wrong { color: #d6334a !important; font-weight: 700; }
+.gu-go { min-width: 11rem; min-height: 3.2rem; border-radius: 1rem; background: #3b82f6; color: #fff; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.1rem; box-shadow: 0 5px 0 #1f5fcc; }
+.gu-go:disabled { opacity: 0.5; }
+.gu-go:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #1f5fcc; }
+.gu-page h2 { margin-bottom: 0.9rem; padding-inline-end: 2.6rem; }
+.gu-apps { display: grid; gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
+.gu-apps a { display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem; border-radius: 1.1rem; background: #f5f8fe; border: 2px solid #e3eaf7; color: inherit; text-decoration: none; }
+.gu-apps a:hover { border-color: #b9caea; }
+.gu-apps img { flex: none; border-radius: 0.8rem; }
+.gu-app-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.gu-app-text b { font-family: "Fredoka", sans-serif; font-size: 1.08rem; }
+.gu-app-text span { color: #50607f; font-size: 0.92rem; line-height: 1.35; }
+.gu-out { flex: none; width: 1.1rem; height: 1.1rem; color: #8a9abb; }
+.gu-links { display: grid; gap: 0.2rem; margin-top: 1rem; padding-top: 0.8rem; border-top: 2px dashed #e3eaf7; }
+.gu-links a, .gu-links button { display: grid; grid-template-columns: 1.4rem 1fr; column-gap: 0.7rem; align-items: center; padding: 0.6rem 0.4rem; border-radius: 0.8rem; color: #1d2b53; text-decoration: none; text-align: start; font-weight: 700; background: none; }
+.gu-links a:hover, .gu-links button:hover { background: #f5f8fe; }
+.gu-links svg { width: 1.2rem; height: 1.2rem; color: #3b82f6; }
+.gu-links small { grid-column: 2; font-weight: 400; color: #50607f; overflow-wrap: anywhere; }
+@keyframes gu-in { from { opacity: 0; } }
+@keyframes gu-pop { from { opacity: 0; transform: scale(0.92) translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .gu-backdrop, .gu-sheet { animation: none; } }
