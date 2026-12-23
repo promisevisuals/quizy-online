@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.promisevisuals.schoolathome",
+        "sha256_cert_fingerprints": ["B2:F1:88:88:AC:F0:A0:73:5D:2B:F1:39:39:50:B2:5F:C9:6C:B8:D1:88:78:CA:06:85:01:60:33:80:EE:2D:F9"]
+      }
+    }]
