@@ -5313,3 +5313,9 @@ html[data-app="kings"] .kq-nav-btn span { font-size: 0.72rem; white-space: nowra
 @keyframes gu-in { from { opacity: 0; } }
 @keyframes gu-pop { from { opacity: 0; transform: scale(0.92) translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .gu-backdrop, .gu-sheet { animation: none; } }
+/* Quizy dock: all seven buttons on one row so it never grows into a second row over the map and the next-stop card */
+.jr-dock { grid-template-columns: repeat(7, minmax(0, 1fr)); padding-left: 6px; padding-right: 6px; column-gap: 2px; }
+.jr-tab { min-height: 52px; font-size: 10.5px; line-height: 1.1; text-align: center; align-content: start; }
+.jr-tab svg { width: 23px; height: 23px; }
+.jr-tab-wonder > span[aria-hidden] { font-size: 20px; line-height: 23px; height: 23px; }
+@media (min-width: 560px) { .jr-tab { font-size: 11.5px; } .jr-tab svg { width: 26px; height: 26px; } }
