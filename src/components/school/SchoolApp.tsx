@@ -4,13 +4,13 @@
  * and the yard is play time, where tickets earned from lessons unlock the Quizy games.
  */
 import { type CSSProperties, type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bell, Sparkles, BookOpen, Calculator, CalendarDays, Check, Grid3x3, MoonStar, PenLine, Megaphone, Crown, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, Target, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, X } from "lucide-react";
+import { ArrowLeft, Bell, Sparkles, BookOpen, Calculator, CalendarDays, Check, Grid3x3, MoonStar, PenLine, Megaphone, Crown, ChevronDown, ChevronRight, CircleHelp, FlaskConical, Gamepad2, Globe, GraduationCap, House, Lock, Menu, Play, Settings as Cog, TrendingUp, Trophy, Flame, Heart, MessageCircle, Mic, Plus, RotateCcw, Share2, Shield, Star, Ticket, UserRound, Users, Volume2, X } from "lucide-react";
 import { DateChip, SchoolTools, calcHelps, openTool, useTools } from "./Tools";
 import { BedtimeStories, Certificates, Handwriting, OfflineNote, TimesTables, WeeklyReport } from "./Extras";
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { LearnMore } from "@/components/school/LearnMore";
-import { HeroArt, SubjectArt } from "@/components/school/Art";
+import { Fx, HeroArt, SubjectArt } from "@/components/school/Art";
 import { SkillTrack } from "@/components/skills/SkillTrack";
 import { SPEAK } from "@/lib/skills/speak";
 import { CHARM } from "@/lib/skills/charm";
@@ -768,9 +768,9 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
   const pct = Math.round((termGot / Math.max(1, termWeeks.length)) * 100);
   const openToday = () => go({ k: "lesson", s: today.s.id, t: today.t, i: today.i });
   const goals = [
-    { t: "Finish a lesson", sub: today.w.t, ok: done >= 1, icon: <BookOpen aria-hidden />, act: openToday },
-    { t: "Practise Say it right", sub: "Say five words out loud", ok: isToday(saidDay), icon: <Mic aria-hidden />, act: () => go({ k: "sayit" }) },
-    { t: `Finish ${DAILY_GOAL} lessons`, sub: `${Math.min(done, DAILY_GOAL)} of ${DAILY_GOAL} lessons today`, ok: done >= DAILY_GOAL, icon: <Target aria-hidden />, act: () => go({ k: "subject", s: today.s.id, t: today.t }) },
+    { t: "Finish a lesson", sub: today.w.t, ok: done >= 1, icon: <Fx n="books" />, act: openToday },
+    { t: "Practise Say it right", sub: "Say five words out loud", ok: isToday(saidDay), icon: <Fx n="mic" />, act: () => go({ k: "sayit" }) },
+    { t: `Finish ${DAILY_GOAL} lessons`, sub: `${Math.min(done, DAILY_GOAL)} of ${DAILY_GOAL} lessons today`, ok: done >= DAILY_GOAL, icon: <Fx n="target" />, act: () => go({ k: "subject", s: today.s.id, t: today.t }) },
   ];
   const goalsDone = goals.filter((g) => g.ok).length;
   const now = new Date();
@@ -838,19 +838,19 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
               <div>
                 <dt>Stars</dt>
                 <dd>
-                  <Star className="sx-stat-star" aria-hidden /> {totalStars(stars)}
+                  <Fx n="star" /> {totalStars(stars)}
                 </dd>
               </div>
               <div>
                 <dt>Tickets</dt>
                 <dd>
-                  <Ticket aria-hidden /> {tickets}
+                  <Fx n="ticket" /> {tickets}
                 </dd>
               </div>
               <div>
-                <dt>Lessons done</dt>
+                <dt>Lessons</dt>
                 <dd>
-                  <Check aria-hidden /> {finished}
+                  <Fx n="medal" /> {finished}
                 </dd>
               </div>
             </dl>
@@ -950,7 +950,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           </div>
           <div className="sx-jour-now">
             <span className="sx-jour-badge" aria-hidden>
-              <GraduationCap />
+              <Fx n="trophy" />
             </span>
             <span>
               <small>Level {jl + 1}</small>
