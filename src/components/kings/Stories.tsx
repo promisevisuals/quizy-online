@@ -37,7 +37,7 @@ export function KqStories({ onQuiz }: { onQuiz: () => void }) {
         ))}
         <div className="ks-soon">
           <b>More stories are on the way</b>
-          <small>David and Goliath, Joseph’s coat, Daniel in the lions’ den, Jonah and the big fish, and more.</small>
+          <small>Moses and the Red Sea, Esther the brave queen, Jesus calms the storm, the lost sheep, and more.</small>
         </div>
       </div>
       {open &&
