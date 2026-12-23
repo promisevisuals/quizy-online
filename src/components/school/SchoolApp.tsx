@@ -1868,7 +1868,6 @@ function SchoolGate({ ready, onEnter }: { ready: boolean; onEnter: () => void })
         <img className="sg-word" src="/art/school/wordmark.png" alt="" width={900} height={300} />
         <span className="sg-motto">
           <b>Education is power</b>
-          <small>Learn today, shine tomorrow</small>
         </span>
         <span className="sg-bar"><span className="sh-gate-progress-fill" /></span>
       </span>
