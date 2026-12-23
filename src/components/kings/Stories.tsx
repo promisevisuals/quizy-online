@@ -68,7 +68,7 @@ export function KqStories({ onQuiz }: { onQuiz: () => void }) {
         ))}
         <div className="ks-soon">
           <b>More stories are on the way</b>
-          <small>The first Easter, plus more rare finds like the brave midwives Shiphrah and Puah, Rhoda at the door, and Eutychus who fell asleep.</small>
+          <small>Abigail the peacemaker, the widow’s oil that never ran out, brave Jehosheba who hid baby Joash, and more rare finds.</small>
         </div>
       </div>
       {open &&

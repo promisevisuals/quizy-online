@@ -97,4 +97,24 @@ export const STORY_QUIZ: Record<string, StoryQ[]> = {
     { q: "Which birds brought Elijah food?", a: ["Ravens", "Doves", "Eagles"], ok: 0 },
     { q: "What did the ravens bring?", a: ["Fish and fruit", "Honey and milk", "Bread and meat"], ok: 2 },
   ],
+  easter: [
+    { q: "What did Jesus ride into Jerusalem?", a: ["A horse", "A donkey", "A camel"], ok: 1 },
+    { q: "What did the angel say about Jesus?", a: ["“He is risen!”", "“He is sleeping.”", "“He went home.”"], ok: 0 },
+    { q: "What was in front of the tomb?", a: ["A gate", "A tree", "A huge stone"], ok: 2 },
+  ],
+  midwives: [
+    { q: "What were the brave midwives called?", a: ["Ruth and Naomi", "Shiphrah and Puah", "Mary and Martha"], ok: 1 },
+    { q: "Who did the midwives respect more than the king?", a: ["God", "The soldiers", "Their neighbours"], ok: 0 },
+    { q: "What did God give the midwives?", a: ["Gold", "A palace", "Families of their own"], ok: 2 },
+  ],
+  rhoda: [
+    { q: "Who opened the prison gate for Peter?", a: ["A soldier", "An angel", "King Herod"], ok: 1 },
+    { q: "What did Rhoda forget to do?", a: ["Open the door", "Say thank you", "Light the lamp"], ok: 0 },
+    { q: "What were Peter’s friends doing?", a: ["Sleeping", "Eating", "Praying"], ok: 2 },
+  ],
+  eutychus: [
+    { q: "Where was Eutychus sitting?", a: ["On the roof", "In the window", "By the door"], ok: 1 },
+    { q: "Who hugged Eutychus and said he was alive?", a: ["Paul", "Peter", "Moses"], ok: 0 },
+    { q: "Until when did they talk?", a: ["Lunchtime", "Midnight only", "The sun came up"], ok: 2 },
+  ],
 };
