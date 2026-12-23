@@ -13,13 +13,13 @@
       "purpose": "any"
     },
     {
-      "src": "/icons/kings-512.png",
+      "src": "/icons/kings-v2-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/kings-maskable-512.png",
+      "src": "/icons/kings-v2-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -19,6 +19,7 @@ import {
   Heart,
   Lightbulb,
   Lock,
+  Map as MapIcon,
   Medal,
   Shield,
   ShoppingBag,
@@ -58,6 +59,7 @@ import { Certificate, Duel, Inbox, InstallButton } from "@/components/quiz/QuizA
 import { FUN_GAMES, gameAccess, passMark, passedLands } from "@/lib/quiz/unlocks";
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
 import { APP } from "@/lib/app";
+import { KqStories } from "@/components/kings/Stories";
 
 const OPEN_FLAGS: PublicFlags = {
   maintenance: false,
@@ -77,7 +79,7 @@ function cx(...parts: Array<string | false | null | undefined>) {
 }
 
 type Land = (typeof lands)[number];
-type HomeTab = "journey" | "challenge" | "games" | "more";
+type HomeTab = "journey" | "stories" | "challenge" | "games" | "more";
 
 /** Bible sections grouped for the journey. */
 const GROUPS: { id: string; title: string; note: string; ids: string[] }[] = [
@@ -295,24 +297,22 @@ function KqGate({ onEnter, leaving }: { onEnter: () => void; leaving: boolean })
   }, [onEnter]);
   return (
     <button type="button" className={cx("kq-gate", leaving && "is-leaving")} onClick={onEnter} aria-label="Tap to begin King's Bible Quest">
-      <span className="kq-gate-art" aria-hidden>
-        <Painting id="creation" eager width={1280} />
+      <span className="kq-gate-sky" aria-hidden>
+        {Array.from({ length: 40 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 53) % 100}%`, top: `${(i * 29) % 62}%`, animationDelay: `${(i % 9) * 0.35}s` }} />
+        ))}
+        <span className="kq-gate-dune" />
+        <span className="kq-gate-dune is-back" />
       </span>
-      <span className="kq-gate-veil" aria-hidden />
       <span className="kq-gate-card">
-        <img src={APP.mark} alt="" className="kq-gate-logo" />
-        <span className="kq-gate-title">
-          <small>King's</small>
-          Bible Quest
-        </span>
-        <span className="kq-gate-rule" aria-hidden />
+        <img src={APP.mark} alt="King's Bible Quest" className="kq-gate-logo" />
         <span className="kq-gate-verse">
           “Thy word is a lamp unto my feet, and a light unto my path.”
           <em>Psalm 119:105</em>
         </span>
         <span className="kq-gate-tap">Tap to begin</span>
       </span>
-      <span className="kq-gate-credit">A PromiseVisuals app · Painting: Aivazovsky, “Chaos”, 1841</span>
+      <span className="kq-gate-credit">A PromiseVisuals app</span>
     </button>
   );
 }
@@ -513,6 +513,7 @@ function KqHome({ tab, flags, onTab, onHelp }: { tab: HomeTab; flags: PublicFlag
   return (
     <div className="kq-home">
       {tab === "journey" && <KqJourney />}
+      {tab === "stories" && <KqStories onQuiz={() => onTab("journey")} />}
       {tab === "challenge" && <KqChallenges flags={flags} />}
       {tab === "games" && <KqGames />}
       {tab === "more" && <KqMore onTab={onTab} onHelp={onHelp} />}
@@ -1026,7 +1027,8 @@ function KqGames() {
 
 function KqNav({ tab, onTab }: { tab: HomeTab; onTab: (t: HomeTab) => void }) {
   const items: { id: HomeTab; label: string; icon: LucideIcon }[] = [
-    { id: "journey", label: "Journey", icon: BookOpenText },
+    { id: "journey", label: "Journey", icon: MapIcon },
+    { id: "stories", label: "Stories", icon: BookOpenText },
     { id: "challenge", label: "Challenges", icon: Trophy },
     { id: "games", label: "Games", icon: Gamepad2 },
     { id: "more", label: "Me", icon: Users },
