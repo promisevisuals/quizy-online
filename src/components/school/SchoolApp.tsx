@@ -11,6 +11,7 @@ import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/qui
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { LearnMore } from "@/components/school/LearnMore";
 import { LanguageButton } from "@/components/school/LanguagePicker";
+import { LegalLink } from "@/components/LegalNotice";
 import { dateLocale, initLang, useLang } from "@/lib/school/i18n";
 import { HeroArt, Photo, SubjectArt, SUBJECT_PHOTO, photoUrl, type PhotoName } from "@/components/school/Art";
 import { SkillTrack } from "@/components/skills/SkillTrack";
@@ -753,6 +754,7 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
         </div>
         <div className="sx-nav-share">
           <ShareQuizyButton />
+          <LegalLink className="sx-nav-legal" />
         </div>
       </nav>
     </>

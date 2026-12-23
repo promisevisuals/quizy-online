@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { LegalLink } from "@/components/LegalNotice";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -216,6 +217,7 @@ export function QuizApp() {
             )}
           </div>
           {screen !== "play" && <PvCredit className="app-footer-credit" />}
+          {screen !== "play" && <LegalLink className="app-footer-legal" />}
         </div>
       )}
       {gate && <TrailGate onEnter={() => setGate(null)} />}

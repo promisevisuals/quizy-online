@@ -60,6 +60,7 @@ import { FUN_GAMES, gameAccess, passMark, passedLands } from "@/lib/quiz/unlocks
 import { WHATSAPP_LINK } from "@/lib/quiz/contact";
 import { APP } from "@/lib/app";
 import { KqStories } from "@/components/kings/Stories";
+import { LegalLink } from "@/components/LegalNotice";
 
 const OPEN_FLAGS: PublicFlags = {
   maintenance: false,
@@ -373,9 +374,12 @@ function KqHeader({ onHelp }: { onHelp: () => void }) {
 
 function KqFooter() {
   return (
-    <p className="kq-footer">
-      A <b>PromiseVisuals</b> app · Scripture quotes from the King James Version
-    </p>
+    <div className="kq-footer">
+      <p>
+        A <b>PromiseVisuals</b> app · Scripture quotes from the King James Version
+      </p>
+      <LegalLink />
+    </div>
   );
 }
 
