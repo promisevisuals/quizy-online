@@ -10,7 +10,7 @@ import { BedtimeStories, Certificates, Handwriting, OfflineNote, TimesTables, We
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { LearnMore } from "@/components/school/LearnMore";
-import { Fx, HeroArt, SubjectArt } from "@/components/school/Art";
+import { HeroArt, Photo, SubjectArt, SUBJECT_PHOTO, photoUrl, type PhotoName } from "@/components/school/Art";
 import { SkillTrack } from "@/components/skills/SkillTrack";
 import { SPEAK } from "@/lib/skills/speak";
 import { CHARM } from "@/lib/skills/charm";
@@ -74,6 +74,18 @@ type View =
   | { k: "time" }
   | { k: "speak" }
   | { k: "charm" };
+
+/** Each screen gets its own real photo, faded in behind the top of the page. */
+const SCREEN_PHOTO: Partial<Record<View["k"], PhotoName>> = {
+  stories: "stars", trace: "pencils", sayit: "mic", speak: "mic", charm: "books", stickers: "trophies", tables: "abacus",
+  play: "pencils", wonders: "globe", classes: "books", children: "pencils", parents: "seedlings", settings: "globe", time: "trophies",
+};
+function screenStyle(v: View): CSSProperties | undefined {
+  if (v.k === "home") return undefined;
+  const n = "s" in v && v.s ? SUBJECT_PHOTO[v.s] : SCREEN_PHOTO[v.k];
+  return n ? ({ "--scr-photo": `url("${photoUrl(n)}")` } as CSSProperties) : undefined;
+}
+
 
 const NO_WORDS: Record<string, 1> = {};
 type Missed = { q: string; show?: string; picked: string; right: string; exp?: string };
@@ -170,7 +182,7 @@ function InstallBanner({ always = false }: { always?: boolean }) {
   };
   return (
     <div className="sh-install" role="region" aria-label="Install School at Home">
-      <img src="/icons/school-brand-v2-192.png" alt="" width={52} height={52} />
+      <img src="/icons/school-brand-v3-192.png" alt="" width={52} height={52} />
       <div className="sh-install-text">
         <b>Add School at Home to your phone</b>
         {iosHelp ? (
@@ -411,7 +423,7 @@ export function SchoolApp() {
   return shell(
     <div className={withNav ? "sx-app" : ""}>
       {withNav && <SideNav view={view} go={go} open={menu} onClose={() => setMenu(false)} onHelp={() => setHelp(true)} />}
-      <div className={`sh-page${view.k === "home" ? " sx-page" : ""}`}>
+      <div className={`sh-page${view.k === "home" ? " sx-page" : ""}`} data-screen={view.k} style={screenStyle(view)}>
         <OfflineNote />
         <TimeLeftNote />
         {flags.announcement && view.k === "home" && <p className="sh-announce">{flags.announcement}</p>}
@@ -491,7 +503,7 @@ function TopBar({ title, onBack, children }: { title?: string; onBack?: () => vo
           <ArrowLeft className="size-5" aria-hidden />
         </button>
       ) : (
-        <img className="sh-logo" src="/icons/school-brand-v2-192.png" alt="" width={192} height={192} />
+        <img className="sh-logo" src="/icons/school-brand-v3-192.png" alt="" width={192} height={192} />
       )}
       <p className="sh-top-title">{title ?? "School at Home"}</p>
       {children}
@@ -674,7 +686,7 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
       {open && <button type="button" className="sx-scrim" aria-label="Close menu" onClick={onClose} />}
       <nav className={`sx-nav${open ? " is-open" : ""}`} aria-label="Menu">
         <div className="sx-brand">
-          <img src="/icons/school-brand-v2-192.png" alt="" width={192} height={192} />
+          <img src="/icons/school-brand-v3-192.png" alt="" width={192} height={192} />
           <b>
             School at <span>Home</span>
           </b>
@@ -768,9 +780,9 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
   const pct = Math.round((termGot / Math.max(1, termWeeks.length)) * 100);
   const openToday = () => go({ k: "lesson", s: today.s.id, t: today.t, i: today.i });
   const goals = [
-    { t: "Finish a lesson", sub: today.w.t, ok: done >= 1, icon: <Fx n="books" />, act: openToday },
-    { t: "Practise Say it right", sub: "Say five words out loud", ok: isToday(saidDay), icon: <Fx n="mic" />, act: () => go({ k: "sayit" }) },
-    { t: `Finish ${DAILY_GOAL} lessons`, sub: `${Math.min(done, DAILY_GOAL)} of ${DAILY_GOAL} lessons today`, ok: done >= DAILY_GOAL, icon: <Fx n="target" />, act: () => go({ k: "subject", s: today.s.id, t: today.t }) },
+    { t: "Finish a lesson", sub: today.w.t, ok: done >= 1, icon: <Photo n="books" size={96} />, act: openToday },
+    { t: "Practise Say it right", sub: "Say five words out loud", ok: isToday(saidDay), icon: <Photo n="mic" size={96} />, act: () => go({ k: "sayit" }) },
+    { t: `Finish ${DAILY_GOAL} lessons`, sub: `${Math.min(done, DAILY_GOAL)} of ${DAILY_GOAL} lessons today`, ok: done >= DAILY_GOAL, icon: <Photo n="pencils" size={96} />, act: () => go({ k: "subject", s: today.s.id, t: today.t }) },
   ];
   const goalsDone = goals.filter((g) => g.ok).length;
   const now = new Date();
@@ -790,7 +802,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           <Menu aria-hidden />
         </button>
         <span className="sx-top-brand">
-          <img src="/icons/school-brand-v2-192.png" alt="" width={192} height={192} />
+          <img src="/icons/school-brand-v3-192.png" alt="" width={192} height={192} />
           <b>
             School at <span>Home</span>
           </b>
@@ -838,19 +850,19 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
               <div>
                 <dt>Stars</dt>
                 <dd>
-                  <Fx n="star" /> {totalStars(stars)}
+                  <Star className="sx-stat-star" aria-hidden /> {totalStars(stars)}
                 </dd>
               </div>
               <div>
                 <dt>Tickets</dt>
                 <dd>
-                  <Fx n="ticket" /> {tickets}
+                  <Ticket aria-hidden /> {tickets}
                 </dd>
               </div>
               <div>
                 <dt>Lessons</dt>
                 <dd>
-                  <Fx n="medal" /> {finished}
+                  <Check aria-hidden /> {finished}
                 </dd>
               </div>
             </dl>
@@ -950,7 +962,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           </div>
           <div className="sx-jour-now">
             <span className="sx-jour-badge" aria-hidden>
-              <Fx n="trophy" />
+              <Photo n="trophies" size={120} />
             </span>
             <span>
               <small>Level {jl + 1}</small>
@@ -1831,7 +1843,7 @@ function SchoolGate({ ready, onEnter }: { ready: boolean; onEnter: () => void })
   }, [onEnter, ready]);
   useEffect(() => {
     if (!ready) return;
-    const wait = Math.max(0, 3550 - (Date.now() - (mountedAt.current ?? Date.now())));
+    const wait = Math.max(0, 2900 - (Date.now() - (mountedAt.current ?? Date.now())));
     let leaveTimer: number | undefined;
     const completeTimer = window.setTimeout(() => {
       setComplete(true);
@@ -1849,15 +1861,24 @@ function SchoolGate({ ready, onEnter }: { ready: boolean; onEnter: () => void })
   }, [leave, ready]);
   return (
     <button type="button" className={`sh-gate${complete ? " is-ready" : ""}${leaving ? " is-leaving" : ""}`} onClick={leave} aria-label={ready ? "School at Home is ready. Tap to enter" : "School at Home is loading"}>
-      <span className="sh-gate-art" aria-hidden="true">
-        <img src="/art/school/school-splash-v3.gif" alt="" width={430} height={720} />
-        <span className="sh-gate-motto">
+      <span className="sg-sky" aria-hidden="true">
+        <span className="sg-sun" />
+        <span className="sg-cloud sg-c1" />
+        <span className="sg-cloud sg-c2" />
+        <span className="sg-hill" />
+      </span>
+      <span className="sg-main" aria-hidden="true">
+        <img className="sg-logo" src="/icons/school-brand-v3-512.png" alt="" width={512} height={512} />
+        <span className="sg-name">
+          <i>School</i> <i>at</i> <i>Home</i>
+        </span>
+        <span className="sg-motto">
           <b>Education is power</b>
           <small>Learn today, shine tomorrow</small>
         </span>
-        <span className="sh-gate-credit-tiny">A product of Promise Visuals</span>
-        <span className="sh-gate-progress-track"><span className="sh-gate-progress-fill" /></span>
+        <span className="sg-bar"><span className="sh-gate-progress-fill" /></span>
       </span>
+      <span className="sg-credit" aria-hidden="true">A product of Promise Visuals</span>
     </button>
   );
 }
