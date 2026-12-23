@@ -1,14 +1,37 @@
 /** King's Bible Quest: the Bible Stories shelf, the page-by-page reader and the end-of-story celebration. */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, ChevronLeft, ChevronRight, RotateCcw, Square, Volume2, X } from "lucide-react";
 import { STORIES, markStoryRead, storiesRead, storyArt, type Story } from "@/lib/kings-stories";
+import { STORY_QUIZ } from "@/lib/kings-story-quiz";
+
+const QKEY = "kq-story-quiz";
+function quizBest(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(QKEY) || "{}") as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+function saveQuizBest(id: string, score: number) {
+  try {
+    const all = quizBest();
+    if (score > (all[id] ?? -1)) all[id] = score;
+    localStorage.setItem(QKEY, JSON.stringify(all));
+  } catch {
+    /* private mode */
+  }
+}
 import { speak, stopSpeak } from "@/lib/quiz/logic";
 
 export function KqStories({ onQuiz }: { onQuiz: () => void }) {
   const [open, setOpen] = useState<Story | null>(null);
   const [read, setRead] = useState<Record<string, number>>({});
-  useEffect(() => setRead(storiesRead()), [open]);
+  const [best, setBest] = useState<Record<string, number>>({});
+  useEffect(() => {
+    setRead(storiesRead());
+    setBest(quizBest());
+  }, [open]);
   return (
     <section className="ks-shelf">
       <header className="ks-shelf-head">
@@ -32,13 +55,20 @@ export function KqStories({ onQuiz }: { onQuiz: () => void }) {
                   <BookOpen aria-hidden /> {s.pages.length} pages
                 </span>
                 <span>Ages {s.ages}</span>
+                {best[s.id] != null && (
+                  <span className="ks-card-stars" aria-label={`Quiz: ${best[s.id]} of 3`}>
+                    {[0, 1, 2].map((i) => (
+                      <b key={i} className={i < best[s.id]! ? "is-on" : ""}>★</b>
+                    ))}
+                  </span>
+                )}
               </span>
             </span>
           </button>
         ))}
         <div className="ks-soon">
           <b>More stories are on the way</b>
-          <small>Ruth and Naomi, the Good Samaritan, Zacchaeus, the first Easter, and more rare finds like Elijah and the ravens.</small>
+          <small>The first Easter, plus more rare finds like the brave midwives Shiphrah and Puah, Rhoda at the door, and Eutychus who fell asleep.</small>
         </div>
       </div>
       {open &&
@@ -60,6 +90,7 @@ export function KqStories({ onQuiz }: { onQuiz: () => void }) {
 function Reader({ story, onClose, onQuiz }: { story: Story; onClose: () => void; onQuiz: () => void }) {
   const [page, setPage] = useState(0); // pages.length = the celebration
   const [talking, setTalking] = useState(false);
+  const [quiz, setQuiz] = useState(false);
   const total = story.pages.length;
   const done = page >= total;
   const touch = useRef<number | null>(null);
@@ -68,6 +99,7 @@ function Reader({ story, onClose, onQuiz }: { story: Story; onClose: () => void;
     (to: number) => {
       stopSpeak();
       setTalking(false);
+      setQuiz(false);
       const next = Math.max(0, Math.min(total, to));
       if (next === total && page < total) markStoryRead(story.id);
       setPage(next);
@@ -138,7 +170,9 @@ function Reader({ story, onClose, onQuiz }: { story: Story; onClose: () => void;
         </span>
       </div>
 
-      {!done && p ? (
+      {quiz && STORY_QUIZ[story.id] ? (
+        <StoryQuiz story={story} onAgain={() => go(0)} onClose={onClose} />
+      ) : !done && p ? (
         <div key={page} className="ks-page">
           <div className="ks-art">
             <img src={storyArt(story.id, page + 1)} alt="" width={1200} height={900} />
@@ -186,10 +220,115 @@ function Reader({ story, onClose, onQuiz }: { story: Story; onClose: () => void;
             <button type="button" className="ks-btn ks-btn-gold" onClick={() => go(0)}>
               <RotateCcw aria-hidden /> Read again
             </button>
-            <button type="button" className="ks-btn" onClick={onQuiz}>
-              Answer questions on it
-            </button>
+            {STORY_QUIZ[story.id] ? (
+              <button type="button" className="ks-btn" onClick={() => setQuiz(true)}>
+                Answer 3 questions
+              </button>
+            ) : (
+              <button type="button" className="ks-btn" onClick={onQuiz}>
+                Answer questions on it
+              </button>
+            )}
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function shuffled<T>(list: T[]): { item: T; i: number }[] {
+  const out = list.map((item, i) => ({ item, i }));
+  for (let k = out.length - 1; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1));
+    [out[k], out[j]] = [out[j]!, out[k]!];
+  }
+  return out;
+}
+
+function StoryQuiz({ story, onAgain, onClose }: { story: Story; onAgain: () => void; onClose: () => void }) {
+  const qs = STORY_QUIZ[story.id]!;
+  const [n, setN] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [round, setRound] = useState(0);
+  const order = useMemo(() => qs.map((q) => shuffled(q.a)), [qs, round]);
+  const finished = n >= qs.length;
+  useEffect(() => {
+    if (finished) saveQuizBest(story.id, score);
+  }, [finished, score, story.id]);
+  if (finished) {
+    return (
+      <div className="ks-end ks-quiz-end">
+        <span className="ks-quiz-stars" aria-label={`${score} of ${qs.length} stars`}>
+          {qs.map((_, i) => (
+            <b key={i} className={i < score ? "is-on" : ""} style={{ animationDelay: `${0.15 + i * 0.2}s` }}>★</b>
+          ))}
+        </span>
+        <h2>{score === qs.length ? "Perfect!" : score > 0 ? "Well done!" : "Good try!"}</h2>
+        <p>
+          You got {score} out of {qs.length} right.
+        </p>
+        <div className="ks-end-btns">
+          <button
+            type="button"
+            className="ks-btn ks-btn-gold"
+            onClick={() => {
+              setN(0);
+              setScore(0);
+              setPicked(null);
+              setRound((r) => r + 1);
+            }}
+          >
+            <RotateCcw aria-hidden /> Try again
+          </button>
+          <button type="button" className="ks-btn" onClick={onAgain}>
+            Read the story again
+          </button>
+          <button type="button" className="ks-btn" onClick={onClose}>
+            More stories
+          </button>
+        </div>
+      </div>
+    );
+  }
+  const q = qs[n]!;
+  const right = picked != null && picked === q.ok;
+  return (
+    <div className="ks-quiz" key={`${round}-${n}`}>
+      <span className="ks-quiz-count">
+        Question {n + 1} of {qs.length}
+      </span>
+      <h2>{q.q}</h2>
+      <div className="ks-quiz-opts">
+        {order[n]!.map(({ item, i }) => (
+          <button
+            key={i}
+            type="button"
+            disabled={picked != null}
+            className={picked == null ? "" : i === q.ok ? "is-right" : i === picked ? "is-wrong" : "is-dim"}
+            onClick={() => {
+              setPicked(i);
+              if (i === q.ok) setScore((v) => v + 1);
+            }}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+      {picked != null && (
+        <div className={`ks-quiz-feedback ${right ? "is-right" : "is-wrong"}`}>
+          <b>{right ? "That’s right!" : "Not quite."}</b>
+          {!right && <span>The answer is: {q.a[q.ok]}</span>}
+          <button
+            type="button"
+            className="ks-btn ks-btn-gold"
+            onClick={() => {
+              setPicked(null);
+              setN((v) => v + 1);
+            }}
+          >
+            {n + 1 < qs.length ? "Next question" : "See my stars"}
+          </button>
         </div>
       )}
     </div>
