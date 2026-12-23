@@ -178,6 +178,11 @@ export function renderWebManifest(hostHeader, site = {}) {
       start_url: "/",
       scope: "/",
       display: "standalone",
+      ...(site.description ? { description: site.description } : {}),
+      orientation: site.orientation || "any",
+      ...(Array.isArray(site.categories) && site.categories.length ? { categories: site.categories } : {}),
+      lang: "en",
+      dir: "auto",
       // An app can bring its own icon and colours through src/lib/og/site.json.
       background_color: site.background || "#000000",
       theme_color: site.theme || "#000000",
@@ -212,6 +217,11 @@ export function grokPwaHeadTags(appName = DEFAULT_APP_NAME) {
       '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
     ],
     ["theme-color", '<meta name="theme-color" content="#000000">'],
+    // Start the offline helper as early as possible (the app also registers it after it loads).
+    [
+      "sw-register",
+      "<script>if('serviceWorker' in navigator&&!/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname)){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>",
+    ],
   ];
 }
 

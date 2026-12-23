@@ -27,5 +27,9 @@
   ],
   "shareTitle": "Quizy – a free learning adventure for kids 🇳🇬",
   "description": "Quizzes, spelling games, 900+ amazing 'did you know?' facts in Wonder World, and Curiosity Corner to check any question. For children aged 5–10. Free, no download.",
-  "imageAlt": "Quizy: a smiling child with the Quizy logo and the words Explore, Learn, Play"
+  "imageAlt": "Quizy: a smiling child with the Quizy logo and the words Explore, Learn, Play",
+  "categories": [
+    "education",
+    "games"
+  ]
 }

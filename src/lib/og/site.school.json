@@ -27,5 +27,9 @@
   ],
   "shareTitle": "School at Home – free lessons for every week of the school year 🏠📚",
   "description": "Free weekly lessons in English, Maths, Basic Science and Social Studies, Pre-nursery to Year 5. Plus 900+ Wonder World facts, Curiosity Corner, read-aloud and games. Free, no ads.",
-  "imageAlt": "School at Home: a golden house above an open book on a deep blue icon"
+  "imageAlt": "School at Home: a golden house above an open book on a deep blue icon",
+  "categories": [
+    "education",
+    "kids"
+  ]
 }

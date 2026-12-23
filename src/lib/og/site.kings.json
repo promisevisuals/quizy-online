@@ -27,5 +27,10 @@
   ],
   "shareTitle": "King's Bible Quest – free Bible trivia for kids and grown-ups 👑📖",
   "description": "Bible quizzes with the verse after every answer, nearly 500 Bible Wonders facts for children and grown-ups, Curiosity Corner for Bible questions, and fun games. Free, no ads.",
-  "imageAlt": "King's Bible Quest: a smiling child wearing a gold crown above an open Bible"
+  "imageAlt": "King's Bible Quest: a smiling child wearing a gold crown above an open Bible",
+  "categories": [
+    "education",
+    "kids",
+    "books"
+  ]
 }
