@@ -5246,3 +5246,11 @@ html[data-app="kings"] .kq-nav-btn span { font-size: 0.72rem; white-space: nowra
 .pv-legal a { color: #1a5fd0; text-decoration: underline; }
 .pv-legal-lead { font-weight: 700; }
 .pv-legal-small { margin-top: 1.2rem; font-size: 0.82rem !important; color: #6a6f82; }
+.ks-card-rare { position: absolute; top: 0.7rem; right: 0.7rem; padding: 0.25rem 0.75rem; border-radius: 999px; font-family: var(--ks-title); font-size: 0.95rem; letter-spacing: 0.03em; background: linear-gradient(180deg, #ffe27a, #f0a800); color: #5a2a0a; box-shadow: 0 3px 0 #a86400; }
+.ks-lessons { width: min(100%, 26rem); padding: 0.9rem 1.1rem; border-radius: 1.1rem; background: var(--ks-paper); color: var(--ks-ink); text-align: start; border: 3px solid var(--ks-gold); box-shadow: 0 6px 0 var(--ks-gold-dk); animation: ks-fade 0.5s 0.3s both; }
+.ks-lessons b { font-family: var(--ks-title); font-size: 1.1rem; color: var(--ks-red); letter-spacing: 0.02em; }
+.ks-lessons ul { margin-top: 0.35rem; display: grid; gap: 0.3rem; padding-inline-start: 1.2rem; list-style: none; }
+.ks-lessons li { position: relative; font-family: var(--ks-read); font-size: 1rem; line-height: 1.4; }
+.ks-lessons li::before { content: "★"; position: absolute; left: -1.2rem; color: var(--ks-gold-dk); }
+.ks-end { overflow-y: auto; justify-content: flex-start; padding-top: 1.4rem; }
+.ks-end-art { width: min(70vw, 20rem); flex: none; }

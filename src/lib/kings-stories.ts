@@ -12,6 +12,10 @@ export type Story = {
   cover: number; // which page picture is the cover
   pages: StoryPage[];
   ending: string;
+  /** A little-known story most children have never heard. */
+  rare?: boolean;
+  /** Short lessons shown at the end of the story. */
+  lessons?: string[];
 };
 
 export const STORIES: Story[] = [
@@ -57,6 +61,7 @@ export const STORIES: Story[] = [
       },
     ],
     ending: "Jesus is God\u2019s greatest gift to the whole world. Merry Christmas!",
+    lessons: [`Jesus is God’s greatest gift to us.`, `God keeps His promises, just as the angel said.`, `Like the shepherds, we can tell others the good news.`],
   },
   {
     id: "creation",
@@ -75,6 +80,7 @@ export const STORIES: Story[] = [
       { text: "On the seventh day, God\u2019s work was finished, so He rested. He blessed the seventh day and made it special.", ref: "Genesis 2:1\u20133" },
     ],
     ending: "God made everything, and He made you too. You are fearfully and wonderfully made!",
+    lessons: [`God made everything, and it was very good.`, `You are made by God, and He loves you.`, `We should take care of God’s world and His animals.`],
   },
   {
     id: "noah",
@@ -93,6 +99,7 @@ export const STORIES: Story[] = [
       { text: "Then God put a beautiful rainbow in the sky. \u201cThis is My promise,\u201d said God. \u201cI will never again flood the whole earth.\u201d", ref: "Genesis 9:12\u201317" },
     ],
     ending: "God always keeps His promises. Every time you see a rainbow, remember His promise!",
+    lessons: [`Obey God, even when others laugh or don’t understand.`, `God keeps us safe through hard times.`, `God always keeps His promises.`],
   },
   {
     id: "david",
@@ -110,6 +117,7 @@ export const STORIES: Story[] = [
       { text: "Down fell Goliath with a great crash! The people of Israel cheered, and everyone knew that the Lord had won the battle.", ref: "1 Samuel 17:49–52" },
     ],
     ending: `With God on your side, you can be brave, even when a problem looks giant-sized!`,
+    lessons: [`Trust God when problems look giant-sized.`, `God can use children to do great things.`, `Courage comes from knowing God is with you.`],
   },
   {
     id: "jonah",
@@ -127,6 +135,7 @@ export const STORIES: Story[] = [
       { text: "Jonah told the people of Nineveh God’s message. They were sorry for the wrong things they had done, and turned to God. And God forgave them.", ref: "Jonah 3:4–10" },
     ],
     ending: `God loves everyone, and He gives second chances.`,
+    lessons: [`Running away from God never works.`, `Saying sorry to God brings a fresh start.`, `God loves everyone, even people we find hard to love.`],
   },
   {
     id: "joseph",
@@ -144,6 +153,7 @@ export const STORIES: Story[] = [
       { text: "When the hungry years came, Joseph’s brothers travelled to Egypt to buy food. Joseph forgave them and hugged them. “God turned it into good,” he said.", ref: "Genesis 45:1–15; 50:20" },
     ],
     ending: `God can turn bad things into good. And forgiving others is a beautiful gift.`,
+    lessons: [`God is with us even when life is unfair.`, `Jealousy hurts families.`, `Forgiving others is a beautiful gift.`],
   },
   {
     id: "daniel",
@@ -161,6 +171,7 @@ export const STORIES: Story[] = [
       { text: "Early in the morning, the king hurried to the den. “Daniel, has your God saved you?” Daniel answered, “Yes! God sent His angel.” The king was overjoyed, and told everyone to honour Daniel’s God.", ref: "Daniel 6:19–27" },
     ],
     ending: `Daniel stayed faithful to God, and God kept him safe.`,
+    lessons: [`Keep praying, even when it’s hard.`, `Stay faithful to God, even if others don’t.`, `God can protect us in scary places.`],
   },
   {
     id: "moses",
@@ -178,6 +189,7 @@ export const STORIES: Story[] = [
       { text: `On the other side, the people praised God. Moses’ sister Miriam took her tambourine, and everyone sang and danced. “Sing to the Lord, for He has done great things!”`, ref: "Exodus 15:1, 20–21" },
     ],
     ending: `When the way looks blocked, God can make a way.`,
+    lessons: [`When the way looks blocked, God can make a way.`, `Don’t be afraid; God fights for His people.`, `Always thank and praise God for what He does.`],
   },
   {
     id: "esther",
@@ -195,6 +207,7 @@ export const STORIES: Story[] = [
       { text: `Esther bravely told the king about Haman’s wicked plan. The king stopped it, and Esther’s people were saved. Everyone celebrated with great joy!`, ref: "Esther 7:3–6; 8:15–17" },
     ],
     ending: `Like Esther, God can use you to do brave and good things.`,
+    lessons: [`God puts us where we are for a reason.`, `Pray before big decisions.`, `Speak up bravely for what is right.`],
   },
   {
     id: "storm",
@@ -212,6 +225,7 @@ export const STORIES: Story[] = [
       { text: `The disciples were amazed. “Who is this?” they asked each other. “Even the wind and the waves obey Him!”`, ref: "Mark 4:40–41" },
     ],
     ending: `When you feel afraid, remember that Jesus is with you. He is stronger than any storm.`,
+    lessons: [`Jesus is with us in every storm.`, `Jesus is stronger than anything we fear.`, `We can talk to Jesus when we are afraid.`],
   },
   {
     id: "sheep",
@@ -229,6 +243,82 @@ export const STORIES: Story[] = [
       { text: `He called his friends and neighbours together and said, “Celebrate with me! I have found my lost sheep!” Jesus said that heaven is full of joy like that when one person comes back to God.`, ref: "Luke 15:6–7" },
     ],
     ending: `You are precious to God. He loves you and will always come looking for you.`,
+    lessons: [`Every single person matters to God.`, `God never gives up on us.`, `Heaven celebrates when someone comes back to God.`],
+  },
+  {
+    id: "jericho",
+    title: "The Walls of Jericho",
+    tagline: "God’s people march, shout, and the walls come tumbling down.",
+    theme: "Obedience",
+    ages: "3+",
+    cover: 6,
+    pages: [
+      { text: `After Moses, God chose Joshua to lead His people into the land He had promised them. But in the way stood Jericho, a city with huge, strong walls.`, ref: "Joshua 1:1–2; 6:1" },
+      { text: `God gave Joshua a very unusual plan. “March around the city once a day for six days. Let the priests carry the ark and blow trumpets made from rams’ horns.”`, ref: "Joshua 6:2–4" },
+      { text: `So every day, the priests blew their horns and carried the golden ark, and all the people marched quietly around the city walls. Then they went back to camp.`, ref: "Joshua 6:8–14" },
+      { text: `On the seventh day, they got up early and marched around the city not once, but seven times!`, ref: "Joshua 6:15" },
+      { text: `Then the priests blew a long blast on their horns, and Joshua said, “Shout! For the Lord has given you the city!” And all the people gave a mighty shout!`, ref: "Joshua 6:16, 20" },
+      { text: `And the great walls of Jericho came tumbling down flat! God’s people had trusted His plan, and God did what no army could do.`, ref: "Joshua 6:20" },
+    ],
+    ending: `God’s plans may seem strange, but they always work.`,
+    lessons: [`Obey God, even when His plan seems unusual.`, `Be patient; God’s timing is perfect.`, `God can do what we could never do on our own.`],
+  },
+  {
+    id: "donkey",
+    title: "The Donkey Who Talked",
+    tagline: "A donkey sees an angel that her master cannot see.",
+    theme: "Listening to God",
+    ages: "3+",
+    cover: 5,
+    rare: true,
+    pages: [
+      { text: `A king named Balak wanted a man called Balaam to put a curse on God’s people. Balaam saddled his donkey and set off to see the king, even though God was not pleased.`, ref: "Numbers 22:4–22" },
+      { text: `On the road, an angel of the Lord stood in the way, shining bright. Balaam could not see him, but his donkey could! So she turned off the road into a field.`, ref: "Numbers 22:22–23" },
+      { text: `Next, the path went between two vineyard walls. When the donkey saw the angel again, she squeezed against the wall and squashed Balaam’s foot. Ouch!`, ref: "Numbers 22:24–25" },
+      { text: `Then the path became so narrow there was nowhere to turn. When the donkey saw the angel, she lay down right there in the road. Balaam was very angry and hit her with his stick.`, ref: "Numbers 22:26–27" },
+      { text: `Then God made the donkey talk! “What have I done to you, that you hit me three times?” she asked. Balaam was so surprised, he answered her back!`, ref: "Numbers 22:28–30" },
+      { text: `Then God opened Balaam’s eyes, and he saw the angel too. Balaam was sorry. And instead of a curse, he spoke words of blessing over God’s people.`, ref: "Numbers 22:31–35; 23:11–12" },
+    ],
+    ending: `God can use anything, even a donkey, to help us listen to Him.`,
+    lessons: [`When God says stop, listen and stop.`, `Be kind to animals; God cares for them.`, `God can turn a curse into a blessing.`],
+  },
+  {
+    id: "axe",
+    title: "The Axe Head That Floated",
+    tagline: "A borrowed axe head is lost in the river, and God cares.",
+    theme: "God cares",
+    ages: "3+",
+    cover: 5,
+    rare: true,
+    pages: [
+      { text: `The prophet Elisha had a group of students who learned about God together. One day they said, “Our meeting place is too small. Let’s go to the Jordan River and build a bigger one.”`, ref: "2 Kings 6:1–2" },
+      { text: `So they went down to the river and began chopping down trees. Elisha went with them.`, ref: "2 Kings 6:3–4" },
+      { text: `As one man was chopping, the iron axe head flew off the handle and fell into the river with a SPLASH!`, ref: "2 Kings 6:5" },
+      { text: `“Oh no, master!” he cried. “It was borrowed!” In those days, iron tools were very precious and hard to replace.`, ref: "2 Kings 6:5" },
+      { text: `Elisha asked, “Where did it fall?” The man showed him the place. Elisha cut a stick and threw it into the water, and the heavy iron axe head floated up to the top!`, ref: "2 Kings 6:6" },
+      { text: `“Pick it up,” said Elisha. So the man reached out his hand and took it. Now he could give back what he had borrowed!`, ref: "2 Kings 6:7" },
+    ],
+    ending: `No problem is too small for God to care about.`,
+    lessons: [`God cares about small problems, not only big ones.`, `Take good care of things you borrow.`, `Be honest and ask for help when something goes wrong.`],
+  },
+  {
+    id: "naaman",
+    title: "Naaman and the Little Servant Girl",
+    tagline: "A brave girl’s words lead a great commander to God.",
+    theme: "Kindness",
+    ages: "3+",
+    cover: 6,
+    rare: true,
+    pages: [
+      { text: `Naaman was the great commander of the army of Aram. He was brave and important, but he had a skin disease called leprosy, and no one could make him well.`, ref: "2 Kings 5:1" },
+      { text: `In Naaman’s house there was a little servant girl who had been taken from Israel. She said kindly to Naaman’s wife, “If only my master would go to the prophet in Israel! He would heal him.”`, ref: "2 Kings 5:2–3" },
+      { text: `So Naaman travelled to Israel with horses, chariots and gifts, and stopped at the house of the prophet Elisha. Elisha sent out a messenger: “Go and wash seven times in the Jordan River.”`, ref: "2 Kings 5:9–10" },
+      { text: `Naaman was angry. “The rivers back home are better than this muddy river!” But his servants said, “If the prophet had asked you to do something hard, wouldn’t you have done it? Just go and wash!”`, ref: "2 Kings 5:11–13" },
+      { text: `So Naaman went down into the Jordan River and dipped himself under the water: one, two, three, four, five, six… seven times!`, ref: "2 Kings 5:14" },
+      { text: `His skin became clean and new, like a young child’s! Naaman said, “Now I know that there is no God in all the world except in Israel.”`, ref: "2 Kings 5:14–15" },
+    ],
+    ending: `God can use even a child to bring someone to Him.`,
+    lessons: [`Your words can change someone’s life, even if you are young.`, `Be kind, even to people who are hard on you.`, `Obey God, even in simple things; pride gets in the way.`],
   },
 ];
 

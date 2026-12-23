@@ -13,7 +13,7 @@ export function KqStories({ onQuiz }: { onQuiz: () => void }) {
     <section className="ks-shelf">
       <header className="ks-shelf-head">
         <h1>Bible Stories</h1>
-        <p>Every hero. Every adventure. Read along, or tap “Read to me”.</p>
+        <p>Every hero. Every adventure, including rare stories most people have never heard. Read along, or tap “Read to me”.</p>
       </header>
       <div className="ks-cards">
         {STORIES.map((s) => (
@@ -21,6 +21,7 @@ export function KqStories({ onQuiz }: { onQuiz: () => void }) {
             <span className="ks-card-art">
               <img src={storyArt(s.id, s.cover)} alt="" width={1200} height={900} />
               {read[s.id] ? <span className="ks-card-done">Read {read[s.id] === 1 ? "once" : `${read[s.id]} times`}</span> : <span className="ks-card-new">New</span>}
+              {s.rare && <span className="ks-card-rare">Rare find</span>}
             </span>
             <span className="ks-card-body">
               <b>{s.title}</b>
@@ -37,7 +38,7 @@ export function KqStories({ onQuiz }: { onQuiz: () => void }) {
         ))}
         <div className="ks-soon">
           <b>More stories are on the way</b>
-          <small>The walls of Jericho, Ruth and Naomi, the Good Samaritan, Zacchaeus, the first Easter, and more.</small>
+          <small>Ruth and Naomi, the Good Samaritan, Zacchaeus, the first Easter, and more rare finds like Elijah and the ravens.</small>
         </div>
       </div>
       {open &&
@@ -171,6 +172,16 @@ function Reader({ story, onClose, onQuiz }: { story: Story; onClose: () => void;
           <img className="ks-end-art" src={storyArt(story.id, story.cover)} alt="" width={1200} height={900} />
           <h2>You finished the story!</h2>
           <p>{story.ending}</p>
+          {story.lessons?.length ? (
+            <div className="ks-lessons">
+              <b>What we learn</b>
+              <ul>
+                {story.lessons.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <div className="ks-end-btns">
             <button type="button" className="ks-btn ks-btn-gold" onClick={() => go(0)}>
               <RotateCcw aria-hidden /> Read again
