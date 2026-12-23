@@ -741,7 +741,7 @@ async function drawCertificate(name: string, level: LevelId, c: Cert) {
   g.textBaseline = "middle";
   for (const [x, y] of [[110, 112], [W - 110, 112], [110, H - 108], [W - 110, H - 108]] as const) g.fillText("★", x, y);
   // Logo
-  const logo = await loadImg("/icons/school-brand-v3-192.png");
+  const logo = await loadImg("/icons/school-brand-v4-192.png");
   if (logo) g.drawImage(logo, W / 2 - 70, 110, 140, 140);
   g.textBaseline = "alphabetic";
   g.fillStyle = "#2c2192";

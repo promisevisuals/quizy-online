@@ -1,0 +1,100 @@
+# en | ha | yo | ig | pcm | fr | ar | es | pt | zh
+# {0} {1} {2} are filled in by the app (numbers or names). Lines starting with # are notes.
+Home|Gida|Ilé|Ụlọ|Home|Accueil|الرئيسية|Inicio|Início|首页
+Lessons|Darussa|Ẹ̀kọ́|Ihe ọmụmụ|Lessons|Leçons|الدروس|Lecciones|Lições|课程
+Did you know?|Ko ka sani?|Ṣé o mọ̀?|Ị ma?|You sabi?|Le savais-tu ?|هل تعلم؟|¿Sabías que…?|Você sabia?|你知道吗？
+Say it right|Faɗe shi daidai|Pè é dáadáa|Kpọọ ya nke ọma|Talk am well|Bien prononcer|انطقها صحيحًا|Dilo bien|Fale certo|读准它
+Times tables|Teburin lissafi|Tábìlì ìsọdipúpọ̀|Tebụl mụbaa|Times table|Tables de multiplication|جدول الضرب|Tablas de multiplicar|Tabuada|乘法表
+Bedtime stories|Labarun kwanciya|Ìtàn alẹ́|Akụkọ ụra|Bedtime story|Histoires du soir|قصص قبل النوم|Cuentos para dormir|Histórias para dormir|睡前故事
+Handwriting|Rubutun hannu|Kíkọ ọwọ́|Ide aka|Handwriting|Écriture|الخط اليدوي|Caligrafía|Caligrafia|写字
+Speak Up Stage|Dandalin Magana|Ìtàgé Ọ̀rọ̀ Sísọ|Ogbo Ikwu Okwu|Speak Up Stage|Scène de la parole|منصة التحدث|Escenario para hablar|Palco da fala|演讲舞台
+Charm School|Makarantar Ladabi|Ilé-ẹ̀kọ́ Ìwà Rere|Ụlọ Akwụkwọ Omume Ọma|Charm School|École des bonnes manières|مدرسة اللباقة|Escuela de modales|Escola de boas maneiras|礼仪学堂
+Play Yard|Filin Wasa|Ibi Ìṣeré|Ama Egwuregwu|Play Yard|Cour de récré|ساحة اللعب|Patio de juegos|Pátio de jogos|游戏乐园
+Achievements|Nasarori|Àṣeyọrí|Ihe m rụzuru|My prize dem|Réussites|الإنجازات|Logros|Conquistas|成就
+My Progress|Cigabana|Ìtẹ̀síwájú mi|Ọganihu m|How I dey go|Mes progrès|تقدّمي|Mi progreso|Meu progresso|我的进步
+Settings|Saituna|Ètò|Ntọala|Settings|Réglages|الإعدادات|Ajustes|Configurações|设置
+Help|Taimako|Ìrànlọ́wọ́|Enyemaka|Help|Aide|مساعدة|Ayuda|Ajuda|帮助
+My tools|Kayan aikina|Irinṣẹ́ mi|Ngwa m|My tools|Mes outils|أدواتي|Mis herramientas|Minhas ferramentas|我的工具
+Calculator|Na'urar lissafi|Ẹ̀rọ ìṣirò|Ihe mgbakọ|Calculator|Calculatrice|الآلة الحاسبة|Calculadora|Calculadora|计算器
+Calendar|Kalanda|Kàlẹ́ńdà|Kalenda|Calendar|Calendrier|التقويم|Calendario|Calendário|日历
+Language|Harshe|Èdè|Asụsụ|Language|Langue|اللغة|Idioma|Idioma|语言
+Choose your language|Zaɓi harshenka|Yan èdè rẹ|Họrọ asụsụ gị|Choose your language|Choisis ta langue|اختر لغتك|Elige tu idioma|Escolha seu idioma|选择你的语言
+Menus and buttons change to your language. Lessons and stories stay in English for now.|Menu da maɓallai za su koma harshenka. Darussa da labarai za su ci gaba da zama da Turanci a yanzu.|Àwọn àkójọ àti bọ́tìnnì yóò yípadà sí èdè rẹ. Ẹ̀kọ́ àti ìtàn yóò wà ní Gẹ̀ẹ́sì fún báyìí ná.|Menu na bọtịnụ ga-agbanwe gaa n'asụsụ gị. Ihe ọmụmụ na akụkọ ga-anọ n'asụsụ Bekee ugbu a.|Menu and button go change to your language. Lessons and stories still dey for English for now.|Les menus et les boutons passent dans ta langue. Les leçons et les histoires restent en anglais pour le moment.|تتغيّر القوائم والأزرار إلى لغتك. تبقى الدروس والقصص بالإنجليزية حاليًا.|Los menús y botones cambian a tu idioma. Las lecciones y los cuentos siguen en inglés por ahora.|Os menus e botões mudam para o seu idioma. As lições e histórias continuam em inglês por enquanto.|菜单和按钮会换成你的语言。课程和故事暂时仍是英文。
+Close|Rufe|Pa á dé|Mechie|Close|Fermer|إغلاق|Cerrar|Fechar|关闭
+Menu|Menu|Àkójọ|Menu|Menu|Menu|القائمة|Menú|Menu|菜单
+Open menu|Buɗe menu|Ṣí àkójọ|Meghee menu|Open menu|Ouvrir le menu|افتح القائمة|Abrir menú|Abrir menu|打开菜单
+Close menu|Rufe menu|Pa àkójọ dé|Mechie menu|Close menu|Fermer le menu|أغلق القائمة|Cerrar menú|Fechar menu|关闭菜单
+Messages|Saƙonni|Àwọn ìfiránṣẹ́|Ozi|Messages|Messages|الرسائل|Mensajes|Mensagens|消息
+No new messages|Babu sabon saƙo|Kò sí ìfiránṣẹ́ tuntun|Enweghị ozi ọhụrụ|No new message|Aucun nouveau message|لا رسائل جديدة|No hay mensajes nuevos|Nenhuma mensagem nova|没有新消息
+Add a child|Ƙara yaro|Fi ọmọ kún un|Tinye nwa|Add pikin|Ajouter un enfant|أضف طفلًا|Añadir un niño|Adicionar uma criança|添加孩子
+Switch child|Canja yaro|Yí ọmọ padà|Gbanwee nwa|Change pikin|Changer d'enfant|بدّل الطفل|Cambiar de niño|Trocar de criança|切换孩子
+Good morning|Ina kwana|Ẹ káàárọ̀|Ụtụtụ ọma|Good morning|Bonjour|صباح الخير|Buenos días|Bom dia|早上好
+Good afternoon|Ina wuni|Ẹ káàsán|Ehihie ọma|Good afternoon|Bon après-midi|مساء الخير|Buenas tardes|Boa tarde|下午好
+Good evening|Barka da yamma|Ẹ kúrọ̀lẹ́|Mgbede ọma|Good evening|Bonsoir|مساء الخير|Buenas noches|Boa noite|晚上好
+friend|aboki|ọ̀rẹ́|enyi|my padi|ami|صديقي|amigo|amigo|朋友
+Friend|Aboki|Ọ̀rẹ́|Enyi|My padi|Ami|صديقي|Amigo|Amigo|朋友
+Ready to learn something new today?|A shirye kake ka koyi sabon abu yau?|Ṣé o ti ṣetán láti kọ́ nǹkan tuntun lónìí?|Ị dị njikere ịmụ ihe ọhụrụ taa?|You ready to learn new thing today?|Prêt à apprendre quelque chose de nouveau aujourd'hui ?|هل أنت مستعد لتتعلّم شيئًا جديدًا اليوم؟|¿Listo para aprender algo nuevo hoy?|Pronto para aprender algo novo hoje?|准备好今天学点新东西了吗？
+You've finished 1 lesson today. Keep going!|Ka gama darasi 1 yau. Ci gaba!|O ti parí ẹ̀kọ́ 1 lónìí. Má ṣe dúró!|Ị gụchaala ihe ọmụmụ 1 taa. Gaa n'ihu!|You don finish 1 lesson today. Carry go!|Tu as terminé 1 leçon aujourd'hui. Continue !|أنهيت درسًا واحدًا اليوم. واصل!|Hoy terminaste 1 lección. ¡Sigue así!|Você terminou 1 lição hoje. Continue!|你今天完成了 1 节课。继续加油！
+You've finished {0} lessons today. Keep going!|Ka gama darussa {0} yau. Ci gaba!|O ti parí ẹ̀kọ́ {0} lónìí. Má ṣe dúró!|Ị gụchaala ihe ọmụmụ {0} taa. Gaa n'ihu!|You don finish {0} lessons today. Carry go!|Tu as terminé {0} leçons aujourd'hui. Continue !|أنهيت {0} دروس اليوم. واصل!|Hoy terminaste {0} lecciones. ¡Sigue así!|Você terminou {0} lições hoje. Continue!|你今天完成了 {0} 节课。继续加油！
+My class|Ajina|Kíláàsì mi|Klas m|My class|Ma classe|صفّي|Mi clase|Minha turma|我的班级
+Change|Canja|Yípadà|Gbanwee|Change am|Changer|تغيير|Cambiar|Trocar|更换
+Stars|Taurari|Ìràwọ̀|Kpakpando|Stars|Étoiles|النجوم|Estrellas|Estrelas|星星
+Tickets|Tikiti|Tíkẹ́ẹ̀tì|Tiketi|Tickets|Tickets|التذاكر|Boletos|Bilhetes|门票
+Today's learning plan|Shirin karatun yau|Ètò ẹ̀kọ́ ti òní|Atụmatụ ọmụmụ nke taa|Today learning plan|Le programme du jour|خطة التعلّم اليوم|Plan de hoy|Plano de hoje|今天的学习计划
+{0} done, {1} to go|{0} an gama, saura {1}|{0} ti parí, {1} kù|E mechaala {0}, {1} fọdụrụ|{0} don finish, {1} remain|{0} fait, encore {1}|أنجزت {0}، وبقي {1}|{0} hechos, faltan {1}|{0} feitos, faltam {1}|已完成 {0} 个，还剩 {1} 个
+All done. Brilliant work today!|An gama duka. Aiki mai kyau yau!|Gbogbo rẹ̀ ti parí. Iṣẹ́ ribiribi lónìí!|Emechaala ha niile. Ọrụ magburu onwe ya taa!|All don finish. You try well well today!|Tout est fait. Super travail aujourd'hui !|أنجزت كل شيء. عمل رائع اليوم!|Todo hecho. ¡Gran trabajo hoy!|Tudo feito. Ótimo trabalho hoje!|全部完成。今天真棒！
+Finish a lesson|Gama darasi ɗaya|Parí ẹ̀kọ́ kan|Gụchaa otu ihe ọmụmụ|Finish one lesson|Termine une leçon|أنهِ درسًا|Termina una lección|Termine uma lição|完成一节课
+Practise Say it right|Gwada Faɗe shi daidai|Ṣe ìdánrawò Pè é dáadáa|Mee omume Kpọọ ya nke ọma|Practise Talk am well|Entraîne-toi à bien prononcer|تدرّب على النطق الصحيح|Practica Dilo bien|Pratique Fale certo|练习读准它
+Say five words out loud|Faɗi kalmomi biyar da ƙarfi|Ka ọ̀rọ̀ márùn-ún sókè|Kpọọ okwu ise n'olu dara ụda|Talk five words loud|Dis cinq mots à voix haute|قل خمس كلمات بصوت عالٍ|Di cinco palabras en voz alta|Fale cinco palavras em voz alta|大声说出五个单词
+Finish {0} lessons|Gama darussa {0}|Parí ẹ̀kọ́ {0}|Gụchaa ihe ọmụmụ {0}|Finish {0} lessons|Termine {0} leçons|أنهِ {0} دروس|Termina {0} lecciones|Termine {0} lições|完成 {0} 节课
+{0} of {1} lessons today|Darussa {0} cikin {1} yau|Ẹ̀kọ́ {0} nínú {1} lónìí|Ihe ọmụmụ {0} n'ime {1} taa|{0} of {1} lessons today|{0} leçons sur {1} aujourd'hui|{0} من {1} دروس اليوم|{0} de {1} lecciones hoy|{0} de {1} lições hoje|今天 {0}/{1} 节课
+(done)|(an gama)|(ó ti parí)|(emechaala)|(e don finish)|(fait)|(تم)|(hecho)|(feito)|（已完成）
+(to do)|(saura)|(ó kù)|(ka fọdụrụ)|(e remain)|(à faire)|(لم يُنجز)|(pendiente)|(a fazer)|（待完成）
+Continue learning|Ci gaba da karatu|Máa bá ẹ̀kọ́ lọ|Gaa n'ihu na ọmụmụ|Continue learning|Continuer à apprendre|تابع التعلّم|Sigue aprendiendo|Continue aprendendo|继续学习
+Continue|Ci gaba|Tẹ̀síwájú|Gaa n'ihu|Continue|Continuer|متابعة|Continuar|Continuar|继续
+Practise|Gwada|Ṣe ìdánrawò|Mee omume|Practise|S'entraîner|تدرّب|Practicar|Praticar|练习
+First term|Zango na farko|Sáà kìíní|Oge mbụ|First term|Premier trimestre|الفصل الأول|Primer trimestre|Primeiro trimestre|第一学期
+Second term|Zango na biyu|Sáà kejì|Oge nke abụọ|Second term|Deuxième trimestre|الفصل الثاني|Segundo trimestre|Segundo trimestre|第二学期
+Third term|Zango na uku|Sáà kẹta|Oge nke atọ|Third term|Troisième trimestre|الفصل الثالث|Tercer trimestre|Terceiro trimestre|第三学期
+first term|zango na farko|sáà kìíní|oge mbụ|first term|premier trimestre|الفصل الأول|primer trimestre|primeiro trimestre|第一学期
+second term|zango na biyu|sáà kejì|oge nke abụọ|second term|deuxième trimestre|الفصل الثاني|segundo trimestre|segundo trimestre|第二学期
+third term|zango na uku|sáà kẹta|oge nke atọ|third term|troisième trimestre|الفصل الثالث|tercer trimestre|terceiro trimestre|第三学期
+{0}, week {1}|{0}, mako na {1}|{0}, ọ̀sẹ̀ {1}|{0}, izu nke {1}|{0}, week {1}|{0}, semaine {1}|{0}، الأسبوع {1}|{0}, semana {1}|{0}, semana {1}|{0}，第 {1} 周
+{0}% of this term done|An gama {0}% na wannan zangon|{0}% sáà yìí ti parí|E mechaala {0}% nke oge a|{0}% of this term don finish|{0} % du trimestre terminé|أنجزت {0}% من هذا الفصل|{0} % del trimestre hecho|{0}% do trimestre feito|本学期已完成 {0}%
+My subjects|Darussana|Àwọn ẹ̀kọ́ mi|Ihe ọmụmụ m|My subjects|Mes matières|موادّي|Mis materias|Minhas matérias|我的科目
+English|Turanci|Gẹ̀ẹ́sì|Bekee|English|Anglais|اللغة الإنجليزية|Inglés|Inglês|英语
+Maths|Lissafi|Ìṣirò|Mgbakọ na mwepụ|Maths|Maths|الرياضيات|Matemáticas|Matemática|数学
+Basic Science|Kimiyya ta Asali|Sáyẹ́ǹsì Ìpìlẹ̀|Sayensị Ntọala|Basic Science|Sciences|العلوم|Ciencias|Ciências|基础科学
+Social Studies|Nazarin Zamantakewa|Ẹ̀kọ́ Àwùjọ|Ọmụmụ Ọha|Social Studies|Études sociales|الدراسات الاجتماعية|Estudios sociales|Estudos sociais|社会研究
+Letters & Sounds|Haruffa da Sautuka|Lẹ́tà àti Ìró|Mkpụrụedemede na Ụda|Letters & Sounds|Lettres et sons|الحروف والأصوات|Letras y sonidos|Letras e sons|字母与发音
+Numbers|Lambobi|Òǹkà|Ọnụọgụgụ|Numbers|Nombres|الأعداد|Números|Números|数字
+My World|Duniyata|Ayé mi|Ụwa m|My World|Mon monde|عالمي|Mi mundo|Meu mundo|我的世界
+Good Habits|Halaye Nagari|Ìwà Rere|Omume Ọma|Good Habits|Bonnes habitudes|العادات الحسنة|Buenos hábitos|Bons hábitos|好习惯
+Next: {0}|Na gaba: {0}|Èyí tó kàn: {0}|Nke na-esote: {0}|Next: {0}|Suivant : {0}|التالي: {0}|Siguiente: {0}|Próxima: {0}|下一课：{0}
+Every lesson done!|An gama duk darussa!|Gbogbo ẹ̀kọ́ ti parí!|Emechaala ihe ọmụmụ niile!|All lesson don finish!|Toutes les leçons sont faites !|أنجزت كل الدروس!|¡Todas las lecciones hechas!|Todas as lições feitas!|全部课程已完成！
+{0} of {1} lessons|Darussa {0} cikin {1}|Ẹ̀kọ́ {0} nínú {1}|Ihe ọmụmụ {0} n'ime {1}|{0} of {1} lessons|{0} leçons sur {1}|{0} من {1} دروس|{0} de {1} lecciones|{0} de {1} lições|{0}/{1} 节课
+{0} of {1} lessons done|An gama darussa {0} cikin {1}|Ẹ̀kọ́ {0} nínú {1} ti parí|E mechaala ihe ọmụmụ {0} n'ime {1}|{0} of {1} lessons don finish|{0} leçons sur {1} terminées|أنجزت {0} من {1} دروس|{0} de {1} lecciones hechas|{0} de {1} lições feitas|已完成 {0}/{1} 节课
+My learning journey|Tafiyar karatuna|Ìrìn-àjò ẹ̀kọ́ mi|Njem ọmụmụ m|My learning journey|Mon parcours|رحلتي في التعلّم|Mi camino de aprendizaje|Minha jornada|我的学习之旅
+Level {0}|Mataki na {0}|Ìpele {0}|Ọkwa {0}|Level {0}|Niveau {0}|المستوى {0}|Nivel {0}|Nível {0}|第 {0} 级
+Explorer|Mai bincike|Olùwádìí|Onye nchọpụta|Explorer|Explorateur|مستكشف|Explorador|Explorador|探索者
+Learner|Ɗalibi|Akẹ́kọ̀ọ́|Onye mmụta|Learner|Apprenti|متعلّم|Aprendiz|Aprendiz|学习者
+Builder|Mai ginawa|Akọ́lé|Onye na-ewu|Builder|Bâtisseur|بنّاء|Constructor|Construtor|建造者
+Achiever|Mai nasara|Aláṣeyọrí|Onye mmeri|Achiever|Battant|مُنجِز|Triunfador|Vencedor|成就者
+Master|Gwani|Ọ̀gá|Ọkachamara|Oga|Maître|خبير|Maestro|Mestre|大师
+You are here|Kana nan|O wà níbí|Ị nọ ebe a|You dey here|Tu es ici|أنت هنا|Estás aquí|Você está aqui|你在这里
+After {0} lessons|Bayan darussa {0}|Lẹ́yìn ẹ̀kọ́ {0}|Mgbe ihe ọmụmụ {0} gasịrị|After {0} lessons|Après {0} leçons|بعد {0} دروس|Después de {0} lecciones|Depois de {0} lições|完成 {0} 节课后
+Done|An gama|Ó ti parí|Emechaala|E don finish|Terminé|تم|Hecho|Feito|已完成
+{0} more lesson to become a {1}|Saura darasi {0} ka zama {1}|Ẹ̀kọ́ {0} péré kí o di {1}|Ihe ọmụmụ {0} ọzọ ka ị bụrụ {1}|{0} more lesson make you turn {1}|Encore {0} leçon pour devenir {1}|بقي {0} درس لتصبح {1}|{0} lección más para ser {1}|Mais {0} lição para virar {1}|再学 {0} 节课就能成为{1}
+{0} more lessons to become a {1}|Saura darussa {0} ka zama {1}|Ẹ̀kọ́ {0} sí i kí o di {1}|Ihe ọmụmụ {0} ọzọ ka ị bụrụ {1}|{0} more lessons make you turn {1}|Encore {0} leçons pour devenir {1}|بقي {0} دروس لتصبح {1}|{0} lecciones más para ser {1}|Mais {0} lições para virar {1}|再学 {0} 节课就能成为{1}
+You reached the top level. Amazing!|Ka kai matakin ƙarshe. Abin mamaki!|O ti dé ìpele tó ga jù. Ó yani lẹ́nu!|Ị ruola ọkwa kachasị elu. Ọ dị egwu!|You don reach the top level. E sweet well well!|Tu as atteint le niveau le plus haut. Génial !|وصلت إلى أعلى مستوى. رائع!|Llegaste al nivel más alto. ¡Increíble!|Você chegou ao nível mais alto. Incrível!|你达到了最高级别。太棒了！
+{0} of {1} lessons to the next level|Darussa {0} cikin {1} zuwa mataki na gaba|Ẹ̀kọ́ {0} nínú {1} sí ìpele tó kàn|Ihe ọmụmụ {0} n'ime {1} ruo ọkwa ọzọ|{0} of {1} lessons to next level|{0} leçons sur {1} avant le niveau suivant|{0} من {1} دروس للمستوى التالي|{0} de {1} lecciones para el siguiente nivel|{0} de {1} lições para o próximo nível|距离下一级：{0}/{1} 节课
+Command Center|Cibiyar Umarni|Ibùdó Àṣẹ|Ebe Njikwa|Command Center|Centre de contrôle|مركز التحكم|Centro de control|Centro de comando|控制中心
+A product of|Samfurin|Ọjà láti ọwọ́|Ngwaahịa nke|Na product of|Un produit de|من إنتاج|Un producto de|Um produto de|出品方
+Share School at Home|Raba School at Home|Pín School at Home|Kesaa School at Home|Share School at Home|Partager School at Home|شارك School at Home|Compartir School at Home|Compartilhar School at Home|分享 School at Home
+Share School at Home with friends|Raba School at Home da abokai|Pín School at Home fún àwọn ọ̀rẹ́|Kesaa School at Home na ndị enyi|Share School at Home with your padi dem|Partager School at Home avec des amis|شارك School at Home مع أصدقائك|Comparte School at Home con amigos|Compartilhe School at Home com amigos|与朋友分享 School at Home
+Ask|Tambaya|Béèrè|Jụọ|Ask|Demander|اسأل|Preguntar|Perguntar|提问
+Open my calendar|Buɗe kalandata|Ṣí kàlẹ́ńdà mi|Meghee kalenda m|Open my calendar|Ouvrir mon calendrier|افتح تقويمي|Abrir mi calendario|Abrir meu calendário|打开我的日历
+Install|Sanya|Fi sórí ẹ̀rọ|Wụnye|Install|Installer|تثبيت|Instalar|Instalar|安装
+Not now|Ba yanzu ba|Kì í ṣe báyìí|Ọ bụghị ugbu a|No be now|Pas maintenant|ليس الآن|Ahora no|Agora não|以后再说
+Add School at Home to your phone|Sanya School at Home a wayarka|Fi School at Home sí fóònù rẹ|Tinye School at Home na ekwentị gị|Put School at Home for your phone|Ajoute School at Home à ton téléphone|أضف School at Home إلى هاتفك|Añade School at Home a tu teléfono|Adicione School at Home ao seu celular|把 School at Home 添加到手机
+It opens like an app from your home screen, with no app store needed.|Yana buɗewa kamar manhaja daga allon farko, ba sai ka je shagon manhaja ba.|Ó máa ṣí bí áàpù láti ojú-ìwé àkọ́kọ́ fóònù rẹ, láìsí pé o lọ sí ilé ìtajà áàpù.|Ọ na-emeghe dịka ngwa site na ihuenyo mbụ gị, na-enweghị ụlọ ahịa ngwa.|E go open like app from your home screen, you no need app store.|Elle s'ouvre comme une appli depuis ton écran d'accueil, sans passer par un magasin d'applis.|يُفتح كتطبيق من شاشتك الرئيسية، دون الحاجة إلى متجر تطبيقات.|Se abre como una app desde tu pantalla de inicio, sin tienda de apps.|Abre como um app na tela inicial, sem precisar de loja de apps.|它会像应用一样从主屏幕打开，不需要应用商店。

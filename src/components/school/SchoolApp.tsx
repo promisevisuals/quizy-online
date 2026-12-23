@@ -10,6 +10,8 @@ import { BedtimeStories, Certificates, Handwriting, OfflineNote, TimesTables, We
 import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/quiz/cloud";
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { LearnMore } from "@/components/school/LearnMore";
+import { LanguageButton } from "@/components/school/LanguagePicker";
+import { initLang } from "@/lib/school/i18n";
 import { HeroArt, Photo, SubjectArt, SUBJECT_PHOTO, photoUrl, type PhotoName } from "@/components/school/Art";
 import { SkillTrack } from "@/components/skills/SkillTrack";
 import { SPEAK } from "@/lib/skills/speak";
@@ -182,7 +184,7 @@ function InstallBanner({ always = false }: { always?: boolean }) {
   };
   return (
     <div className="sh-install" role="region" aria-label="Install School at Home">
-      <img src="/icons/school-brand-v3-192.png" alt="" width={52} height={52} />
+      <img src="/icons/school-brand-v4-192.png" alt="" width={52} height={52} />
       <div className="sh-install-text">
         <b>Add School at Home to your phone</b>
         {iosHelp ? (
@@ -284,6 +286,7 @@ export function SchoolApp() {
   const [backTick, setBackTick] = useState(0);
   const sound = useSchool((s) => s.sound);
   const slow = useSchool((s) => s.slowVoice);
+  useEffect(() => initLang(), []);
   useEffect(() => setSfxMuted(!sound), [sound]);
   useEffect(() => setSlowVoice(slow), [slow]);
   const [ready, setReady] = useState(false);
@@ -503,7 +506,7 @@ function TopBar({ title, onBack, children }: { title?: string; onBack?: () => vo
           <ArrowLeft className="size-5" aria-hidden />
         </button>
       ) : (
-        <img className="sh-logo" src="/icons/school-brand-v3-192.png" alt="" width={192} height={192} />
+        <img className="sh-logo" src="/icons/school-brand-v4-192.png" alt="" width={192} height={192} />
       )}
       <p className="sh-top-title">{title ?? "School at Home"}</p>
       {children}
@@ -578,6 +581,7 @@ function Welcome() {
       <div className="sh-welcome-art" aria-hidden>
         <HeroArt />
       </div>
+      <LanguageButton className="sh-welcome-lang" />
       <h1 className="sh-title">School at Home</h1>
       <InstallBanner />
       <p className="sh-lead">Lessons for every week of the school year, from Pre-nursery to Year 5.</p>
@@ -686,10 +690,7 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
       {open && <button type="button" className="sx-scrim" aria-label="Close menu" onClick={onClose} />}
       <nav className={`sx-nav${open ? " is-open" : ""}`} aria-label="Menu">
         <div className="sx-brand">
-          <img src="/icons/school-brand-v3-192.png" alt="" width={192} height={192} />
-          <b>
-            School at <span>Home</span>
-          </b>
+          <img className="sx-word" src="/art/school/wordmark.png" alt="School @ Home" width={900} height={300} />
           <button type="button" className="sx-nav-close" onClick={onClose} aria-label="Close menu">
             <X aria-hidden />
           </button>
@@ -724,6 +725,7 @@ function SideNav({ view, go, open, onClose, onHelp }: { view: View; go: (v: View
             </button>
           </li>
         </ul>
+        <LanguageButton className="sx-nav-lang" />
         <p className="sx-nav-sub">My tools</p>
         <div className="sx-tools">
           <button
@@ -802,10 +804,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
           <Menu aria-hidden />
         </button>
         <span className="sx-top-brand">
-          <img src="/icons/school-brand-v3-192.png" alt="" width={192} height={192} />
-          <b>
-            School at <span>Home</span>
-          </b>
+          <img className="sx-word" src="/art/school/wordmark.png" alt="School @ Home" width={900} height={300} />
         </span>
         <span className="sx-top-gap" />
         <DateChip />
@@ -912,12 +911,12 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
               <span className="sx-chip">{today.s.name}</span>
               <b>{today.w.t}</b>
               <small>
-                {TERM_NAMES[today.t]}, week {today.i + 1}
+                {`${TERM_NAMES[today.t]}, week ${today.i + 1}`}
               </small>
               <span className="sx-bar" aria-label={`${pct}% of this term done`}>
                 <i style={{ width: `${pct}%` }} />
               </span>
-              <small className="sx-bar-note">{pct}% of this term done</small>
+              <small className="sx-bar-note">{`${pct}% of this term done`}</small>
             </span>
             <button type="button" className="sx-btn sx-btn-primary" onClick={openToday}>
               <Play aria-hidden /> {stars[today.key] ? "Practise" : "Continue"}
@@ -946,9 +945,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
                     <span className="sx-bar" aria-label={`${got} of ${all.length} lessons done`}>
                       <i style={{ width: `${(got / Math.max(1, all.length)) * 100}%` }} />
                     </span>
-                    <small>
-                      {got} of {all.length} lessons
-                    </small>
+                    <small>{`${got} of ${all.length} lessons`}</small>
                   </span>
                 </button>
               );
@@ -965,7 +962,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
               <Photo n="trophies" size={120} />
             </span>
             <span>
-              <small>Level {jl + 1}</small>
+              <small>{`Level ${jl + 1}`}</small>
               <b>{JOURNEY[jl]!.name}</b>
             </span>
           </div>
@@ -975,7 +972,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
                 <i style={{ width: `${Math.min(100, ((finished - JOURNEY[jl]!.at) / Math.max(1, nextLevel.at - JOURNEY[jl]!.at)) * 100)}%` }} />
               </span>
               <small className="sx-bar-note">
-                {nextLevel.at - finished} more {nextLevel.at - finished === 1 ? "lesson" : "lessons"} to become a {nextLevel.name}
+                {`${nextLevel.at - finished} more ${nextLevel.at - finished === 1 ? "lesson" : "lessons"} to become a ${nextLevel.name}`}
               </small>
             </>
           ) : (
@@ -1159,7 +1156,7 @@ function LessonCard({ level, s, t, i, go }: { level: LevelId; s: SubjectId; t: T
         )}
 
         <p className="sh-lesson-rule">
-          <Heart className="size-4" aria-hidden /> {w.b ? "12" : "8"} questions · 3 hearts · up to 3 stars
+          <Heart className="size-4" aria-hidden /> {`${w.b ? "12" : "8"} questions · 3 hearts · up to 3 stars`}
         </p>
         {best > 0 && (
           <p className="sh-lesson-best">
@@ -1868,10 +1865,7 @@ function SchoolGate({ ready, onEnter }: { ready: boolean; onEnter: () => void })
         <span className="sg-hill" />
       </span>
       <span className="sg-main" aria-hidden="true">
-        <img className="sg-logo" src="/icons/school-brand-v3-512.png" alt="" width={512} height={512} />
-        <span className="sg-name">
-          <i>School</i> <i>at</i> <i>Home</i>
-        </span>
+        <img className="sg-word" src="/art/school/wordmark.png" alt="" width={900} height={300} />
         <span className="sg-motto">
           <b>Education is power</b>
           <small>Learn today, shine tomorrow</small>
@@ -1921,6 +1915,7 @@ function Settings({ go }: { go: (v: View) => void }) {
           <small>For young children and new readers</small>
         </span>
       </label>
+      <LanguageButton className="sh-settings-lang" />
       <button type="button" className="sh-ghost sh-wide" onClick={() => go({ k: "children" })}>
         <Users className="size-4" aria-hidden /> Children on this phone
       </button>
