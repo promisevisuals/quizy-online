@@ -59,7 +59,7 @@ Third term|Zango na uku|Sáà kẹta|Oge nke atọ|Third term|Troisième trimest
 first term|zango na farko|sáà kìíní|oge mbụ|first term|premier trimestre|الفصل الأول|primer trimestre|primeiro trimestre|第一学期
 second term|zango na biyu|sáà kejì|oge nke abụọ|second term|deuxième trimestre|الفصل الثاني|segundo trimestre|segundo trimestre|第二学期
 third term|zango na uku|sáà kẹta|oge nke atọ|third term|troisième trimestre|الفصل الثالث|tercer trimestre|terceiro trimestre|第三学期
-{0}, week {1}|{0}, mako na {1}|{0}, ọ̀sẹ̀ {1}|{0}, izu nke {1}|{0}, week {1}|{0}, semaine {1}|{0}، الأسبوع {1}|{0}, semana {1}|{0}, semana {1}|{0}，第 {1} 周
+{a}, week {0}|{a}, mako na {0}|{a}, ọ̀sẹ̀ {0}|{a}, izu nke {0}|{a}, week {0}|{a}, semaine {0}|{a}، الأسبوع {0}|{a}, semana {0}|{a}, semana {0}|{a}，第 {0} 周
 {0}% of this term done|An gama {0}% na wannan zangon|{0}% sáà yìí ti parí|E mechaala {0}% nke oge a|{0}% of this term don finish|{0} % du trimestre terminé|أنجزت {0}% من هذا الفصل|{0} % del trimestre hecho|{0}% do trimestre feito|本学期已完成 {0}%
 My subjects|Darussana|Àwọn ẹ̀kọ́ mi|Ihe ọmụmụ m|My subjects|Mes matières|موادّي|Mis materias|Minhas matérias|我的科目
 English|Turanci|Gẹ̀ẹ́sì|Bekee|English|Anglais|اللغة الإنجليزية|Inglés|Inglês|英语
@@ -70,7 +70,7 @@ Letters & Sounds|Haruffa da Sautuka|Lẹ́tà àti Ìró|Mkpụrụedemede na �
 Numbers|Lambobi|Òǹkà|Ọnụọgụgụ|Numbers|Nombres|الأعداد|Números|Números|数字
 My World|Duniyata|Ayé mi|Ụwa m|My World|Mon monde|عالمي|Mi mundo|Meu mundo|我的世界
 Good Habits|Halaye Nagari|Ìwà Rere|Omume Ọma|Good Habits|Bonnes habitudes|العادات الحسنة|Buenos hábitos|Bons hábitos|好习惯
-Next: {0}|Na gaba: {0}|Èyí tó kàn: {0}|Nke na-esote: {0}|Next: {0}|Suivant : {0}|التالي: {0}|Siguiente: {0}|Próxima: {0}|下一课：{0}
+Next: {a}|Na gaba: {a}|Èyí tó kàn: {a}|Nke na-esote: {a}|Next: {a}|Suivant : {a}|التالي: {a}|Siguiente: {a}|Próxima: {a}|下一课：{a}
 Every lesson done!|An gama duk darussa!|Gbogbo ẹ̀kọ́ ti parí!|Emechaala ihe ọmụmụ niile!|All lesson don finish!|Toutes les leçons sont faites !|أنجزت كل الدروس!|¡Todas las lecciones hechas!|Todas as lições feitas!|全部课程已完成！
 {0} of {1} lessons|Darussa {0} cikin {1}|Ẹ̀kọ́ {0} nínú {1}|Ihe ọmụmụ {0} n'ime {1}|{0} of {1} lessons|{0} leçons sur {1}|{0} من {1} دروس|{0} de {1} lecciones|{0} de {1} lições|{0}/{1} 节课
 {0} of {1} lessons done|An gama darussa {0} cikin {1}|Ẹ̀kọ́ {0} nínú {1} ti parí|E mechaala ihe ọmụmụ {0} n'ime {1}|{0} of {1} lessons don finish|{0} leçons sur {1} terminées|أنجزت {0} من {1} دروس|{0} de {1} lecciones hechas|{0} de {1} lições feitas|已完成 {0}/{1} 节课
@@ -84,8 +84,8 @@ Master|Gwani|Ọ̀gá|Ọkachamara|Oga|Maître|خبير|Maestro|Mestre|大师
 You are here|Kana nan|O wà níbí|Ị nọ ebe a|You dey here|Tu es ici|أنت هنا|Estás aquí|Você está aqui|你在这里
 After {0} lessons|Bayan darussa {0}|Lẹ́yìn ẹ̀kọ́ {0}|Mgbe ihe ọmụmụ {0} gasịrị|After {0} lessons|Après {0} leçons|بعد {0} دروس|Después de {0} lecciones|Depois de {0} lições|完成 {0} 节课后
 Done|An gama|Ó ti parí|Emechaala|E don finish|Terminé|تم|Hecho|Feito|已完成
-{0} more lesson to become a {1}|Saura darasi {0} ka zama {1}|Ẹ̀kọ́ {0} péré kí o di {1}|Ihe ọmụmụ {0} ọzọ ka ị bụrụ {1}|{0} more lesson make you turn {1}|Encore {0} leçon pour devenir {1}|بقي {0} درس لتصبح {1}|{0} lección más para ser {1}|Mais {0} lição para virar {1}|再学 {0} 节课就能成为{1}
-{0} more lessons to become a {1}|Saura darussa {0} ka zama {1}|Ẹ̀kọ́ {0} sí i kí o di {1}|Ihe ọmụmụ {0} ọzọ ka ị bụrụ {1}|{0} more lessons make you turn {1}|Encore {0} leçons pour devenir {1}|بقي {0} دروس لتصبح {1}|{0} lecciones más para ser {1}|Mais {0} lições para virar {1}|再学 {0} 节课就能成为{1}
+{0} more lesson to become a {a}|Saura darasi {0} ka zama {a}|Ẹ̀kọ́ {0} péré kí o di {a}|Ihe ọmụmụ {0} ọzọ ka ị bụrụ {a}|{0} more lesson make you turn {a}|Encore {0} leçon pour devenir {a}|بقي {0} درس لتصبح {a}|{0} lección más para ser {a}|Mais {0} lição para virar {a}|再学 {0} 节课就能成为{a}
+{0} more lessons to become a {a}|Saura darussa {0} ka zama {a}|Ẹ̀kọ́ {0} sí i kí o di {a}|Ihe ọmụmụ {0} ọzọ ka ị bụrụ {a}|{0} more lessons make you turn {a}|Encore {0} leçons pour devenir {a}|بقي {0} دروس لتصبح {a}|{0} lecciones más para ser {a}|Mais {0} lições para virar {a}|再学 {0} 节课就能成为{a}
 You reached the top level. Amazing!|Ka kai matakin ƙarshe. Abin mamaki!|O ti dé ìpele tó ga jù. Ó yani lẹ́nu!|Ị ruola ọkwa kachasị elu. Ọ dị egwu!|You don reach the top level. E sweet well well!|Tu as atteint le niveau le plus haut. Génial !|وصلت إلى أعلى مستوى. رائع!|Llegaste al nivel más alto. ¡Increíble!|Você chegou ao nível mais alto. Incrível!|你达到了最高级别。太棒了！
 {0} of {1} lessons to the next level|Darussa {0} cikin {1} zuwa mataki na gaba|Ẹ̀kọ́ {0} nínú {1} sí ìpele tó kàn|Ihe ọmụmụ {0} n'ime {1} ruo ọkwa ọzọ|{0} of {1} lessons to next level|{0} leçons sur {1} avant le niveau suivant|{0} من {1} دروس للمستوى التالي|{0} de {1} lecciones para el siguiente nivel|{0} de {1} lições para o próximo nível|距离下一级：{0}/{1} 节课
 Command Center|Cibiyar Umarni|Ibùdó Àṣẹ|Ebe Njikwa|Command Center|Centre de contrôle|مركز التحكم|Centro de control|Centro de comando|控制中心

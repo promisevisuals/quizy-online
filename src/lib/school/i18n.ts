@@ -27,7 +27,8 @@ const KEY = "school-lang";
 type Dict = { words: Record<string, string>; patterns: [string, string][] };
 let lang: LangCode = "en";
 let dict: Dict | null = null;
-let compiled: [RegExp, string][] = [];
+type Pattern = { re: RegExp; names: string[]; out: string };
+let compiled: Pattern[] = [];
 const listeners = new Set<() => void>();
 
 try {
@@ -56,11 +57,26 @@ export function tr(en: string): string {
   if (!k) return en;
   const hit = dict.words[k];
   if (hit) return en.replace(k, hit);
-  for (const [re, out] of compiled) {
-    const m = k.match(re);
-    if (m) return en.replace(k, out.replace(/\{(\d)\}/g, (_, i: string) => tr(m[Number(i) + 1] ?? "")));
+  for (const p of compiled) {
+    const m = k.match(p.re);
+    if (!m) continue;
+    const val: Record<string, string> = {};
+    p.names.forEach((n, i) => (val[n] = /^[a-c]$/.test(n) ? tr(m[i + 1] ?? "") : (m[i + 1] ?? "")));
+    return en.replace(k, p.out.replace(/\{([0-9a-c])\}/g, (_, n: string) => val[n] ?? ""));
   }
   return en;
+}
+
+/** {0}..{9} stand for numbers; {a}..{c} stand for any words (which are translated too if known). */
+function compile([en, out]: [string, string]): Pattern {
+  const names: string[] = [];
+  const src = en.split(/(\{[0-9a-c]\})/).map((part) => {
+    const t = part.match(/^\{([0-9a-c])\}$/);
+    if (!t) return part.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
+    names.push(t[1]!);
+    return /[0-9]/.test(t[1]!) ? "(\\d[\\d,.]*)" : "(.+?)";
+  });
+  return { re: new RegExp(`^${src.join("")}$`), names, out };
 }
 
 /* ---------- the page watcher ---------- */
@@ -153,7 +169,7 @@ export async function setLang(code: LangCode) {
     const d = await load(code);
     lang = code;
     dict = d;
-    compiled = (d?.patterns ?? []).map(([en, out]) => [new RegExp(`^${en.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\\?\{\d\}/g, "(.+?)")}$`), out]);
+    compiled = (d?.patterns ?? []).map(compile);
     try {
       localStorage.setItem(KEY, code);
     } catch {
@@ -173,4 +189,14 @@ export function initLang() {
   if (typeof document === "undefined") return;
   applyDocLang();
   if (lang !== "en") void setLang(lang);
+}
+
+/** The locale to write dates in for the chosen language (falls back to British English if the phone lacks it). */
+export function dateLocale(code: LangCode = lang): string {
+  const want = code === "en" ? "en-GB" : code === "pcm" ? "en-NG" : LANGS.find((l) => l.code === code)!.html;
+  try {
+    return Intl.DateTimeFormat.supportedLocalesOf([want]).length ? want : "en-GB";
+  } catch {
+    return "en-GB";
+  }
 }

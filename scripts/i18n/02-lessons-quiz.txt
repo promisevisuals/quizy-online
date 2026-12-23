@@ -1,0 +1,97 @@
+# en | ha | yo | ig | pcm | fr | ar | es | pt | zh
+Back|Koma baya|Padà sẹ́yìn|Laghachi|Go back|Retour|رجوع|Atrás|Voltar|返回
+Next|Na gaba|Èyí tó kàn|Nke ọzọ|Next|Suivant|التالي|Siguiente|Próximo|下一个
+Finish|Gama|Parí|Mechaa|Finish|Terminer|إنهاء|Terminar|Terminar|完成
+Reading room|Ɗakin karatu|Yàrá ìwé kíkà|Ọnụ ụlọ ọgụgụ|Reading room|Salle de lecture|غرفة القراءة|Sala de lectura|Sala de leitura|阅读室
+Number kitchen|Kicin ɗin lambobi|Ilé ìdáná òǹkà|Kichin ọnụọgụgụ|Number kitchen|Cuisine des nombres|مطبخ الأرقام|Cocina de números|Cozinha dos números|数字厨房
+Garden lab|Lambun gwaji|Ọgbà ìwádìí|Ubi nnwale|Garden lab|Labo du jardin|مختبر الحديقة|Laboratorio del jardín|Laboratório do jardim|花园实验室
+Sitting room|Falo|Yàrá ìgbàlejò|Ọnụ ụlọ nnabata|Parlour|Salon|غرفة الجلوس|Sala de estar|Sala de estar|客厅
+Week {0}|Mako na {0}|Ọ̀sẹ̀ {0}|Izu nke {0}|Week {0}|Semaine {0}|الأسبوع {0}|Semana {0}|Semana {0}|第 {0} 周
+Term challenge|Ƙalubalen zango|Ìdíje sáà|Asọmpi oge|Term challenge|Défi du trimestre|تحدّي الفصل|Reto del trimestre|Desafio do trimestre|学期挑战
+{a} challenge|Ƙalubalen {a}|Ìdíje {a}|Asọmpi {a}|{a} challenge|Défi du {a}|تحدّي {a}|Reto del {a}|Desafio do {a}|{a}挑战
+Everything from {a}|Komai daga {a}|Gbogbo nǹkan láti {a}|Ihe niile si {a}|Everything from {a}|Tout le {a}|كل ما في {a}|Todo el {a}|Tudo do {a}|{a}的全部内容
+This challenge mixes questions from:|Wannan ƙalubalen ya haɗa tambayoyi daga:|Ìdíje yìí da ìbéèrè pọ̀ láti:|Asọmpi a gwakọtara ajụjụ si:|This challenge mix questions from:|Ce défi mélange des questions sur :|يجمع هذا التحدّي أسئلة من:|Este reto mezcla preguntas de:|Este desafio mistura perguntas de:|这个挑战的题目来自：
+{0} stars|Taurari {0}|Ìràwọ̀ {0}|Kpakpando {0}|{0} stars|{0} étoiles|{0} نجوم|{0} estrellas|{0} estrelas|{0} 颗星
+stars|taurari|ìràwọ̀|kpakpando|stars|étoiles|نجوم|estrellas|estrelas|星
+{0} game tickets|Tikitin wasa {0}|Tíkẹ́ẹ̀tì eré {0}|Tiketi egwuregwu {0}|{0} game tickets|{0} tickets de jeu|{0} تذاكر ألعاب|{0} boletos de juego|{0} bilhetes de jogo|{0} 张游戏门票
+{0} of {1}|{0} cikin {1}|{0} nínú {1}|{0} n'ime {1}|{0} of {1}|{0} sur {1}|{0} من {1}|{0} de {1}|{0} de {1}|{0}/{1}
+Read the lesson to me|Karanta mini darasin|Ka ẹ̀kọ́ náà fún mi|Gụọrọ m ihe ọmụmụ a|Read the lesson give me|Lis-moi la leçon|اقرأ لي الدرس|Léeme la lección|Leia a lição para mim|给我读这节课
+Read to me|Karanta mini|Kà á fún mi|Gụọrọ m|Read am give me|Lis-moi|اقرأ لي|Léemelo|Leia para mim|读给我听
+Read it to me|Karanta mini shi|Kà á fún mi|Gụọrọ m ya|Read am give me|Lis-le-moi|اقرأها لي|Léemelo|Leia para mim|读给我听
+Stop|Tsaya|Dúró|Kwụsị|Stop|Arrêter|توقّف|Parar|Parar|停止
+Let's learn|Mu koya|Ẹ jẹ́ ká kọ́ ẹ̀kọ́|Ka anyị mụta|Make we learn|Apprenons|هيا نتعلّم|Aprendamos|Vamos aprender|一起学
+Read this first|Karanta wannan da farko|Ka èyí ná|Gụọ nke a mbụ|Read this one first|Lis ceci d'abord|اقرأ هذا أولًا|Lee esto primero|Leia isto primeiro|先读这个
+Examples|Misalai|Àpẹẹrẹ|Ihe atụ|Examples|Exemples|أمثلة|Ejemplos|Exemplos|例子
+1 worked example|Misali 1 da aka warware|Àpẹẹrẹ 1 tí a ṣe|Ihe atụ 1 a rụrụ|1 example wey we solve|1 exemple corrigé|مثال محلول واحد|1 ejemplo resuelto|1 exemplo resolvido|1 道例题
+{0} worked examples|Misalai {0} da aka warware|Àpẹẹrẹ {0} tí a ṣe|Ihe atụ {0} a rụrụ|{0} examples wey we solve|{0} exemples corrigés|{0} أمثلة محلولة|{0} ejemplos resueltos|{0} exemplos resolvidos|{0} 道例题
+Remember|Ka tuna|Rántí|Cheta|Remember|Retiens|تذكّر|Recuerda|Lembre-se|记住
+{0} key facts|Muhimman abubuwa {0}|Òtítọ́ pàtàkì {0}|Isi okwu {0}|{0} important facts|{0} faits clés|{0} حقائق مهمة|{0} datos clave|{0} fatos importantes|{0} 个要点
+What you will learn|Abin da za ka koya|Ohun tí o máa kọ́|Ihe ị ga-amụta|Wetin you go learn|Ce que tu vas apprendre|ما ستتعلّمه|Lo que aprenderás|O que você vai aprender|你将学到什么
+{0} goals for this week|Manufofi {0} na wannan makon|Àfojúsùn {0} fún ọ̀sẹ̀ yìí|Ebumnuche {0} maka izu a|{0} goals for this week|{0} objectifs cette semaine|{0} أهداف لهذا الأسبوع|{0} metas para esta semana|{0} metas para esta semana|本周 {0} 个目标
+{0} questions · 3 hearts · up to 3 stars|Tambayoyi {0} · zukata 3 · har taurari 3|Ìbéèrè {0} · ọkàn 3 · tó ìràwọ̀ 3|Ajụjụ {0} · obi 3 · ruo kpakpando 3|{0} questions · 3 hearts · reach 3 stars|{0} questions · 3 cœurs · jusqu'à 3 étoiles|{0} أسئلة · 3 قلوب · حتى 3 نجوم|{0} preguntas · 3 corazones · hasta 3 estrellas|{0} perguntas · 3 corações · até 3 estrelas|{0} 道题 · 3 颗心 · 最多 3 颗星
+Your best:|Mafi kyawunka:|Èyí tó dára jù rẹ:|Nke kacha mma gị:|Your best:|Ton record :|أفضل نتيجة لك:|Tu mejor marca:|Seu recorde:|你的最好成绩：
+Start the questions|Fara tambayoyin|Bẹ̀rẹ̀ ìbéèrè|Malite ajụjụ|Start the questions|Commencer les questions|ابدأ الأسئلة|Empezar las preguntas|Começar as perguntas|开始答题
+Play again|Sake bugawa|Tún ṣe é|Kpọọ ọzọ|Play again|Rejouer|العب مرة أخرى|Jugar otra vez|Jogar de novo|再玩一次
+Learn more|Ƙara koyo|Kọ́ sí i|Mụtakwuo|Learn more|En savoir plus|تعلّم المزيد|Aprende más|Saiba mais|了解更多
+These open on another free website, with no sign-up. Watch videos with a grown-up, and print worksheets for extra practice.|Waɗannan suna buɗewa a wani shafi kyauta, ba tare da rajista ba. Kalli bidiyo tare da babba, kuma ka buga takardun aiki don ƙarin atisaye.|Ìwọ̀nyí máa ṣí lórí ojú-òpó ọ̀fẹ́ mìíràn, láìforúkọsílẹ̀. Wo fídíò pẹ̀lú àgbàlagbà, kí o sì tẹ̀ àwọn ìwé iṣẹ́ jáde fún ìdánrawò sí i.|Ndị a na-emeghe na weebụsaịtị ọzọ n'efu, na-enweghị ndebanye aha. Lelee vidiyo ya na onye toro eto, ma bipụta mpempe akwụkwọ ọrụ maka omume ọzọ.|These ones go open for another free website, no sign-up. Watch video with big person, and print worksheet for more practice.|Ces liens s'ouvrent sur un autre site gratuit, sans inscription. Regarde les vidéos avec un adulte et imprime des fiches pour t'entraîner.|تُفتح هذه على موقع مجاني آخر، بدون تسجيل. شاهد الفيديوهات مع شخص كبير، واطبع أوراق العمل لمزيد من التدريب.|Se abren en otra web gratuita, sin registrarse. Mira los vídeos con un adulto e imprime fichas para practicar más.|Abrem em outro site gratuito, sem cadastro. Assista aos vídeos com um adulto e imprima atividades para praticar mais.|这些会在另一个免费网站打开，无需注册。请和大人一起看视频，也可以打印练习纸多加练习。
+Questions for this lesson are on the way. Try another week.|Tambayoyin wannan darasi suna zuwa. Gwada wani mako.|Ìbéèrè fún ẹ̀kọ́ yìí ń bọ̀. Gbìyànjú ọ̀sẹ̀ mìíràn.|Ajụjụ maka ihe ọmụmụ a na-abịa. Nwaa izu ọzọ.|Questions for this lesson dey come. Try another week.|Les questions de cette leçon arrivent bientôt. Essaie une autre semaine.|أسئلة هذا الدرس قادمة. جرّب أسبوعًا آخر.|Las preguntas de esta lección llegarán pronto. Prueba otra semana.|As perguntas desta lição estão chegando. Tente outra semana.|这节课的题目即将上线。先试试别的周吧。
+Question {0} of {1}|Tambaya {0} cikin {1}|Ìbéèrè {0} nínú {1}|Ajụjụ {0} n'ime {1}|Question {0} of {1}|Question {0} sur {1}|السؤال {0} من {1}|Pregunta {0} de {1}|Pergunta {0} de {1}|第 {0}/{1} 题
+{0} hearts left|Saura zukata {0}|Ọkàn {0} ló kù|Obi {0} fọdụrụ|{0} hearts remain|Encore {0} cœurs|بقي {0} قلوب|Quedan {0} corazones|Restam {0} corações|还剩 {0} 颗心
+Always read|Karanta koyaushe|Máa kà á nígbà gbogbo|Na-agụ mgbe niile|Always read am|Toujours lire|اقرأ دائمًا|Leer siempre|Sempre ler|总是朗读
+Correct!|Daidai ne!|Ó tọ̀nà!|Ọ ziri ezi!|Na correct!|Correct !|صحيح!|¡Correcto!|Correto!|正确！
+Well done!|Madalla!|O kú iṣẹ́!|I mere nke ọma!|Well done!|Bravo !|أحسنت!|¡Bien hecho!|Muito bem!|做得好！
+Brilliant!|Kyakkyawa!|Ó dára gan-an!|Magburu onwe ya!|You too sabi!|Génial !|رائع!|¡Genial!|Brilhante!|太棒了！
+You got it!|Ka samu!|O mọ̀ ọ́n!|Ị matara ya!|You get am!|Tu as trouvé !|أصبت!|¡Lo lograste!|Você acertou!|你答对了！
+Not quite|Ba daidai ba|Kò tíì tọ̀nà|Ọ bụghị nke ahụ|E never correct|Pas tout à fait|ليس تمامًا|Casi|Quase|不太对
+The answer is:|Amsar ita ce:|Ìdáhùn ni:|Azịza ya bụ:|The answer na:|La réponse est :|الإجابة هي:|La respuesta es:|A resposta é:|答案是：
+Out of hearts|Zukata sun ƙare|Ọkàn ti tán|Obi agwụla|Heart don finish|Plus de cœurs|نفدت القلوب|Sin corazones|Sem corações|心用完了
+See how I did|Duba yadda na yi|Wo bí mo ṣe ṣe|Lee ka m si mee|See how I do|Voir mon résultat|انظر كيف أبليت|Ver cómo me fue|Ver como me saí|看看我的成绩
+Stop this lesson?|A dakatar da wannan darasi?|Ṣé kí a dá ẹ̀kọ́ yìí dúró?|Kwụsị ihe ọmụmụ a?|Stop this lesson?|Arrêter cette leçon ?|هل تريد إيقاف هذا الدرس؟|¿Parar esta lección?|Parar esta lição?|要停止这节课吗？
+Your answers so far won't be saved.|Ba za a ajiye amsoshinka zuwa yanzu ba.|A kò ní fi àwọn ìdáhùn rẹ títí di báyìí pamọ́.|A gaghị echekwa azịza gị ruo ugbu a.|We no go save the answers you don give.|Tes réponses jusqu'ici ne seront pas enregistrées.|لن تُحفظ إجاباتك حتى الآن.|Tus respuestas hasta ahora no se guardarán.|Suas respostas até agora não serão salvas.|目前的答案不会被保存。
+Keep going|Ci gaba|Máa bá a lọ|Gaa n'ihu|Carry go|Continuer|واصل|Seguir|Continuar|继续
+Use the calculator|Yi amfani da na'urar lissafi|Lo ẹ̀rọ ìṣirò|Jiri ihe mgbakọ|Use calculator|Utiliser la calculatrice|استخدم الآلة الحاسبة|Usar la calculadora|Usar a calculadora|使用计算器
+Hide calculator|Ɓoye na'urar lissafi|Fi ẹ̀rọ ìṣirò pamọ́|Zoo ihe mgbakọ|Hide calculator|Masquer la calculatrice|أخفِ الآلة الحاسبة|Ocultar la calculadora|Ocultar a calculadora|隐藏计算器
+out of|cikin|nínú|n'ime|out of|sur|من|de|de|共
+{0} out of {1}|{0} cikin {1}|{0} nínú {1}|{0} n'ime {1}|{0} out of {1}|{0} sur {1}|{0} من {1}|{0} de {1}|{0} de {1}|{1} 题中答对 {0} 题
+Perfect! You are a star.|Cikakke! Kai tauraro ne.|Ó pé! Ìràwọ̀ ni ọ́.|Zuru oke! Ị bụ kpakpando.|Perfect! You be star.|Parfait ! Tu es une star.|ممتاز! أنت نجم.|¡Perfecto! Eres una estrella.|Perfeito! Você é uma estrela.|满分！你是小明星。
+Great work!|Aiki mai kyau!|Iṣẹ́ dáadáa!|Ezigbo ọrụ!|Better work!|Excellent travail !|عمل رائع!|¡Gran trabajo!|Ótimo trabalho!|做得很好！
+Good try! Play again for more stars.|Ka gwada sosai! Sake bugawa don ƙarin taurari.|O gbìyànjú! Tún ṣe é fún ìràwọ̀ sí i.|Ị nwara nke ọma! Kpọọ ọzọ maka kpakpando ndị ọzọ.|You try! Play again for more stars.|Bel essai ! Rejoue pour gagner plus d'étoiles.|محاولة جيدة! العب مجددًا لتربح نجومًا أكثر.|¡Buen intento! Juega otra vez para más estrellas.|Boa tentativa! Jogue de novo para ganhar mais estrelas.|不错！再玩一次赢更多星星。
+You ran out of hearts. Read the lesson again and have another go.|Zukatanka sun ƙare. Sake karanta darasin ka sake gwadawa.|Ọkàn rẹ ti tán. Tún ẹ̀kọ́ náà kà, kí o sì tún gbìyànjú.|Obi gị agwụla. Gụọ ihe ọmụmụ a ọzọ ma nwaa ọzọ.|Your heart don finish. Read the lesson again come try again.|Tu n'as plus de cœurs. Relis la leçon et réessaie.|نفدت قلوبك. اقرأ الدرس مرة أخرى وحاول من جديد.|Te quedaste sin corazones. Lee la lección otra vez e inténtalo de nuevo.|Seus corações acabaram. Leia a lição de novo e tente outra vez.|心用完了。再读一遍课文，然后再试一次。
+Read the lesson again|Sake karanta darasin|Tún ẹ̀kọ́ náà kà|Gụọ ihe ọmụmụ a ọzọ|Read the lesson again|Relire la leçon|اقرأ الدرس مرة أخرى|Volver a leer la lección|Ler a lição de novo|重读这节课
+Try again|Sake gwadawa|Tún gbìyànjú|Nwaa ọzọ|Try again|Réessayer|حاول مجددًا|Intentar otra vez|Tentar de novo|再试一次
+Let's look again|Mu sake duba|Ẹ jẹ́ ká tún wò ó|Ka anyị lee ọzọ|Make we look am again|Regardons encore|لنراجع معًا|Veámoslo otra vez|Vamos ver de novo|我们再看看
+You chose:|Ka zaɓa:|O yàn:|Ị họrọ:|You choose:|Tu as choisi :|اخترت:|Elegiste:|Você escolheu:|你选了：
+Right answer:|Amsa daidai:|Ìdáhùn tó tọ̀nà:|Azịza ziri ezi:|Correct answer:|Bonne réponse :|الإجابة الصحيحة:|Respuesta correcta:|Resposta certa:|正确答案：
+{0} of 3 stars|Taurari {0} cikin 3|Ìràwọ̀ {0} nínú 3|Kpakpando {0} n'ime 3|{0} of 3 stars|{0} étoiles sur 3|{0} من 3 نجوم|{0} de 3 estrellas|{0} de 3 estrelas|{0}/3 颗星
+Next lesson|Darasi na gaba|Ẹ̀kọ́ tó kàn|Ihe ọmụmụ ọzọ|Next lesson|Leçon suivante|الدرس التالي|Siguiente lección|Próxima lição|下一课
+Back to lessons|Koma ga darussa|Padà sí ẹ̀kọ́|Laghachi n'ihe ọmụmụ|Go back to lessons|Retour aux leçons|العودة إلى الدروس|Volver a las lecciones|Voltar às lições|返回课程
+New sticker!|Sabon sitika!|Sítíkà tuntun!|Stika ọhụrụ!|New sticker!|Nouvel autocollant !|ملصق جديد!|¡Nueva pegatina!|Nova figurinha!|新贴纸！
+My Achievements|Nasarorina|Àṣeyọrí mi|Ihe m rụzuru|My prize dem|Mes réussites|إنجازاتي|Mis logros|Minhas conquistas|我的成就
+First step|Mataki na farko|Ìgbésẹ̀ àkọ́kọ́|Nzọụkwụ mbụ|First step|Premier pas|الخطوة الأولى|Primer paso|Primeiro passo|第一步
+Finish your first lesson|Gama darasinka na farko|Parí ẹ̀kọ́ rẹ àkọ́kọ́|Gụchaa ihe ọmụmụ mbụ gị|Finish your first lesson|Termine ta première leçon|أنهِ درسك الأول|Termina tu primera lección|Termine sua primeira lição|完成你的第一节课
+Busy bee|Ƙudan zuma mai aiki|Oyin aláápọn|Aṅụ na-arụsi ọrụ ike|Busy bee|Abeille travailleuse|النحلة النشيطة|Abeja trabajadora|Abelhinha ocupada|小蜜蜂
+Finish 5 lessons|Gama darussa 5|Parí ẹ̀kọ́ 5|Gụchaa ihe ọmụmụ 5|Finish 5 lessons|Termine 5 leçons|أنهِ 5 دروس|Termina 5 lecciones|Termine 5 lições|完成 5 节课
+Bookworm|Mai son littafi|Olùfẹ́ ìwé|Onye hụrụ akwụkwọ n'anya|Book lover|Rat de bibliothèque|دودة الكتب|Ratón de biblioteca|Rato de biblioteca|书虫
+Finish 20 lessons|Gama darussa 20|Parí ẹ̀kọ́ 20|Gụchaa ihe ọmụmụ 20|Finish 20 lessons|Termine 20 leçons|أنهِ 20 درسًا|Termina 20 lecciones|Termine 20 lições|完成 20 节课
+Scholar|Masani|Ọ̀mọ̀wé|Ọkà mmụta|Scholar|Érudit|عالِم صغير|Erudito|Estudioso|学者
+Finish 50 lessons|Gama darussa 50|Parí ẹ̀kọ́ 50|Gụchaa ihe ọmụmụ 50|Finish 50 lessons|Termine 50 leçons|أنهِ 50 درسًا|Termina 50 lecciones|Termine 50 lições|完成 50 节课
+Perfect!|Cikakke!|Ó pé!|Zuru oke!|Perfect!|Parfait !|ممتاز!|¡Perfecto!|Perfeito!|满分！
+Get 3 stars in a lesson|Sami taurari 3 a darasi|Gba ìràwọ̀ 3 nínú ẹ̀kọ́ kan|Nweta kpakpando 3 n'otu ihe ọmụmụ|Get 3 stars for one lesson|Obtiens 3 étoiles dans une leçon|احصل على 3 نجوم في درس|Consigue 3 estrellas en una lección|Ganhe 3 estrelas em uma lição|一节课拿到 3 颗星
+Star pupil|Ɗalibi tauraro|Akẹ́kọ̀ọ́ ìràwọ̀|Nwa akwụkwọ kpakpando|Star pupil|Élève vedette|التلميذ النجم|Alumno estrella|Aluno estrela|明星学生
+Get 3 stars 10 times|Sami taurari 3 sau 10|Gba ìràwọ̀ 3 nígbà 10|Nweta kpakpando 3 ugboro 10|Get 3 stars 10 times|Obtiens 3 étoiles 10 fois|احصل على 3 نجوم 10 مرات|Consigue 3 estrellas 10 veces|Ganhe 3 estrelas 10 vezes|10 次拿到 3 颗星
+On fire|Kana ci|Ó ń jó|Ọ na-ere ọkụ|You dey hot|En feu|متألّق|Imparable|Pegando fogo|火力全开
+Learn 3 days in a row|Koya kwana 3 a jere|Kẹ́kọ̀ọ́ fún ọjọ́ 3 léraléra|Mụta ụbọchị 3 n'usoro|Learn 3 days follow follow|Apprends 3 jours de suite|تعلّم 3 أيام متتالية|Aprende 3 días seguidos|Aprenda 3 dias seguidos|连续学习 3 天
+Super week|Mako na musamman|Ọ̀sẹ̀ àrà|Izu pụrụ iche|Super week|Super semaine|أسبوع رائع|Súper semana|Super semana|超级一周
+Learn 7 days in a row|Koya kwana 7 a jere|Kẹ́kọ̀ọ́ fún ọjọ́ 7 léraléra|Mụta ụbọchị 7 n'usoro|Learn 7 days follow follow|Apprends 7 jours de suite|تعلّم 7 أيام متتالية|Aprende 7 días seguidos|Aprenda 7 dias seguidos|连续学习 7 天
+Goal getter|Mai cimma buri|Aṣàṣeyọrí àfojúsùn|Onye na-emezu ebumnuche|Goal getter|Champion des objectifs|محقّق الأهداف|Cumplidor de metas|Batedor de metas|目标达人
+Finish 3 lessons in one day|Gama darussa 3 a rana ɗaya|Parí ẹ̀kọ́ 3 ní ọjọ́ kan|Gụchaa ihe ọmụmụ 3 n'otu ụbọchị|Finish 3 lessons for one day|Termine 3 leçons en un jour|أنهِ 3 دروس في يوم واحد|Termina 3 lecciones en un día|Termine 3 lições em um dia|一天完成 3 节课
+Clear speaker|Mai magana a fili|Olùsọ̀rọ̀ tó yé|Onye na-ekwu okwu doro anya|Clear talker|Orateur clair|متحدّث واضح|Habla clara|Fala clara|口齿清晰
+Say 20 words in Say it right|Faɗi kalmomi 20 a Faɗe shi daidai|Pe ọ̀rọ̀ 20 nínú Pè é dáadáa|Kpọọ okwu 20 na Kpọọ ya nke ọma|Talk 20 words for Talk am well|Dis 20 mots dans Bien prononcer|قل 20 كلمة في النطق الصحيح|Di 20 palabras en Dilo bien|Fale 20 palavras em Fale certo|在“读准它”里说 20 个单词
+Every room|Kowane ɗaki|Gbogbo yàrá|Ọnụ ụlọ niile|Every room|Toutes les pièces|كل الغرف|Todas las salas|Todas as salas|每个房间
+Try all four subjects|Gwada duk darussa huɗu|Gbìyànjú gbogbo ẹ̀kọ́ mẹ́rẹ̀ẹ̀rin|Nwaa ihe ọmụmụ anọ niile|Try all four subjects|Essaie les quatre matières|جرّب المواد الأربع|Prueba las cuatro materias|Experimente as quatro matérias|四门科目都试一试
+Term champion|Gwarzon zango|Akọni sáà|Onye mmeri oge|Term champion|Champion du trimestre|بطل الفصل|Campeón del trimestre|Campeão do trimestre|学期冠军
+Finish every week of a term in one subject|Gama kowane mako na zango ɗaya a darasi ɗaya|Parí gbogbo ọ̀sẹ̀ sáà kan nínú ẹ̀kọ́ kan|Gụchaa izu niile nke otu oge n'otu ihe ọmụmụ|Finish every week of one term for one subject|Termine toutes les semaines d'un trimestre dans une matière|أنهِ كل أسابيع فصل في مادة واحدة|Termina todas las semanas de un trimestre en una materia|Termine todas as semanas de um trimestre em uma matéria|完成一门科目一个学期的每一周
+My certificates|Takardun shaidata|Ìwé-ẹ̀rí mi|Asambodo m|My certificates|Mes certificats|شهاداتي|Mis certificados|Meus certificados|我的证书
+Finish every lesson in a term to earn a certificate you can print.|Gama kowane darasi a zango don samun takardar shaida da za ka iya bugawa.|Parí gbogbo ẹ̀kọ́ inú sáà kan láti gba ìwé-ẹ̀rí tí o lè tẹ̀ jáde.|Gụchaa ihe ọmụmụ niile n'otu oge iji nweta asambodo ị nwere ike ibipụta.|Finish every lesson for one term to get certificate wey you fit print.|Termine toutes les leçons d'un trimestre pour gagner un certificat à imprimer.|أنهِ كل دروس الفصل لتحصل على شهادة يمكنك طباعتها.|Termina todas las lecciones de un trimestre para ganar un certificado que puedes imprimir.|Termine todas as lições de um trimestre para ganhar um certificado para imprimir.|完成一个学期的全部课程，就能获得可打印的证书。
+Certificate|Takardar shaida|Ìwé-ẹ̀rí|Asambodo|Certificate|Certificat|شهادة|Certificado|Certificado|证书
+Print|Buga|Tẹ̀ ẹ́ jáde|Bipụta|Print|Imprimer|اطبع|Imprimir|Imprimir|打印

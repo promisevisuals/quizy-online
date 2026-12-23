@@ -1,10 +1,11 @@
 /** The language button for the side menu and Settings, and the list it opens. */
 import { Check, Languages, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { LANGS, setLang, useLang, type LangCode } from "@/lib/school/i18n";
 
 /** Switched on once every language file is in place. */
-const READY = false;
+const READY = true;
 
 export function LanguageButton({ className = "" }: { className?: string }) {
   const lang = useLang();
@@ -20,7 +21,7 @@ export function LanguageButton({ className = "" }: { className?: string }) {
           <b data-no-i18n>{cur.native}</b>
         </span>
       </button>
-      {open && <LanguageSheet onClose={() => setOpen(false)} />}
+      {open && createPortal(<LanguageSheet onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { Fragment, type PointerEvent as RPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { dateLocale } from "@/lib/school/i18n";
 import { ArrowLeft, Award, ChevronLeft, ChevronRight, Delete, Download, Eraser, Mail, Pause, Play, Printer, RotateCcw, Share2, Volume2, X } from "lucide-react";
 import { useSchool } from "@/lib/school/store";
 import { useQuiz } from "@/lib/quiz/store";
@@ -938,7 +939,7 @@ export function WeeklyReport({ level }: { level: LevelId }) {
     <section className="wr-card">
       <header>
         <h2>This week</h2>
-        <span>{week[0]!.d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – {now.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+        <span>{week[0]!.d.toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })} – {now.toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}</span>
       </header>
       <div className="wr-days" aria-label={`${active} of the last 7 days with learning`}>
         {week.map((w) => (

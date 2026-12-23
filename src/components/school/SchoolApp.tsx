@@ -11,7 +11,7 @@ import { signOut, trackVisit, useQuizSession, type PublicFlags } from "@/lib/qui
 import { notePlay, startEngagement } from "@/lib/quiz/engage";
 import { LearnMore } from "@/components/school/LearnMore";
 import { LanguageButton } from "@/components/school/LanguagePicker";
-import { initLang } from "@/lib/school/i18n";
+import { dateLocale, initLang, useLang } from "@/lib/school/i18n";
 import { HeroArt, Photo, SubjectArt, SUBJECT_PHOTO, photoUrl, type PhotoName } from "@/components/school/Art";
 import { SkillTrack } from "@/components/skills/SkillTrack";
 import { SPEAK } from "@/lib/skills/speak";
@@ -788,7 +788,8 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
   ];
   const goalsDone = goals.filter((g) => g.ok).length;
   const now = new Date();
-  const dateLine = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const lang = useLang();
+  const dateLine = now.toLocaleDateString(dateLocale(lang), { weekday: "long", day: "numeric", month: "long" });
   const ring = `${(goalsDone / goals.length) * 360}deg`;
   const onBell = () => {
     if (notes > 0) document.getElementById("sx-inbox")?.scrollIntoView({ behavior: "smooth", block: "center" });
