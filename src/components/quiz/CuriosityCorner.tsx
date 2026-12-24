@@ -5,7 +5,8 @@
  */
 import { type FormEvent, type PointerEvent as RPointerEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ExternalLink, Loader2, Search, Send, Sparkles, Volume2, X } from "lucide-react";
+import { ExternalLink, Flag, Loader2, Search, Send, Sparkles, Volume2, X } from "lucide-react";
+import { sendQuizyFeedback } from "@/lib/quiz/cloud";
 import { APP, APP_ID } from "@/lib/app";
 import { useQuiz } from "@/lib/quiz/store";
 
@@ -56,6 +57,8 @@ export function CuriosityCorner() {
   const [loading, setLoading] = useState<"" | "short" | "long">("");
   const [err, setErr] = useState("");
   const [ans, setAns] = useState<Answer | null>(null);
+  // Anyone can report an AI answer that is wrong or not right for children; it goes to the owner's feedback inbox.
+  const [reported, setReported] = useState<"" | "sending" | "sent">("");
   const [recent, setRecent] = useState<string[]>([]);
   const [mounted, setMounted] = useState(false);
   // The Ask button can be dragged anywhere so it never hides a question. Its spot is remembered.
@@ -163,6 +166,7 @@ export function CuriosityCorner() {
     }
     setErr("");
     setAns(null);
+    setReported("");
     setLoading("short");
     try {
       const r = await ask(question, false, audience);
@@ -208,6 +212,7 @@ export function CuriosityCorner() {
 
   function reset() {
     setAns(null);
+    setReported("");
     setQ("");
     setErr("");
     window.setTimeout(() => input.current?.focus(), 50);
@@ -312,6 +317,19 @@ export function CuriosityCorner() {
                       <Search aria-hidden /> New question
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    className="cc-report"
+                    disabled={reported !== ""}
+                    onClick={() => {
+                      setReported("sending");
+                      sendQuizyFeedback({ kind: "problem", context: `${APP_ID}:curiosity-report`, comment: `Reported AI answer.\nQuestion: ${ans.q}\nAnswer: ${ans.short}${ans.long ? `\nMore: ${ans.long}` : ""}`.slice(0, 1900) })
+                        .then(() => setReported("sent"))
+                        .catch(() => setReported(""));
+                    }}
+                  >
+                    <Flag aria-hidden /> {reported === "sent" ? "Thanks! We'll check this answer." : reported === "sending" ? "Sending…" : "Report this answer"}
+                  </button>
                   {ans.sources.length > 0 && (
                     <div className="cc-sources">
                       <p>Checked with:</p>

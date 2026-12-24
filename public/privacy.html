@@ -43,7 +43,8 @@
     <li><b>Learning time:</b> to give everyone a fair amount of free learning time, the app sends the minutes used, together with a random device number. The random number is made by the app and does not identify the child.</li>
     <li><b>Learning pass codes:</b> if a parent types in a pass code, we check it and count the time used with it.</li>
     <li><b>Optional account:</b> a parent can create a free account to save progress and use it on another device. We then keep the parent’s email address (or the Google sign-in they choose) and the child’s progress.</li>
-    <li><b>Feedback:</b> if someone sends us feedback from the app, we keep the message.</li>
+    <li><b>Curiosity Corner questions:</b> when someone types a question into Curiosity Corner (the “Ask” button), the question is sent to our server and to OpenAI, which writes a short answer after checking the web. We ask users not to type personal details there. Questions are not linked to a name or account.</li>
+    <li><b>Feedback and reports:</b> if someone sends us feedback, or reports a Curiosity Corner answer, we keep the message so we can check it.</li>
   </ul>
   <p>We do not ask for a child’s surname, address, phone number, photo, location or school.</p>
 
@@ -57,6 +58,7 @@
   <h2>Services that help run the app</h2>
   <ul>
     <li><b>Vercel</b> hosts the app, and <b>Supabase</b> stores the server information described above.</li>
+    <li><b>OpenAI</b> answers Curiosity Corner questions. It receives the question only, not the child’s name or progress. Answers are filtered to be suitable for children, and anyone can report an answer from the app.</li>
     <li>Pictures in the app are loaded from <b>Unsplash</b>, and fonts from <b>Google Fonts</b>. Like any website, these services receive the device’s internet address when they send the pictures or fonts.</li>
     <li>Some lessons link to free learning videos and pages on other websites, such as YouTube. Those sites have their own privacy policies.</li>
   </ul>
