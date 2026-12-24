@@ -252,7 +252,7 @@ export function CuriosityCorner() {
               </span>
               <div className="cc-titles">
                 <h2>Curiosity Corner</h2>
-                <p>Ask anything you want to check. Answers are checked on the internet.</p>
+                <p>Ask anything you want to check. Answers are checked on the internet. Please don’t type your name, address or phone number.</p>
               </div>
               <button type="button" className="cc-close" onClick={() => setOpen(false)} aria-label="Close Curiosity Corner">
                 <X aria-hidden />
