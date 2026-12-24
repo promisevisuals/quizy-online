@@ -4,6 +4,16 @@ import { useSchool } from "@/lib/school/store";
 import { useQuiz } from "@/lib/quiz/store";
 import { levelOf } from "@/lib/school/lessons";
 import { backText, minutes, usage, usePlan, whatsappLink } from "@/lib/school/plan";
+import { isPlayApp } from "@/lib/school/playstore";
+
+// In the Google Play app nothing points to buying (see playstore.ts).
+const PLAY_PROBLEMS: Record<string, string> = {
+  not_found: "We couldn't find that code. Check the letters and try again.",
+  expired: "This learning pass has ended. Free learning time still works.",
+  too_many_devices: "This pass is already being used on 2 phones or tablets.",
+  other_class: "This pass is for a different class, so free time applies in this class.",
+};
+const problemText = (k: string) => (isPlayApp() ? PLAY_PROBLEMS : PROBLEMS)[k];
 
 const PROBLEMS: Record<string, string> = {
   not_found: "We couldn't find that code. Check the letters and try again.",
@@ -96,10 +106,10 @@ export function LearningTimeCard({ onUpgrade }: { onUpgrade: () => void }) {
       <Meter label="Today" used={t.day} limit={t.snap.day_limit} note={`${minutes(t.dayLeft)} left of ${minutes(t.snap.day_limit)}. Resets at midnight.`} />
       <Meter label="This week" used={t.week} limit={t.snap.week_limit} note={`${minutes(t.weekLeft)} left of ${minutes(t.snap.week_limit)}. Resets on Monday.`} />
       {t.out && <p className="lp-out">Time's up. Learning time comes back {midnight}.</p>}
-      {t.snap.problem && <p className="lp-warn">{PROBLEMS[t.snap.problem]}</p>}
+      {t.snap.problem && <p className="lp-warn">{problemText(t.snap.problem)}</p>}
       {!t.snap.paid && (
         <button type="button" className="sh-cta lp-more" onClick={onUpgrade}>
-          Get more learning time
+          {isPlayApp() ? "Have a pass code?" : "Get more learning time"}
         </button>
       )}
     </section>
@@ -135,7 +145,7 @@ export function TimeUp({ onProgress, onSettings, onUpgrade }: { onProgress: () =
       </div>
       {!t.snap.paid && (
         <button type="button" className="sh-cta lp-more" onClick={onUpgrade}>
-          Get more learning time
+          {isPlayApp() ? "Have a pass code?" : "Get more learning time"}
         </button>
       )}
       <p className="lp-small">Grown-ups: free time is {t.snap.free_day} minutes a day and {minutes(t.snap.free_week * 60)} a week.</p>
@@ -183,13 +193,16 @@ export function GetMoreTime({ onBack }: { onBack: () => void }) {
     if (s.paid) setMsg(`✓ Pass added for ${s.pass?.child}. Enjoy the extra learning time!`);
     else if (s.problem === "other_class") setMsg(`This pass is for ${s.pass?.levels.map((l) => levelOf(l as never)?.name ?? l).join(", ")}. Switch to that class to use it.`);
     else {
-      setMsg(PROBLEMS[s.problem ?? "not_found"] ?? "That code didn't work.");
+      setMsg(problemText(s.problem ?? "not_found") ?? "That code didn't work.");
       if (s.problem === "not_found") setPass("");
     }
   };
 
+  const play = isPlayApp();
   return (
     <section className="lp-get">
+      {!play && (
+      <>
       <div className="lp-hero">
         <p className="lp-kicker">Learning pass</p>
         <h2>
@@ -221,6 +234,15 @@ export function GetMoreTime({ onBack }: { onBack: () => void }) {
           <MessageCircle aria-hidden /> Message us on WhatsApp
         </a>
       </div>
+      </>
+      )}
+      {play && (
+        <div className="lp-hero">
+          <p className="lp-kicker">Learning time</p>
+          <h2>Free learning time every day</h2>
+          <p>{t.snap.free_day} minutes a day and {minutes(t.snap.free_week * 60)} a week, back every night and every Monday. If you already have a learning pass code, type it below to use it in this app.</p>
+        </div>
+      )}
       <div className="lp-code">
         <label htmlFor="lp-code">
           <KeyRound aria-hidden /> Have a pass code?
