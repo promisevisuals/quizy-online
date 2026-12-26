@@ -3,6 +3,9 @@
  * Screens here: opening, welcome, home (journey, challenges, games, more), question, break, results, shop.
  * Rarer screens (weekly card, online battle, command center, the fun games) reuse the shared components.
  */
+import { SoundButton } from "@/components/SoundButton";
+import { play as playSound } from "@/lib/sound/engine";
+import { useQuizSounds } from "@/lib/sound/useQuizSounds";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
@@ -190,6 +193,7 @@ export function KingsApp() {
   const [tab, setTab] = useState<HomeTab>("journey");
   const [flags, setFlags] = useState<PublicFlags>(OPEN_FLAGS);
   const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
+  useQuizSounds();
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -211,6 +215,7 @@ export function KingsApp() {
   // The opening card waits until the reader taps "Tap to begin".
   const [gateLeaving, setGateLeaving] = useState(false);
   const enter = useCallback(() => {
+    playSound("newLand");
     setGateLeaving(true);
     window.setTimeout(() => setGate(false), 450);
   }, []);
@@ -341,6 +346,7 @@ function KqHeader({ onHelp }: { onHelp: () => void }) {
             <CircleHelp className="size-5" aria-hidden />
           </button>
         )}
+        <SoundButton className="kq-round" />
       </div>
       <button type="button" className="kq-crest" onClick={() => park(name ? "map" : "camp")}>
         <img src={APP.mark} alt="" />
@@ -1644,7 +1650,11 @@ function KqLegacy({ title, back, children }: { title?: string; back?: boolean; c
 }
 
 function KqGame({ children }: { children: ReactNode }) {
-  return <div className="kq-game">{children}</div>;
+  return (
+    <div className="kq-game" data-sfx="off">
+      {children}
+    </div>
+  );
 }
 
 /** "Did you know?" Bible facts, opening on the side that matches the player's path. */

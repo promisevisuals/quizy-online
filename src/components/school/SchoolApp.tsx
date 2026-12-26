@@ -26,7 +26,9 @@ import { QuickFeedback } from "@/components/quiz/QuickFeedback";
 import { ShareQuizyButton } from "@/components/quiz/ShareQuizy";
 import { Inbox, PvCredit } from "@/components/quiz/QuizApp";
 import { useQuiz } from "@/lib/quiz/store";
-import { setSfxMuted, sfx } from "@/lib/quiz/sfx";
+import { sfx } from "@/lib/quiz/sfx";
+import { SoundButton } from "@/components/SoundButton";
+import { getSoundSettings, play as playSound, setSoundSettings, wantMusic, wireSound } from "@/lib/sound/engine";
 import type { SQ } from "@/lib/school/core";
 import {
   LEVELS,
@@ -289,7 +291,18 @@ export function SchoolApp() {
   const sound = useSchool((s) => s.sound);
   const slow = useSchool((s) => s.slowVoice);
   useEffect(() => initLang(), []);
-  useEffect(() => setSfxMuted(!sound), [sound]);
+  // Music and sounds (shared engine). The old "Sound effects: off" choice carries over once.
+  useEffect(() => {
+    wireSound();
+    try {
+      if (!sound && !localStorage.getItem("pv-sound-v1")) setSoundSettings({ muted: true });
+    } catch {
+      /* ignore */
+    }
+    wantMusic(true);
+    return () => wantMusic(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => setSlowVoice(slow), [slow]);
   const [ready, setReady] = useState(false);
   const [help, setHelp] = useState(false);
@@ -399,7 +412,7 @@ export function SchoolApp() {
           <button type="button" className="sh-back sh-back-game" onClick={() => useQuiz.setState({ screen: "map" })}>
             <ArrowLeft className="size-5" aria-hidden /> Back to the yard
           </button>
-          <div className="mt-3 flex flex-1 flex-col">
+          <div className="mt-3 flex flex-1 flex-col" data-sfx="off">
             {screen === "bounce" && <Bounce />}
             {screen === "match" && <Match3 />}
             {screen === "snake" && <WordSnake />}
@@ -512,6 +525,7 @@ function TopBar({ title, onBack, children }: { title?: string; onBack?: () => vo
       )}
       <p className="sh-top-title">{title ?? "School at Home"}</p>
       {children}
+      <SoundButton className="sh-back sh-sound" />
       <span className="sh-chip" aria-label={`${stars} stars`}>
         <Star className="size-4 sh-star-ico" aria-hidden /> {stars}
       </span>
@@ -813,6 +827,7 @@ function Home({ name, level, go, onHelp, onMenu }: { name: string; level: LevelI
         </span>
         <span className="sx-top-gap" />
         <DateChip />
+        <SoundButton className="sx-icon" />
         <span className="sx-bell-wrap">
           <button type="button" className="sx-icon" onClick={onBell} aria-label={notes > 0 ? `${notes} new messages` : "Messages"}>
             <Bell aria-hidden />
@@ -1230,8 +1245,6 @@ function Quiz({ level, s, t, i, go, backTick }: { level: LevelId; s: SubjectId; 
     const newStars = st ? record(lessonKey(level, s, t, i), st) : 0;
     const tickets = st ? 1 + newStars : 0;
     if (tickets) useQuiz.setState((x) => ({ tickets: x.tickets + tickets }));
-    if (st) sfx.word();
-    else sfx.gameOver();
     const fresh = currentStickers(level).filter((x) => x.got && !before.has(x.id)).map((x) => x.id);
     go({ k: "result", s, t, i, correct: c, total: qs.length, lives: l, newStars, tickets, missed, fresh });
   };
@@ -1242,15 +1255,16 @@ function Quiz({ level, s, t, i, go, backTick }: { level: LevelId; s: SubjectId; 
     stopSpeaking();
     if (j === q.a) {
       setCorrect((c) => c + 1);
-      sfx.chomp(correct);
+      playSound("correct");
     } else {
       setLives((l) => l - 1);
       setMissed((m) => [...m, { q: q.q, show: q.show, picked: q.opts[j]!, right: q.opts[q.a]!, exp: q.exp }]);
-      sfx.wrong();
+      playSound("wrong");
     }
   };
   const next = () => {
     if (lives <= 0 || idx + 1 >= qs.length) return finish(correct, lives);
+    playSound("next");
     setPicked(null);
     setIdx(idx + 1);
   };
@@ -1389,7 +1403,11 @@ function Result({ level, s, t, i, correct, total, lives, newStars, tickets, miss
   const nextT = nextI === null && t !== "3" ? (String(Number(t) + 1) as Term) : null;
   const msg = st === 3 ? "Perfect! You are a star." : st === 2 ? "Great work!" : st === 1 ? "Good try! Play again for more stars." : "You ran out of hearts. Read the lesson again and have another go.";
   useEffect(() => {
+    playSound(st === 3 ? "bigWin" : st ? "win" : "wrong");
+    // New stickers get their own sparkle once the win has started.
+    const t = won.length ? window.setTimeout(() => playSound("badge"), 1400) : 0;
     speak(`${correct} out of ${total}. ${msg}`);
+    return () => window.clearTimeout(t);
   }, []);
   return (
     <>
@@ -1619,7 +1637,10 @@ function silentSeen(parts: string[], pi: number, ci: number, letter: string) {
 
 function PlayYard({ go }: { go: (v: View) => void }) {
   const tickets = useQuiz((s) => s.tickets);
-  const open = (id: GameId) => useQuiz.setState({ screen: id as never });
+  const open = (id: GameId) => {
+    playSound("newLand");
+    useQuiz.setState({ screen: id as never });
+  };
   return (
     <>
       <TopBar title="Play Yard" onBack={() => go({ k: "home" })} />
@@ -1840,6 +1861,7 @@ function SchoolGate({ ready, onEnter }: { ready: boolean; onEnter: () => void })
   const leave = useCallback(() => {
     if (!ready || leaveStarted.current) return;
     leaveStarted.current = true;
+    playSound("newLand");
     setLeaving(true);
     window.setTimeout(onEnter, 380);
   }, [onEnter, ready]);
@@ -1906,10 +1928,17 @@ function Settings({ go }: { go: (v: View) => void }) {
   return (
     <div className="sh-settings">
       <label>
-        <input type="checkbox" checked={sound} onChange={(e: ChangeEvent<HTMLInputElement>) => setSound(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={sound && !getSoundSettings().muted}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => {
+            setSound(e.target.checked);
+            setSoundSettings({ muted: !e.target.checked });
+          }}
+        />
         <span>
-          <b>Sound effects</b>
-          <small>Dings for right answers and games</small>
+          <b>Music and sounds</b>
+          <small>Music, dings for right answers and game sounds. Use the music button at the top to change the volume.</small>
         </span>
       </label>
       <label>
