@@ -1,4 +1,5 @@
 /** King's Bible Quest: the Bible Stories shelf, the page-by-page reader and the end-of-story celebration. */
+import { play as playSound } from "@/lib/sound/engine";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, ChevronLeft, ChevronRight, RotateCcw, Square, Volume2, X } from "lucide-react";
@@ -101,7 +102,10 @@ function Reader({ story, onClose, onQuiz }: { story: Story; onClose: () => void;
       setTalking(false);
       setQuiz(false);
       const next = Math.max(0, Math.min(total, to));
-      if (next === total && page < total) markStoryRead(story.id);
+      if (next === total && page < total) {
+        markStoryRead(story.id);
+        playSound("win");
+      } else if (next !== page) playSound("next");
       setPage(next);
     },
     [page, total, story.id],
@@ -254,8 +258,10 @@ function StoryQuiz({ story, onAgain, onClose }: { story: Story; onAgain: () => v
   const order = useMemo(() => qs.map((q) => shuffled(q.a)), [qs, round]);
   const finished = n >= qs.length;
   useEffect(() => {
-    if (finished) saveQuizBest(story.id, score);
-  }, [finished, score, story.id]);
+    if (!finished) return;
+    saveQuizBest(story.id, score);
+    playSound(score === qs.length ? "bigWin" : score > 0 ? "win" : "wrong");
+  }, [finished, score, story.id, qs.length]);
   if (finished) {
     return (
       <div className="ks-end ks-quiz-end">
@@ -308,6 +314,7 @@ function StoryQuiz({ story, onAgain, onClose }: { story: Story; onAgain: () => v
             className={picked == null ? "" : i === q.ok ? "is-right" : i === picked ? "is-wrong" : "is-dim"}
             onClick={() => {
               setPicked(i);
+              playSound(i === q.ok ? "correct" : "wrong");
               if (i === q.ok) setScore((v) => v + 1);
             }}
           >
@@ -324,6 +331,7 @@ function StoryQuiz({ story, onAgain, onClose }: { story: Story; onAgain: () => v
             className="ks-btn ks-btn-gold"
             onClick={() => {
               setPicked(null);
+              if (n + 1 < qs.length) playSound("next");
               setN((v) => v + 1);
             }}
           >

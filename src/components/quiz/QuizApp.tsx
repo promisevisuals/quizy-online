@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SoundButton } from "@/components/SoundButton";
+import { play as playSound } from "@/lib/sound/engine";
+import { useQuizSounds } from "@/lib/sound/useQuizSounds";
 import { LegalLink } from "@/components/LegalNotice";
 import { Link } from "@tanstack/react-router";
 import {
@@ -115,6 +118,7 @@ export function QuizApp() {
   const [gate, setGate] = useState<"card" | null>("card");
   const [flags, setFlags] = useState<PublicFlags>(OPEN_FLAGS);
   const onFlags = useCallback((next: PublicFlags) => setFlags(next), []);
+  useQuizSounds();
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -196,13 +200,17 @@ export function QuizApp() {
             {screen === "certificate" && <Certificate />}
             {screen === "battle" && <BattleRoom />}
             {screen === "command" && <CommandCenter />}
-            {screen === "snake" && <WordSnake />}
-            {screen === "memory" && <MemoryMatch />}
-            {screen === "label" && <LabelLab />}
-            {screen === "bricks" && <Bricks />}
-            {screen === "whot" && <Whot />}
-            {screen === "match" && <Match3 />}
-            {screen === "bounce" && <Bounce />}
+            {["snake", "memory", "label", "bricks", "whot", "match", "bounce"].includes(screen) && (
+              <div data-sfx="off" style={{ display: "contents" }}>
+                {screen === "snake" && <WordSnake />}
+                {screen === "memory" && <MemoryMatch />}
+                {screen === "label" && <LabelLab />}
+                {screen === "bricks" && <Bricks />}
+                {screen === "whot" && <Whot />}
+                {screen === "match" && <Match3 />}
+                {screen === "bounce" && <Bounce />}
+              </div>
+            )}
             {screen === "wonders" && <WonderWorld audiences={[{ id: "all", label: "All", packs: WORLD_PACKS }]} storageKey="quizy-wonders" onBack={() => useQuiz.getState().go("map")} />}
             {(screen === "speak" || screen === "charm") && (
               <SkillTrack
@@ -220,7 +228,14 @@ export function QuizApp() {
           {screen !== "play" && <LegalLink className="app-footer-legal" />}
         </div>
       )}
-      {gate && <TrailGate onEnter={() => setGate(null)} />}
+      {gate && (
+        <TrailGate
+          onEnter={() => {
+            playSound("newLand");
+            setGate(null);
+          }}
+        />
+      )}
       {help && <HelpMap onClose={() => setHelp(false)} />}
     </main>
   );
@@ -379,6 +394,7 @@ function ScreenBar({ onHelp }: { onHelp: () => void }) {
           {streak}
         </span>
       </span>
+      <SoundButton className="jr-help" />
       <button type="button" className="jr-help" onClick={onHelp} aria-label="Help: how to play">
         ?
       </button>
@@ -438,6 +454,7 @@ function TopBar({ onHelp }: { onHelp: () => void }) {
           <CircleHelp className="size-5" />
         </button>
         <ShareQuizyButton />
+        <SoundButton className="inline-flex size-11 items-center justify-center rounded-2xl border border-line" />
         <button
           type="button"
           aria-pressed={voiceOn}
@@ -857,6 +874,7 @@ function Hud({ onHelp }: { onHelp: () => void }) {
       <button type="button" className="jr-help" onClick={onHelp} aria-label="Help: how to play">
         ?
       </button>
+      <SoundButton className="jr-help" />
       <button type="button" className="jr-me" onClick={() => park("camp")} aria-label="Change name and level">
         <span className="jr-avatar">
           <img src={APP.mark} alt="" />

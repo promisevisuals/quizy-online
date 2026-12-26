@@ -1,4 +1,5 @@
 import raw from "@/data/bank.json";
+import { play as playClip } from "@/lib/sound/engine";
 import { matchesPick, type LandPick } from "@/lib/quiz/topics";
 
 export type Difficulty = "easy" | "medium" | "difficult" | "advanced";
@@ -390,28 +391,9 @@ export function randomBreak(seen: string[] = []) {
   return { card, seen: nextSeen };
 }
 
-let audio: AudioContext | null = null;
-
+/** Right or wrong answer sound (uses the app's own recordings). */
 export function playTone(ok: boolean) {
-  if (typeof window === "undefined") return;
-  try {
-    const Ctx = window.AudioContext;
-    if (!audio) audio = new Ctx();
-    if (audio.state === "suspended") void audio.resume();
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.type = "sine";
-    osc.frequency.value = ok ? 587 : 196;
-    if (!ok) osc.frequency.exponentialRampToValueAtTime(140, audio.currentTime + 0.16);
-    gain.gain.value = 0.14;
-    osc.connect(gain);
-    gain.connect(audio.destination);
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(1e-4, audio.currentTime + 0.2);
-    osc.stop(audio.currentTime + 0.21);
-  } catch {
-    /* sound is optional */
-  }
+  playClip(ok ? "correct" : "wrong");
 }
 
 export function speak(text: string) {

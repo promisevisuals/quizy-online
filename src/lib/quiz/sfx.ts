@@ -1,32 +1,28 @@
 /**
- * Game sound effects, made on the fly with Web Audio (no sound files to download).
- * Every sound is optional: if the browser blocks audio, the game just stays quiet.
+ * Game sound effects. Quick game noises (moves, jumps, chomps) are made on the fly with Web Audio;
+ * wins, level-ups, game overs and power-ups use PromiseVisuals' own recordings (see lib/sound).
+ * Everything follows the player's volume settings, and stays quiet if the browser blocks audio.
  */
 
-let ctx: AudioContext | null = null;
-let muted = false;
-/** Lets an app turn all sound effects off (School at Home has a sound switch). */
+import { audioContext, effectsBus, noteSound, play as playClip, setSoundSettings, soundsOn } from "@/lib/sound/engine";
+
+/** School at Home's old on/off switch now drives the shared sound settings. */
 export function setSfxMuted(m: boolean) {
-  muted = m;
+  setSoundSettings({ muted: m });
 }
 
 function audio() {
-  if (typeof window === "undefined") return null;
-  try {
-    if (!ctx) ctx = new window.AudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
-    return ctx;
-  } catch {
-    return null;
-  }
+  return audioContext();
 }
 
 type Note = { f: number; to?: number; at?: number; len: number; type?: OscillatorType; vol?: number };
 
 function play(notes: Note[]) {
-  if (muted) return;
+  noteSound();
+  if (!soundsOn()) return;
   const a = audio();
-  if (!a) return;
+  const out = effectsBus();
+  if (!a || !out) return;
   const now = a.currentTime;
   for (const n of notes) {
     try {
@@ -40,7 +36,7 @@ function play(notes: Note[]) {
       gain.gain.exponentialRampToValueAtTime(n.vol ?? 0.2, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + n.len);
       osc.connect(gain);
-      gain.connect(a.destination);
+      gain.connect(out);
       osc.start(start);
       osc.stop(start + n.len + 0.02);
     } catch {
@@ -51,8 +47,11 @@ function play(notes: Note[]) {
 
 /** A short crunchy burst of noise, for the chewing part of a bite. */
 function crunch(at: number, len: number, vol: number) {
+  noteSound();
+  if (!soundsOn()) return;
   const a = audio();
-  if (!a) return;
+  const out = effectsBus();
+  if (!a || !out) return;
   try {
     const frames = Math.floor(a.sampleRate * len);
     const buffer = a.createBuffer(1, frames, a.sampleRate);
@@ -67,7 +66,7 @@ function crunch(at: number, len: number, vol: number) {
     gain.gain.value = vol;
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(a.destination);
+    gain.connect(out);
     src.start(a.currentTime + at);
   } catch {
     /* sound is optional */
@@ -94,21 +93,19 @@ export const sfx = {
   },
   /** A whole word spelled: a quick happy run up. */
   word() {
-    [523, 659, 784, 1047].forEach((f, i) => play([{ f, at: i * 0.09, len: 0.16, type: "triangle", vol: 0.22 }]));
-    play([{ f: 1319, at: 0.36, len: 0.35, type: "sine", vol: 0.16 }]);
+    playClip("correct");
   },
+
   /** Out of lives: a sad slide down. */
   gameOver() {
-    [392, 370, 349].forEach((f, i) => play([{ f, at: i * 0.28, len: 0.26, type: "triangle", vol: 0.22 }]));
-    play([{ f: 330, to: 196, at: 0.84, len: 0.7, type: "triangle", vol: 0.22 }]);
+    playClip("wrong");
   },
+
   /** Go! */
   start() {
-    play([
-      { f: 392, len: 0.1, type: "triangle", vol: 0.2 },
-      { f: 587, at: 0.1, len: 0.16, type: "triangle", vol: 0.22 },
-    ]);
+    playClip("next");
   },
+
   /** Little click for taps and turns. */
   tick() {
     play([{ f: 1200, len: 0.03, type: "square", vol: 0.04 }]);
@@ -134,8 +131,9 @@ export const sfx = {
   },
   /** Level up / goal reached. */
   levelUp() {
-    [659, 784, 988, 1319].forEach((f, i) => play([{ f, at: i * 0.08, len: 0.18, type: "square", vol: 0.08 }]));
+    playClip("newLand");
   },
+
   /** A card slides onto the table. */
   card() {
     crunch(0, 0.05, 0.12);
@@ -191,8 +189,9 @@ export const sfx = {
   },
   /** You won the game or the level. */
   win() {
-    [523, 659, 784, 1047, 784, 1047].forEach((f, i) => play([{ f, at: i * 0.11, len: 0.2, type: "triangle", vol: 0.2 }]));
+    playClip("win");
   },
+
   /** Squash! */
   stomp() {
     play([{ f: 520, to: 180, len: 0.12, type: "square", vol: 0.1 }]);
@@ -207,8 +206,9 @@ export const sfx = {
   },
   /** A power-up is yours. */
   power() {
-    [523, 784, 659, 1047, 1319].forEach((f, i) => play([{ f, at: i * 0.06, len: 0.12, type: "square", vol: 0.07 }]));
+    playClip("sparkle");
   },
+
   /** A gem. */
   gem() {
     play([{ f: 1568, len: 0.06, type: "sine", vol: 0.12 }, { f: 2093, at: 0.05, len: 0.1, type: "sine", vol: 0.1 }]);
@@ -237,6 +237,7 @@ export const sfx = {
   },
   /** A big win fanfare (boss beaten, sweet crush). */
   fanfare() {
-    [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => play([{ f, at: i * 0.12, len: 0.22, type: "square", vol: 0.08 }, { f: f / 2, at: i * 0.12, len: 0.22, type: "triangle", vol: 0.1 }]));
+    playClip("bigWin");
   },
+
 };
