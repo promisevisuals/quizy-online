@@ -20,5 +20,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
+      # Run these even when an older test fails, so type and lint problems still show up.
       - run: npm run typecheck
+        if: success() || failure()
       - run: npm run lint
+        if: success() || failure()
