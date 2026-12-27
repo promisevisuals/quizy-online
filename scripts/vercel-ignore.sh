@@ -5,7 +5,8 @@
 APP="$1"
 CHANGED=$(git diff --name-only HEAD^ HEAD 2>/dev/null) || exit 1
 [ -z "$CHANGED" ] && exit 1
-SCHOOL='src/components/school/|src/lib/school/|scripts/i18n/|public/i18n/|public/art/school/|public/privacy\.html|public/delete-account\.html|public/\.well-known/'
+SCHOOL='src/components/school/|src/lib/school/|scripts/i18n/|public/i18n/|public/art/school/|public/privacy\.html|public/delete-account\.html'
+# public/.well-known/assetlinks.json is shared by all three apps (Android app links), so a change there rebuilds every app.
 KINGS='src/components/kings/|src/lib/kings|public/art/kings/'
 case "$APP" in
   school) OTHER="^($KINGS)" ;;
