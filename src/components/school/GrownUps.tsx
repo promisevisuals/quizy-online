@@ -5,10 +5,10 @@ import { openLegal } from "@/components/LegalNotice";
 
 /** Other PromiseVisuals apps, in the order the owner asked for. King's Bible Quest stays last. */
 const APPS = [
-  { name: "Quizy", about: "Quick quiz games for the whole family.", url: "https://quizy.promisevisuals.com", icon: "/icons/quizy-192.png" },
+  { name: "Quizy", about: "Quick quiz games for the whole family.", url: "https://quizy.promisevisuals.com", icon: "/icons/quizy-v2-192.png" },
   { name: "King Codes", about: "Make QR codes for links, Wi-Fi, contacts and more.", url: "https://kingcodes.promisevisuals.com", icon: "/icons/pv-kingcodes-192.png" },
   { name: "M King Reads", about: "Read novels and classic books for free.", url: "https://mkingreads.promisevisuals.com", icon: "/icons/pv-mkingreads-192.png" },
-  { name: "King's Bible Quest", about: "Illustrated Bible stories and quizzes for children.", url: "https://kings.promisevisuals.com", icon: "/icons/kings-v2-192.png" },
+  { name: "King's Bible Quest", about: "Illustrated Bible stories and quizzes for children.", url: "https://kings.promisevisuals.com", icon: "/icons/kings-v3-192.png" },
 ];
 const WEBSITE = "https://promisevisuals.com";
 const EMAIL = "uchepromiseok@gmail.com";
