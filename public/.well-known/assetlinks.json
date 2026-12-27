@@ -1,12 +1,26 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.promisevisuals.schoolathome",
       "sha256_cert_fingerprints": [
         "CB:85:6C:F2:5E:C0:2E:42:CC:DE:3B:AC:7B:A6:38:6B:6B:CE:14:3B:B9:FA:D2:3E:1B:DB:B4:67:F2:0F:F8:2F",
         "B2:F1:88:88:AC:F0:A0:73:5D:2B:F1:39:39:50:B2:5F:C9:6C:B8:D1:88:78:CA:06:85:01:60:33:80:EE:2D:F9"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.promisevisuals.kingsbiblequest",
+      "sha256_cert_fingerprints": [
+        "22:C3:47:48:BC:8F:3F:E0:CD:A3:0D:31:1F:8A:0E:10:85:CB:6A:6C:8E:E8:95:0E:A4:50:79:BA:EC:67:34:F6"
       ]
     }
   }
