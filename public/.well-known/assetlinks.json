@@ -23,5 +23,17 @@
         "22:C3:47:48:BC:8F:3F:E0:CD:A3:0D:31:1F:8A:0E:10:85:CB:6A:6C:8E:E8:95:0E:A4:50:79:BA:EC:67:34:F6"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.promisevisuals.quizy",
+      "sha256_cert_fingerprints": [
+        "6E:A5:22:29:E2:5C:37:2F:AD:8E:FE:D6:B6:B1:58:78:9B:02:A4:25:C5:92:0D:BB:22:1F:3D:02:C9:61:C0:43"
+      ]
+    }
   }
 ]
