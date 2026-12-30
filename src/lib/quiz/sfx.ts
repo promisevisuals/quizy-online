@@ -73,6 +73,11 @@ function crunch(at: number, len: number, vol: number) {
   }
 }
 
+/** Tells the games-only page (/play) that a game was won, so it can pass it on to a partner app. */
+function announceWin(big: boolean) {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("pv:game-win", { detail: { big } }));
+}
+
 export const sfx = {
   /** Snake eats the right letter: a "nom" that rises with each letter of the word. */
   chomp(step = 0) {
@@ -190,6 +195,7 @@ export const sfx = {
   /** You won the game or the level. */
   win() {
     playClip("win");
+    announceWin(false);
   },
 
   /** Squash! */
@@ -238,6 +244,7 @@ export const sfx = {
   /** A big win fanfare (boss beaten, sweet crush). */
   fanfare() {
     playClip("bigWin");
+    announceWin(true);
   },
 
 };
