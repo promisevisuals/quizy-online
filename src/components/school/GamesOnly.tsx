@@ -19,6 +19,9 @@
  *   { type: "open", game: id }         open a game
  *   { type: "close" }                  close the game and return to the list
  *
+ * Approved homes: inside another website (iframe) the games only open, and only talk, when that
+ * website is listed in APPROVED_HOMES. Opened directly or inside a native app WebView, they always work.
+ *
  * Nothing about the child is collected or sent anywhere else.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -46,16 +49,42 @@ const IDS = GAMES.map((g) => g.id) as readonly string[];
 const isGame = (v: unknown): v is GameId => typeof v === "string" && IDS.includes(v);
 const cleanList = (v: unknown): GameId[] => (Array.isArray(v) ? v.filter(isGame) : []);
 
+/** Websites allowed to show these games inside their app. Add a partner's live address here when it is ready. */
+const APPROVED_HOMES = [
+  // Orbit AI (partner app): preview / dev and shared builds
+  "https://ais-dev-iumdqymx5jvpcxmf2p7aad-120217694017.europe-west2.run.app",
+  "https://ais-pre-iumdqymx5jvpcxmf2p7aad-120217694017.europe-west2.run.app",
+  // PromiseVisuals' own sites
+  "https://school.promisevisuals.com",
+  "https://quizy.promisevisuals.com",
+  "https://promisevisuals.com",
+];
+const isLocal = (o: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(o);
+const approved = (o: string | null | undefined) => !!o && (APPROVED_HOMES.includes(o) || isLocal(o));
+
+/** The website we are shown inside, or null when opened directly / in a native app. "" = can't tell. */
+function hostOrigin(): string | null {
+  if (typeof window === "undefined" || window.parent === window) return null;
+  try {
+    const a = (location as Location & { ancestorOrigins?: DOMStringList }).ancestorOrigins;
+    if (a && a.length) return a[0] ?? "";
+  } catch { /* ignore */ }
+  try { return document.referrer ? new URL(document.referrer).origin : ""; } catch { return ""; }
+}
+// Worked out on the device only (the server can't see the website around us).
+const HOST = typeof window === "undefined" ? null : hostOrigin();
+const ALLOWED = HOST === null || approved(HOST);
+
 type Channel = { postMessage: (m: string) => void };
 type Hosted = Window & { ReactNativeWebView?: Channel; SchoolGames?: Channel; webkit?: { messageHandlers?: { SchoolGames?: { postMessage: (m: unknown) => void } } } };
 
 function tell(msg: Record<string, unknown>) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !ALLOWED) return;
   const full = { source: "school-games", ...msg };
   const json = JSON.stringify(full);
   const w = window as Hosted;
   try {
-    if (window.parent && window.parent !== window) window.parent.postMessage(full, "*");
+    if (HOST && ALLOWED && window.parent !== window) window.parent.postMessage(full, HOST);
   } catch { /* ignore */ }
   try { w.ReactNativeWebView?.postMessage(json); } catch { /* ignore */ }
   try { w.SchoolGames?.postMessage(json); } catch { /* ignore */ }
@@ -66,6 +95,8 @@ export function GamesOnly() {
   const [game, setGame] = useState<GameId | null>(null);
   const [unlocked, setUnlocked] = useState<GameId[]>([...IDS] as GameId[]);
   const [ready, setReady] = useState(false);
+  const [allowed, setAllowed] = useState(true);
+  useEffect(() => setAllowed(ALLOWED), []);
   const session = useRef<{ game: GameId; wins: number; start: number } | null>(null);
 
   const finish = useCallback(() => {
@@ -92,6 +123,7 @@ export function GamesOnly() {
 
   // Read the address once, on the device.
   useEffect(() => {
+    if (!ALLOWED) return;
     wireSound();
     const q = new URLSearchParams(location.search);
     const only = (q.get("unlock") || "").split(",").map((x) => x.trim()).filter(isGame);
@@ -119,6 +151,9 @@ export function GamesOnly() {
   // Instructions from the app around us.
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
+      if (!ALLOWED) return;
+      // From the website around us: only its own approved address. Native app WebViews send no origin.
+      if (HOST && e.origin && e.origin !== HOST) return;
       let d: unknown = e.data;
       if (typeof d === "string") {
         try { d = JSON.parse(d); } catch { return; }
@@ -149,6 +184,19 @@ export function GamesOnly() {
     window.addEventListener("pagehide", bye);
     return () => window.removeEventListener("pagehide", bye);
   }, [finish]);
+
+  if (!allowed) {
+    return (
+      <main className="sh-root" data-app="school">
+        <div className="app-shell mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center px-6 text-center">
+          <h1 className="sh-h2">Games by School @ Home</h1>
+          <p style={{ marginTop: "0.6rem", maxWidth: "26rem" }}>
+            These games can only be opened inside approved apps. Visit school.promisevisuals.com to play.
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   if (game) {
     return (
