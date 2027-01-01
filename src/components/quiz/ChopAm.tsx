@@ -21,7 +21,7 @@ type ClipName = "idle" | "catch" | "miss" | "spit";
 /** Where each reaction clip starts (the item is already in or past the mouth) and ends. */
 const CLIP_RANGE: Record<Exclude<ClipName, "idle">, [number, number]> = {
   catch: [0.9, 9.9],
-  miss: [0.55, 7.9],
+  miss: [1.25, 7.9],
   spit: [0.7, 7.9],
 };
 const CLIP_RATE = 1.6;
@@ -54,16 +54,16 @@ const STAGES: StageDef[] = [
 ];
 
 const RULES: Record<ArcadeLevel, { speed: number; tol: number; decoy: number; target: number; blurb: string }> = {
-  easy: { speed: 150, tol: 70, decoy: 0, target: 6, blurb: "Slow line, bones only" },
-  medium: { speed: 190, tol: 56, decoy: 0.2, target: 8, blurb: "Watch out for slippers" },
-  hard: { speed: 235, tol: 46, decoy: 0.28, target: 10, blurb: "Faster line, more slippers" },
-  expert: { speed: 285, tol: 36, decoy: 0.35, target: 12, blurb: "Fast line, tiny window" },
+  easy: { speed: 140, tol: 30, decoy: 0, target: 6, blurb: "Slow line, bones only" },
+  medium: { speed: 175, tol: 25, decoy: 0.2, target: 8, blurb: "Watch out for slippers" },
+  hard: { speed: 215, tol: 21, decoy: 0.28, target: 10, blurb: "Faster line, more slippers" },
+  expert: { speed: 260, tol: 17, decoy: 0.35, target: 12, blurb: "Fast line, tiny window" },
 };
 
 /** Wrong things on the line. Each needs its own "spit it out" clip; only the slipper has one so far. */
 const DECOYS = [{ img: "slipper", name: "slipper", w: 190 }];
 
-type Item = { id: number; x: number; kind: "food" | number; state: "rope" | "fall" | "gone"; y: number; vy: number; alpha: number; judged: boolean };
+type Item = { id: number; x: number; kind: "food" | number; state: "rope" | "fall" | "rest" | "gone"; y: number; vx: number; vy: number; rot: number; vr: number; alpha: number; judged: boolean; missed: boolean; restUntil: number; bounces: number };
 type Confetti = { x: number; y: number; vx: number; vy: number; r: number; spin: number; color: string; size: number };
 type Phase = "ready" | "playing" | "over" | "won";
 type GameState = {
@@ -86,7 +86,7 @@ type GameState = {
 const STR = 40;
 const HANG = 46;
 const FOOD_W = 170;
-const GROUND = 1800;
+const GROUND = 1845;
 const PROGRESS_KEY = "chopam-progress";
 
 function loadProgress(): number {
@@ -238,6 +238,8 @@ export function ChopAm() {
     return r.a * x * x + r.b * x + r.c;
   };
   const mouth = () => stage.mouth ?? { x: VW / 2, y: 1390 };
+  /** Gentle swing of an item hanging on the line. */
+  const sway = (it: Item, t: number) => Math.sin(t * 2.4 + it.id * 1.7) * 0.09;
   const say = (msg: string, color = "#fff", ms = 1100) => {
     const s = g.current;
     s.msg = msg;
@@ -317,7 +319,10 @@ export function ChopAm() {
     }
     pick.state = "fall";
     pick.y = ropeY(pick.x) + STR + HANG;
+    pick.rot = sway(pick, s.t);
+    pick.vx = 0;
     pick.vy = 0;
+    pick.vr = (Math.random() - 0.5) * 1.2;
     sfx.turn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
@@ -399,78 +404,117 @@ export function ChopAm() {
     s.confetti = s.confetti.filter((c) => c.y < VH + 40);
   }
 
+  function caught() {
+    const s = g.current;
+    const r = RULES[levelRef.current];
+    s.caught += 1;
+    s.streak += 1;
+    s.speed *= 1.04;
+    burst();
+    sfx.chomp(s.streak);
+    sfx.win();
+    say(s.streak >= 3 ? `${s.streak} in a row! Bingo chop am!` : "Bingo chop am!", "#ffd640", 1600);
+    setHud({ caught: s.caught, lives: s.lives });
+    const won = s.caught >= r.target;
+    playClip("catch", () => {
+      if (won) finish(true);
+    });
+  }
+
+  function ateDecoy(k: number) {
+    const s = g.current;
+    s.lives -= 1;
+    s.streak = 0;
+    sfx.wrong();
+    say(`Ehn! Bingo no dey chop ${DECOYS[k].name}!`, "#ff9a9a", 1800);
+    setHud({ caught: s.caught, lives: s.lives });
+    const lost = s.lives <= 0;
+    playClip("spit", () => {
+      if (lost) finish(false);
+    });
+  }
+
+  function missedBone() {
+    const s = g.current;
+    s.lives -= 1;
+    s.streak = 0;
+    say("Missed! Bingo is sad", "#fff", 1500);
+    setHud({ caught: s.caught, lives: s.lives });
+    const lost = s.lives <= 0;
+    playClip("miss", () => {
+      if (lost) finish(false);
+    });
+  }
+
   function step(dt: number) {
     const s = g.current;
     const r = RULES[levelRef.current];
     s.t += dt;
     const rope = stage.rope!;
-    // the line keeps still while a reaction clip plays
-    if (!s.busy) {
-      s.nextGap -= s.speed * dt;
+    // the line keeps moving (a little slower) while a reaction clip plays
+    {
+      s.nextGap -= s.speed * (s.busy ? 0.6 : 1) * dt;
       if (s.nextGap <= 0) {
         const decoy = Math.random() < r.decoy && s.caught > 0;
-        s.items.push({ id: s.next++, x: rope.xr, kind: decoy ? Math.floor(Math.random() * DECOYS.length) : "food", state: "rope", y: 0, vy: 0, alpha: 0, judged: false });
+        s.items.push({ id: s.next++, x: rope.xr, kind: decoy ? Math.floor(Math.random() * DECOYS.length) : "food", state: "rope", y: 0, vx: 0, vy: 0, rot: 0, vr: 0, alpha: 0, judged: false, missed: false, restUntil: 0, bounces: 0 });
         s.nextGap = 300 + Math.random() * 220;
       }
     }
     const m = mouth();
     for (const it of s.items) {
       if (it.state === "rope") {
-        if (!s.busy) it.x -= s.speed * dt;
+        it.x -= s.speed * (s.busy ? 0.6 : 1) * dt;
         it.alpha = Math.max(0, Math.min(1, (rope.xr - it.x) / 40, (it.x - rope.xl + FOOD_W / 2) / 40));
         if (it.x < rope.xl - FOOD_W / 2) it.state = "gone";
       } else if (it.state === "fall") {
-        it.vy += 3000 * dt;
+        it.vy += 2600 * dt;
+        it.x += it.vx * dt;
         it.y += it.vy * dt;
-        if (!it.judged && it.y >= m.y - 30) {
+        it.rot += it.vr * dt;
+        it.vr *= 0.995;
+        // reaching the mouth: right above it goes in; close to it bounces off the nose
+        if (!it.judged && it.y >= m.y - 12) {
           it.judged = true;
-          const dx = Math.abs(it.x - m.x);
-          const inMouth = dx < r.tol;
-          if (inMouth && it.kind === "food") {
+          const dx = it.x - m.x;
+          if (Math.abs(dx) < r.tol) {
             it.state = "gone";
-            s.caught += 1;
-            s.streak += 1;
-            s.speed *= 1.04;
-            burst();
-            sfx.chomp(s.streak);
-            sfx.win();
-            say(dx < r.tol * 0.4 ? "PERFECT! Bingo chop am!" : "Bingo chop am!", "#ffd640", 1600);
-            setHud({ caught: s.caught, lives: s.lives });
-            const won = s.caught >= r.target;
-            playClip("catch", () => {
-              if (won) finish(true);
-            });
-          } else if (inMouth) {
-            it.state = "gone";
-            s.lives -= 1;
-            s.streak = 0;
-            sfx.wrong();
-            say(`Ehn! Bingo no dey chop ${DECOYS[it.kind as number].name}!`, "#ff9a9a", 1800);
-            setHud({ caught: s.caught, lives: s.lives });
-            const lost = s.lives <= 0;
-            playClip("spit", () => {
-              if (lost) finish(false);
-            });
-          } else if (it.kind === "food") {
-            it.state = "gone";
-            s.lives -= 1;
-            s.streak = 0;
+            if (it.kind === "food") caught();
+            else ateDecoy(it.kind as number);
+            continue;
+          }
+          it.missed = true;
+          if (Math.abs(dx) < r.tol + 70) {
+            // glances off his face and tumbles away to that side
+            const side = dx < 0 ? -1 : 1;
+            it.vx = side * (260 + Math.random() * 120);
+            it.vy *= -0.25;
+            it.vr = side * (5 + Math.random() * 3);
             sfx.bump();
-            say("Missed! Bingo is sad", "#fff", 1500);
-            setHud({ caught: s.caught, lives: s.lives });
-            const lost = s.lives <= 0;
-            playClip("miss", () => {
-              if (lost) finish(false);
-            });
-          } else {
-            say(`Phew! No ${DECOYS[it.kind as number].name} for Bingo`, "#b8ffb0");
           }
         }
-        if (it.state === "fall" && it.y > GROUND) {
+        if (it.y > GROUND) {
           it.y = GROUND;
-          it.vy *= -0.3;
-          it.alpha -= 0.4;
-          if (it.alpha <= 0 || Math.abs(it.vy) < 60) it.state = "gone";
+          it.bounces += 1;
+          if (it.bounces < 3 && Math.abs(it.vy) > 180) {
+            it.vy *= -0.32;
+            it.vx *= 0.55;
+            it.vr *= 0.5;
+            if (it.bounces === 1) sfx.thud();
+          } else {
+            it.state = "rest";
+            it.vy = 0;
+            it.vx = 0;
+            it.restUntil = s.t + 2.6;
+            // settle flat-ish on the sand
+            it.rot = Math.round(it.rot / Math.PI) * Math.PI + (Math.random() - 0.5) * 0.3;
+            if (it.kind === "food") missedBone();
+            else say(`Phew! No ${DECOYS[it.kind as number].name} for Bingo`, "#b8ffb0");
+          }
+        }
+      } else if (it.state === "rest") {
+        if (s.t > it.restUntil) {
+          it.alpha -= dt * 2;
+          if (it.alpha <= 0) it.state = "gone";
         }
       }
     }
@@ -515,18 +559,21 @@ export function ChopAm() {
     for (const it of st.items) {
       if (it.state === "rope") {
         const ry = ropeY(it.x);
+        const a = sway(it, st.t);
+        const hx = it.x + Math.sin(a) * (STR + HANG);
+        const hy = ry + Math.cos(a) * (STR + HANG);
         ctx.globalAlpha = it.alpha;
         ctx.strokeStyle = "#8a6a44";
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(it.x, ry);
-        ctx.lineTo(it.x, ry + STR);
+        ctx.lineTo(it.x + Math.sin(a) * STR, ry + Math.cos(a) * STR);
         ctx.stroke();
-        drawItem(ctx, it, it.x, ry + STR + HANG);
+        drawItem(ctx, it, hx, hy, -a);
         ctx.globalAlpha = 1;
       } else {
         ctx.globalAlpha = Math.max(0, it.alpha || 1);
-        drawItem(ctx, it, it.x, it.y);
+        drawItem(ctx, it, it.x, it.y, it.rot);
         ctx.globalAlpha = 1;
       }
     }
@@ -552,13 +599,17 @@ export function ChopAm() {
     ctx.restore();
   }
 
-  function drawItem(ctx: CanvasRenderingContext2D, it: Item, x: number, y: number) {
+  function drawItem(ctx: CanvasRenderingContext2D, it: Item, x: number, y: number, rot = 0) {
     const key = it.kind === "food" ? "bone2" : DECOYS[it.kind].img;
     const iw = it.kind === "food" ? FOOD_W : DECOYS[it.kind].w;
     const b = imgs.current[key];
     if (!b?.naturalWidth) return;
     const ih = (iw * b.naturalHeight) / b.naturalWidth;
-    ctx.drawImage(b, x - iw / 2, y - ih / 2, iw, ih);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.drawImage(b, -iw / 2, -ih / 2, iw, ih);
+    ctx.restore();
   }
 
   const chooseLevel = (l: ArcadeLevel) => {
