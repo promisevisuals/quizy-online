@@ -32,10 +32,12 @@ import { Match3 } from "@/components/quiz/Match3";
 import { MemoryMatch } from "@/components/quiz/MemoryMatch";
 import { WordSnake } from "@/components/quiz/WordSnake";
 import { Whot } from "@/components/quiz/Whot";
+import { ChopAm } from "@/components/quiz/ChopAm";
 import { LabelLab } from "@/components/quiz/LabelLab";
 import { play as playSound, wireSound } from "@/lib/sound/engine";
 
 const GAMES = [
+  { id: "chopam", name: "CHOP AM!", art: "/art/chopam/icon.webp", note: "Drop the bone into Bingo's mouth" },
   { id: "bounce", name: "Bouncy Ball", art: "/art/games/bounce.svg", note: "Explore six worlds and unlock new balls" },
   { id: "match", name: "Dannyland", art: "/art/danny/icon.webp", note: "Match the babies" },
   { id: "snake", name: "Word Snake", art: "/art/games/snake.svg", note: "Spell words as you slither" },
@@ -212,6 +214,7 @@ export function GamesOnly() {
             {game === "memory" && <MemoryMatch />}
             {game === "bricks" && <Bricks />}
             {game === "whot" && <Whot />}
+            {game === "chopam" && <ChopAm />}
             {game === "label" && <LabelLab />}
           </div>
         </div>

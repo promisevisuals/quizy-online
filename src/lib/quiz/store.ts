@@ -44,6 +44,7 @@ export type Screen =
   | "label"
   | "bricks"
   | "whot"
+  | "chopam"
   | "match"
   | "bounce"
   | "wonders"

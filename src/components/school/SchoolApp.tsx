@@ -58,6 +58,7 @@ import { WonderWorld } from "@/components/quiz/WonderWorld";
 import { WORLD_PACKS } from "@/lib/quiz/wonders";
 import { WordSnake } from "@/components/quiz/WordSnake";
 import { Whot } from "@/components/quiz/Whot";
+import { ChopAm } from "@/components/quiz/ChopAm";
 import { LabelLab } from "@/components/quiz/LabelLab";
 
 type View =
@@ -127,6 +128,7 @@ function useStickers(level: LevelId | null) {
 }
 
 const GAMES = [
+  { id: "chopam", name: "CHOP AM!", art: "/art/chopam/icon.webp", note: "Drop the bone into Bingo's mouth" },
   { id: "bounce", name: "Bouncy Ball", art: "/art/games/bounce.svg", note: "Explore six worlds and unlock new balls" },
   { id: "match", name: "Dannyland", art: "/art/danny/icon.webp", note: "Match the babies" },
   { id: "snake", name: "Word Snake", art: "/art/games/snake.svg", note: "Spell words as you slither" },
@@ -419,6 +421,7 @@ export function SchoolApp() {
             {screen === "memory" && <MemoryMatch />}
             {screen === "bricks" && <Bricks />}
             {screen === "whot" && <Whot />}
+            {screen === "chopam" && <ChopAm />}
             {screen === "label" && <LabelLab />}
           </div>
         </div>
